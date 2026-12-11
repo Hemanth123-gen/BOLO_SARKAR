@@ -24,3 +24,10 @@ def rules() -> dict:
 @lru_cache
 def demo() -> dict:
     return yaml.safe_load((CONFIG_DIR / "demo.yaml").read_text(encoding="utf-8"))
+
+
+@lru_cache
+def answers() -> dict:
+    """Verified answers to common questions (amounts, payment day, how to apply...), each with its source and date."""
+    path = CONFIG_DIR / "answers.yaml"
+    return (yaml.safe_load(path.read_text(encoding="utf-8")) or {}) if path.exists() else {}

@@ -8,10 +8,16 @@ corrected:        # she corrected something after the answer
   te: "సరే, సరిచేశాను."
   hi: "ठीक है, सुधार दिया।"
   en: "Okay, I've corrected that."
-greeting_again:   # after side-talk, before any pension question was asked
-  te: "ఇప్పుడు మీ పెన్షన్ సమస్య ఏమిటో చెప్పండి."
-  hi: "अब अपनी पेंशन की समस्या बताइए।"
-  en: "Now, tell me about your pension problem."
+greeting_again:   # after side-talk, before any pension question was asked (one is picked at random)
+  - te: "ఇప్పుడు మీ పెన్షన్ సమస్య ఏమిటో చెప్పండి."
+    hi: "अब अपनी पेंशन की समस्या बताइए।"
+    en: "Now, tell me about your pension problem."
+  - te: "సరే, పెన్షన్ విషయానికి వద్దాం. ఏం జరిగిందో చెప్పండి."
+    hi: "चलिए, पेंशन की बात पर आते हैं। क्या हुआ, बताइए।"
+    en: "Alright, let's come to the pension. Tell me what happened."
+  - te: "మీ పెన్షన్ ఎందుకు ఆగిందో కలిసి చూద్దాం. ఏం జరిగిందో చెప్పండి."
+    hi: "आपकी पेंशन क्यों रुकी, मिलकर देखते हैं। क्या हुआ, बताइए।"
+    en: "Let's see together why your pension stopped. Tell me what happened."
 didnt_hear:
   te: "క్షమించండి, నాకు వినిపించలేదు. ఇంకొక్కసారి చెప్పండి."
   hi: "माफ़ कीजिए, मुझे सुनाई नहीं दिया। एक बार फिर बोलिए।"
@@ -76,6 +82,42 @@ social:
     te: "సరే, వాళ్ళ కోసం అడగొచ్చు. వాళ్ళ గురించి చెప్పండి."
     hi: "ठीक है, उनके लिए पूछ सकते हैं। उनके बारे में बताइए।"
     en: "Okay, you can ask for them. Tell me about them."
+  thanks:
+    te: "పర్వాలేదండి, అది నా పని."
+    hi: "कोई बात नहीं जी, यह मेरा काम है।"
+    en: "You're welcome, that's what I'm here for."
+  wait:
+    te: "సరే, తొందర లేదు. నెమ్మదిగా చెప్పండి, నేను వింటున్నాను."
+    hi: "ठीक है, कोई जल्दी नहीं। आराम से बताइए, मैं सुन रहा हूँ।"
+    en: "Sure, no hurry. Take your time, I'm listening."
+  upset:
+    te: "మీ బాధ నాకు అర్థమవుతోంది. ఈ సమస్యకి దారి ఉంది, కలిసి చూద్దాం."
+    hi: "आपकी तकलीफ़ समझ रहा हूँ। इसका रास्ता है, मिलकर देखते हैं।"
+    en: "I understand how hard this is. There is a way out; let's look at it together."
+  angry_office:
+    te: "ఎన్నోసార్లు తిరిగి అలసిపోయారు కదా. ఈసారి ఏం అడగాలో, ఏ కాగితాలు తీసుకెళ్లాలో నేను స్పష్టంగా చెప్తాను."
+    hi: "कितने चक्कर लगाकर थक गए होंगे। इस बार क्या माँगना है और कौन से कागज़ ले जाने हैं, मैं साफ़ बताऊँगा।"
+    en: "You must be tired of going again and again. This time I'll tell you clearly what to ask for and which papers to take."
+  cant_read:
+    te: "చదవడం రాకపోయినా పర్వాలేదు. నేను అన్నీ మాటల్లోనే చెప్తాను."
+    hi: "पढ़ना न आए तो भी कोई बात नहीं। मैं सब कुछ बोलकर बताऊँगा।"
+    en: "That's fine if you can't read. I'll tell you everything out loud."
+  is_govt:
+    te: "నేను ప్రభుత్వ ఆఫీసు కాదు. పెన్షన్ ఎందుకు ఆగిందో, ఏం చేయాలో చెప్పే సహాయకుడిని మాత్రమే."
+    hi: "मैं सरकारी दफ़्तर नहीं हूँ। बस यह बताने वाला सहायक हूँ कि पेंशन क्यों रुकी और क्या करना है।"
+    en: "I'm not a government office. I'm a helper that tells you why the pension stopped and what to do."
+  privacy:
+    te: "మీ ఆధార్, బ్యాంక్ నంబర్లు నేను అడగను, దాచుకోను కూడా."
+    hi: "मैं आपका आधार या बैंक नंबर नहीं माँगता, और न ही रखता हूँ।"
+    en: "I don't ask for your Aadhaar or bank numbers, and I don't keep them."
+  off_topic:
+    te: "దాని గురించి నాకు తెలియదండి. నేను పెన్షన్ విషయంలో మాత్రమే సహాయం చేస్తాను."
+    hi: "उसके बारे में मुझे नहीं पता। मैं सिर्फ़ पेंशन के मामले में मदद करता हूँ।"
+    en: "I don't know about that. I only help with pension problems."
+  compliment:
+    te: "ధన్యవాదాలు అండి."
+    hi: "धन्यवाद जी।"
+    en: "Thank you."
   skip:   # a question could not be answered twice: move on kindly instead of silently
     te: "పర్వాలేదు, ఆ విషయం వదిలేద్దాం."
     hi: "कोई बात नहीं, उसे छोड़ देते हैं।"

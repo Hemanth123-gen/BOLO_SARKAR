@@ -10,10 +10,10 @@ Every decision about the pension is still made by the fixed rules (diagnose.py).
 import random
 from dataclasses import dataclass, field
 
-from . import content, diagnose, documents, understand
+from . import chat, content, diagnose, documents, understand
 
 MAX_QUESTIONS = 10
-MAX_SOCIAL = 3      # side-talk answered per question before we move on
+MAX_SOCIAL = 5      # side-talk answered per question before we move on (questions don't count)
 MAX_ACKS = 2        # facts said back per turn (more would be a long speech)
 
 
@@ -64,7 +64,11 @@ class Conversation:
 
         pre = self._name_line(text)
         found = understand.extract(text, self.lang, self.asking)
-        talk = None if found else understand.social_intent(text)
+        asked_us = understand.is_question(text, self.lang)
+        talk = understand.social_intent(text) if (not found or asked_us) else None
+        if found and talk and talk.startswith("faq_"):  # "how much is the widow pension?": answer, and keep the fact
+            pre += self._social_lines(talk)
+            talk = None
         if self.asking and self.asking in found and understand.said_unknown(text, self.lang):
             self.guessed.add(self.asking)
 
@@ -90,17 +94,23 @@ class Conversation:
         new = {k: v for k, v in found.items() if k == self.asking or k not in self.facts}
         self.facts.update(new)
 
-        if not found:  # nothing about the pension in what she said
-            asked_us = understand.is_question(text, self.lang)
-            if (talk or pre or asked_us) and self.social < MAX_SOCIAL:
+        if not found and (self.social < MAX_SOCIAL or (talk or "").startswith("faq_")):  # nothing about the pension
+            if talk:  # 1. a known kind of side-talk or a verified answer (offline, instant)
+                self.social += 0 if talk.startswith("faq_") else 1  # real questions never use up her turns
+                return self._again(pre + (self._social_lines(talk) or [line(content.lines()["dont_know"], self.lang)]))
+            if not pre and len(understand.normalize(text).split()) >= 2:
+                # 2. anything else: a short natural reply from the cloud model, if configured (else None)
+                context = content.facts()[self.asking]["question"]["en"] if self.asking else "Tell me your pension problem."
+                ai = chat.reply(text, self.lang, context, self.name)
+                if ai:
+                    self.social += 1
+                    pre.append(ai)
+                elif asked_us:  # 3. offline and she asked something: say honestly we don't know
+                    self.social += 1
+                    return self._again([line(content.lines()["dont_know"], self.lang)])
+            elif pre:
                 self.social += 1
-                if talk:
-                    side = self._social_lines(talk)
-                elif asked_us and not pre:
-                    side = [line(content.lines()["dont_know"], self.lang)]
-                else:
-                    side = []
-                return self._again(pre + side)
+                return self._again(pre)
         pre += self._acks(new)
 
         if self.asking and self.asking not in found:
@@ -146,7 +156,10 @@ class Conversation:
 
     def _social_lines(self, talk: str | None) -> list[dict]:
         social = content.lines()["social"]
-        return [line(social[talk], self.lang)] if talk in social else []
+        if talk in social:
+            return [line(social[talk], self.lang)]
+        answer = content.answers().get(talk)  # a verified fact ("faq_amount"), with its source
+        return [line(answer, self.lang)] if answer else []
 
     def _acks(self, new: dict, force: bool = False) -> list[dict]:
         """Say back what was understood: one short sentence per new fact, or a short "okay" for a plain answer."""
@@ -166,7 +179,7 @@ class Conversation:
 
     def _again(self, lines: list[dict]) -> Reply:
         """After side-talk, come back to the question we were asking (or invite her to tell the problem)."""
-        back = content.facts()[self.asking]["question"] if self.asking else content.lines()["greeting_again"]
+        back = content.facts()[self.asking]["question"] if self.asking else random.choice(content.lines()["greeting_again"])
         return self._say(lines + [line(back, self.lang)], keep_asking=True)
 
     def _goodbye(self) -> Reply:

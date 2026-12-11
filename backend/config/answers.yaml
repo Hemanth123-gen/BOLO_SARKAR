@@ -1,0 +1,45 @@
+# Verified answers to common questions, found by meaning (labels "_say:faq_*" in knowledge.yaml).
+# Rules: only facts with a source; amounts spoken in words; when a fact is uncertain, say so and point to the
+# secretariat. Re-check these before every pilot: government rules change. Checked: 11 Dec 2026.
+
+faq_amount:
+  te: "వృద్ధాప్య, వితంతు పెన్షన్ నెలకి నాలుగు వేల రూపాయలు. వికలాంగులకి ఆరు వేలు. మంచం పట్టినవాళ్ళకి, డయాలసిస్ లాంటి పెద్ద జబ్బులకి ఇంకా ఎక్కువ వస్తుంది."
+  hi: "वृद्धावस्था और विधवा पेंशन महीने में चार हज़ार रुपये है। विकलांगों को छह हज़ार। बिस्तर पर पड़े लोगों और डायलिसिस जैसी बड़ी बीमारियों में इससे ज़्यादा मिलता है।"
+  en: "Old-age and widow pension is 4,000 rupees a month. Disability pension is 6,000. People who are bedridden or have serious illnesses like dialysis get more."
+  source: "G.O.Ms.No.43, 13 Jun 2024 (sspensions.ap.gov.in); amounts still reported unchanged, Sep 2026"
+
+faq_payment_day:
+  te: "పెన్షన్ సాధారణంగా ప్రతి నెల ఒకటో తేదీన, సచివాలయం సిబ్బంది ఇంటికే వచ్చి ఇస్తారు. సెలవు లేదా ఎన్నికలు ఉంటే ఒక రోజు ముందే ఇవ్వొచ్చు."
+  hi: "पेंशन आम तौर पर हर महीने की पहली तारीख़ को सचिवालय के कर्मचारी घर आकर देते हैं। छुट्टी या चुनाव हो तो एक दिन पहले भी मिल सकती है।"
+  en: "The pension is usually given on the 1st of every month, at home, by secretariat staff. If there is a holiday or election, it can come a day earlier."
+  source: "Deccan Chronicle, Sep 2026; December 2026 paid 30 Nov - 1 Dec (election duty)"
+
+faq_apply_new:
+  te: "కొత్త పెన్షన్ కోసం మీ గ్రామ లేదా వార్డు సచివాలయంలో దరఖాస్తు చేయాలి. ప్రభుత్వం దరఖాస్తులు విడతల వారీగా తీసుకుంటుంది. చివరి విడత సెప్టెంబర్ లో జరిగింది. తదుపరి విడత ఎప్పుడో సచివాలయంలో అడగండి."
+  hi: "नई पेंशन के लिए अपने गाँव या वार्ड सचिवालय में आवेदन करना होता है। सरकार आवेदन चरणों में लेती है। पिछला चरण सितंबर में था। अगला चरण कब है, सचिवालय में पूछिए।"
+  en: "To apply for a new pension, apply at your village or ward secretariat. The government takes applications in rounds. The last round was in September. Ask at the secretariat when the next round opens."
+  source: "Application drive 7-16 Sep 2026 (webindia123, 7 Sep 2026; The South First, 19 Sep 2026)"
+
+faq_age:
+  te: "వృద్ధాప్య పెన్షన్ కి అరవై ఏళ్ళు నిండాలి. వికలాంగుల పెన్షన్ కి కనీసం నలభై శాతం వైకల్యం ఉన్న సదరం సర్టిఫికేట్ కావాలి. వితంతువులకి భర్త మరణ ధృవీకరణ పత్రం కావాలి."
+  hi: "वृद्धावस्था पेंशन के लिए साठ साल पूरे होने चाहिए। विकलांग पेंशन के लिए कम से कम चालीस प्रतिशत विकलांगता का सदरम प्रमाण पत्र चाहिए। विधवा के लिए पति का मृत्यु प्रमाण पत्र चाहिए।"
+  en: "For the old-age pension you must be 60. For the disability pension you need a SADAREM certificate showing at least 40 percent disability. A widow needs her husband's death certificate."
+  source: "sspensions.ap.gov.in eligibility page; webindia123, 7 Sep 2026"
+
+faq_arrears:
+  te: "సాధారణంగా రెండు నెలలు తీసుకోకపోతే, మూడో నెలలో మూడు నెలల డబ్బులు కలిపి ఇస్తారు. మూడు నెలలు వరుసగా తీసుకోకపోతే పెన్షన్ ఆపేయొచ్చు, అప్పుడు సచివాలయంలో మళ్ళీ మొదలుపెట్టమని అడగాలి. ఖచ్చితంగా సచివాలయంలో అడిగి తెలుసుకోండి."
+  hi: "आम तौर पर दो महीने न लें तो तीसरे महीने में तीनों महीनों के पैसे साथ मिलते हैं। लगातार तीन महीने न लें तो पेंशन रुक सकती है, तब सचिवालय में फिर से शुरू करने को कहना होता है। पक्का सचिवालय में पूछ लीजिए।"
+  en: "Usually, if you miss two months, you get all three months together in the third month. If you miss three months in a row, the pension can be stopped, and you must ask the secretariat to restart it. Please confirm at the secretariat."
+  source: "Minister's statement, Deccan Chronicle, 22 Nov 2024 (not a G.O.: medium confidence)"
+
+faq_helpline:
+  te: "ముందు మీ సచివాలయంలో ఫిర్యాదు ఉత్తరం ఇవ్వండి, అది నేను తయారు చేస్తాను. పదిహేను రోజుల్లో జవాబు రాకపోతే, మండల ఆఫీసులో ఎంపీడీవో గారికి ఇవ్వండి. హెల్ప్ లైన్ నంబర్ నాకు ఖచ్చితంగా తెలియదు."
+  hi: "पहले अपने सचिवालय में शिकायत पत्र दीजिए, वह मैं तैयार कर दूँगा। पंद्रह दिन में जवाब न आए तो मंडल दफ़्तर में एमपीडीओ को दीजिए। हेल्पलाइन नंबर मुझे पक्का नहीं पता।"
+  en: "First give a complaint letter at your secretariat; I'll prepare it. If there is no reply in 15 days, give it to the MPDO at the mandal office. I don't know the helpline number for sure."
+  source: "No confirmed 2026 helpline number found; we deliberately do not give one"
+
+faq_free:
+  te: "పెన్షన్ కోసం ఎవరికీ లంచం ఇవ్వకూడదు. ఎవరైనా డబ్బులు అడిగితే ఇవ్వకండి, మండల ఆఫీసులో పై అధికారికి చెప్పండి."
+  hi: "पेंशन के लिए किसी को रिश्वत नहीं देनी चाहिए। कोई पैसे माँगे तो मत दीजिए, मंडल दफ़्तर में बड़े अधिकारी को बताइए।"
+  en: "You should never pay a bribe for a pension. If anyone asks for money, don't pay; tell the senior officer at the mandal office."
+  source: "General principle; no fee for applying was found in any source"

@@ -63,7 +63,34 @@ Browser (React)                              One Docker container (Python, FastA
                                               4. Diagnose         fixed rules in rules.yaml
                                               5. Documents        what to say, checklist, letter, complaint
   plays reply, shows captions   ←             6. Save + speak     SQLite; pre-made audio (Piper)
+                                              7. Case             case number + 15-day follow-up → officer view
 ```
+
+- **Understands natural, long and mixed speech.** Keywords first (exact, under 1 ms). For anything they miss, a small
+  open meaning model (multilingual-e5-small, MIT, ONNX int8, CPU) compares short pieces of what she said with several
+  hundred example sentences in [`knowledge.yaml`](backend/config/knowledge.yaml) (Telugu, Hindi, English, mixed). It
+  only accepts a clear match, never reads "not working" as yes, and never sets a fact that cannot apply to her pension
+  type. Rules still make every decision. Ages are understood in any form ("62", "అరవై రెండు", "बासठ", "sixty two").
+  Kill switch: `SEMANTIC=off`.
+- **Talks like a person, not a form.** It answers what she actually says (her name, "can you hear me?", "I can't
+  read", "the officers don't listen", "are you the government?", "do you need my Aadhaar?"), says back what it
+  understood, shows empathy, varies its wording, and then gently returns to its question. A "yes" that answers a
+  different point is not taken as the answer. Corrections after the answer ("no, she lives with my brother-in-law")
+  update the answer.
+- **Verified answers to common questions** in [`answers.yaml`](backend/config/answers.yaml): amounts, payment day,
+  how to apply, age / documents, missed months, complaints, bribes. Each has its source and date. If it doesn't know,
+  it says so and points to the secretariat; it never invents a helpline number.
+- **Optional cloud fallback for small talk** ([`chat.py`](backend/app/chat.py)): with `ANTHROPIC_API_KEY` set in `.env`,
+  anything the offline layers don't cover gets a short, warm reply from Claude in her language. It never gives
+  pension facts or decisions (the rules do); only that one sentence is sent, with numbers and her name removed; and
+  with no internet, an error, or no reply within `CHAT_TIMEOUT` seconds, the offline line is used. **Without a key
+  the app is fully offline** (the default).
+- **Honest when unsure.** If the answer rests on something she said she doesn't know, it says "most likely" and asks
+  her to get it checked first. If a second reason also fits, the result lists it under "Also check".
+- **English subtitles** (top bar, or `?subs=1`) under every Telugu / Hindi line, for judges, helpers and officials.
+- **Officer view** (`#/officer`): why pensions are stuck at this centre, by reason and area, follow-ups due, CSV export.
+  No names, Aadhaar, bank or phone numbers are stored. "Show sample data" fills it with clearly labelled sample cases.
+  Set the centre's name with `AREA=...`.
 
 - **Asks only what is missing.** If she says everything in her first sentence, she gets the answer straight away.
 - **Asks again once, in simpler words**, if an answer is unclear; then moves on instead of repeating.
@@ -74,7 +101,8 @@ Browser (React)                              One Docker container (Python, FastA
   on the server. Empty boxes print as blank lines to fill by hand.
 - **Interruptions:** speak while it is talking and it stops at once. Voice commands: *మళ్ళీ చెప్పండి / फिर से बोलिए*
   (repeat), *ఆపండి / रुकिए* (stop), *మొదటి నుంచి / शुरू से* (start over).
-- **Never searches the web during a conversation:** it would add 0.5-3 s per turn, need API keys, risk unofficial
+- **Never searches the web during a conversation** (the optional small-talk reply above is not a search and never
+  carries facts): it would add 0.5-3 s per turn, need API keys, risk unofficial
   answers about a widow's pension, fail on weak village internet, and send her details outside. Rules are a local copy
   read instantly; updating them is a separate step (edit the YAML; in a pilot, an admin page or scheduled sync).
 
@@ -89,7 +117,7 @@ Every fixed reply is turned into audio at build time, so it plays instantly. Eac
 | Choice | Measured | Rejected alternatives (measured) |
 |---|---|---|
 | IndicConformer te/hi ONNX int8 | 6% characters wrong; 0.3-0.5 s per short answer | Whisper small: wrong script, 44 s · Whisper large-v3-turbo: 11 s, 33% wrong · Vosk Telugu: 81% wrong |
-| Keywords + semantic layer for understanding | On 20 fresh held-out sentences: facts found 70% → 87% (keywords alone → with the semantic layer); about 20 ms per sentence. 138 automated tests pass | Local LLMs (Qwen 2.5 1.5B / 3B): 7-14 s, 1-4 of 10 facts right |
+| Keywords + semantic layer for understanding | On 20 fresh held-out sentences: facts found 70% → 87% (keywords alone → with the semantic layer); about 20 ms per sentence. 156 automated tests pass | Local LLMs (Qwen 2.5 1.5B / 3B): 7-14 s, 1-4 of 10 facts right |
 | Piper voices | 0.1-0.3 s per sentence; 97-98% heard back correctly | Indic Parler-TTS / AI4Bharat originals need a Hugging Face login |
 
 ## Tests
@@ -112,8 +140,8 @@ docker compose exec bolo-sarkar python scripts/evaluate_understanding.py tests/d
 
 ```
 backend/
-  app/           main.py (server) · speech_to_text · understand · semantic · numbers · conversation · diagnose · documents · text_to_speech · storage
-  config/        facts.yaml (questions + words) · knowledge.yaml (example sentences) · rules.yaml (8 reasons, letters) · lines.yaml · demo.yaml
+  app/           main.py (server) · speech_to_text · understand · semantic · numbers · conversation · chat (optional) · diagnose · documents · text_to_speech · storage
+  config/        facts.yaml (questions + words) · knowledge.yaml (example sentences) · answers.yaml (verified answers) · rules.yaml (8 reasons, letters) · lines.yaml · demo.yaml
   scripts/       download_models.py (fixed versions + checksums) · pregenerate_audio.py
   tests/
 frontend/src/    App · useVoice (mic, turns, interruptions) · screens (Talk, Result, Letter, Conversations, Officer)
