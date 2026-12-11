@@ -39,7 +39,7 @@ office_said:
     en: "What reason did the office give? If you don't know, just say you don't know."
   values:
     mapping:
-      te: [మ్యాపింగ్, హౌస్ మ్యాపింగ్, ఇంట్లో ఇప్పటికే పెన్షన్, ఇంట్లో ఆల్రెడీ పెన్షన్, ఆల్రెడీ పెన్షన్ ఉంది, ఆల్రెడీ ఒక పెన్షన్, ఇప్పటికే ఒక పెన్షన్, ఇంట్లో ఒక పెన్షన్ ఉంది, ఇంటికి ఒక పెన్షన్, ఒకే ఇంట్లో, హౌస్ హోల్డ్, కుటుంబంలో పెన్షన్ ఉంది]
+      te: [మ్యాపింగ్, హౌస్ మ్యాపింగ్, mapping, ఇంట్లో ఇప్పటికే పెన్షన్, ఇంట్లో ఆల్రెడీ పెన్షన్, ఆల్రెడీ పెన్షన్ ఉంది, ఆల్రెడీ ఒక పెన్షన్, ఇప్పటికే ఒక పెన్షన్, ఇంట్లో ఒక పెన్షన్ ఉంది, ఇంటికి ఒక పెన్షన్, ఒకే ఇంట్లో, హౌస్ హోల్డ్, కుటుంబంలో పెన్షన్ ఉంది]
       hi: [मैपिंग, हाउस मैपिंग, घर में पहले से पेंशन, एक घर में एक पेंशन, परिवार में पहले से पेंशन, हाउसहोल्ड]
       en: [mapping, house mapping, household mapping, already a pension in the house, already has a pension, house already has, already one pension, one pension per house, household already, family already gets]
     ekyc:
@@ -86,6 +86,8 @@ problem:
       en: [money not credited, not credited, not in my account, not coming to the bank, money is not coming, no money in the bank]
 
 other_pensioner:
+  asked_only:   # too general on their own: count only as an answer to this question
+    te: [నాన్నకి పెన్షన్]
   kind: yesno
   question:
     te: "మీ ఇంటి రికార్డులో ఉన్నవాళ్ళలో ఇంకెవరికైనా పెన్షన్ వస్తుందా?"
@@ -106,6 +108,9 @@ other_pensioner:
       en: [nobody else, no one else, no other pension]
 
 other_lives_with_you:
+  asked_only:   # too general on their own: count only as an answer to this question
+    te: [కొడుకు దగ్గర]
+    en: [another village]
   kind: yesno
   question:
     te: "పెన్షన్ వస్తున్న ఆ వ్యక్తి మీతో పాటు ఒకే ఇంట్లో ఉంటారా?"
@@ -167,6 +172,9 @@ aadhaar_linked:
       en: [not linked, not seeded, no seeding, npci, "didn't give aadhaar", did not give aadhaar]
 
 fingerprint_ok:
+  asked_only:   # too general on their own ("money is not going in"): count only as an answer to this question
+    te: [పడటం లేదు, పడదు, రావడం లేదు వేలిముద్ర]
+    en: [does not work]
   kind: yesno
   question:
     te: "పెన్షన్ కోసం మెషీన్‌లో మీ వేలిముద్ర సరిగ్గా పడుతుందా?"
@@ -187,6 +195,8 @@ fingerprint_ok:
       en: ["fingerprint doesn't work", fingerprint does not work, "doesn't work", does not work, not working, fingerprint fails, fingers are worn, not matching]
 
 moved:
+  asked_only:   # too general on their own: count only as an answer to this question
+    en: [same house]
   kind: yesno
   question:
     te: "ఈ మధ్య మీరు వేరే ఊరికి గానీ, వేరే ఇంటికి గానీ మారారా?"
@@ -198,7 +208,7 @@ moved:
     en: "Did you move? Say yes or no."
   values:
     "yes":
-      te: [ఊరు మారాను, ఊరు మారాము, ఇల్లు మారాను, వేరే ఊరికి వచ్చాను, వేరే ఊరికి వచ్చాము, కొత్త ఊరు, మారాము, మారాను]
+      te: [వేరే ఊరికి మారాను, వేరే ఊరికి మారాము, వేరే ఇంటికి మారాను, ఊరు మారాను, ఊరు మారాము, ఇల్లు మారాను, వేరే ఊరికి వచ్చాను, వేరే ఊరికి వచ్చాము, కొత్త ఊరు, మారాము, మారాను]
       hi: [गांव बदला, घर बदला, दूसरे गांव आ गए, दूसरे शहर, शिफ्ट हो गए, आ गई हूँ, आ गया हूँ]
       en: [moved, shifted, changed village, changed house, new village, another town, came here recently]
     "no":
@@ -207,6 +217,9 @@ moved:
       en: ["didn't move", did not move, same village, same house, never moved, always lived here]
 
 sadarem_ok:
+  asked_only:   # too general on their own: count only as an answer to this question
+    te: [తీసుకోలేదు, సర్టిఫికేట్ ఉంది]
+    hi: [सर्टिफिकेट नहीं]
   kind: yesno
   question:
     te: "మీకు సదరం సర్టిఫికేట్ ఉందా? అందులో వైకల్యం నలభై శాతం లేదా అంతకంటే ఎక్కువ ఉందా?"

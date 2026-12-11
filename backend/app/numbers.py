@@ -57,10 +57,15 @@ def numbers_in(text: str) -> list[tuple[int, str]]:
     return out
 
 
+NOT_AGE_TOPIC = ("percent", "శాతం", "प्रतिशत", "sadarem", "సదరం", "सदरम", "disability", "వైకల్యం", "विकलांगता")
+
+
 def age_facts(norm: str, lang: str, asked: str | None, found: dict) -> dict[str, str]:
     """{"age_ok": "yes"/"no"} when she said an age; {} otherwise.
     Words win over numbers: "No, I am not sixty yet" was already answered as no, and must stay no."""
     if "age_ok" in found:
+        return {}
+    if asked != "age_ok" and any(w in norm for w in NOT_AGE_TOPIC):  # "sadarem below forty percent" is not an age
         return {}
     low = 18 if asked == "age_ok" else 40
     for value, after in numbers_in(norm):

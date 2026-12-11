@@ -113,7 +113,9 @@ class Conversation:
                 return self._again(pre)
         pre += self._acks(new)
 
-        if self.asking and self.asking not in found:
+        if self.asking and self.asking not in found and not new:
+            # (If she told us something else useful instead, use it: the rules may already have the answer, and if
+            # this fact is still needed it will be asked again.)
             if self.asking not in self.reprompted:
                 self.reprompted.add(self.asking)
                 return self._say(pre + [line(content.facts()[self.asking]["simple"], self.lang)], keep_asking=True)

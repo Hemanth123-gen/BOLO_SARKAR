@@ -508,6 +508,15 @@ _say:faq_age:
   - what age do i need for old age pension
 
 _none:
+  # "my pension isn't coming" is the problem itself, not side-talk ("नहीं आ रही" must not read as "confused")
+  - मेरी पेंशन नहीं आ रही
+  - पेंशन नहीं आ रही है
+  - मुझे पेंशन नहीं मिल रही
+  - నా పెన్షన్ రావడం లేదు
+  - నాకు పెన్షన్ రావట్లేదు
+  - పెన్షన్ రావడం లేదండి
+  - my pension is not coming
+  - i am not getting my pension
   - నాకు పెన్షన్ రావడం లేదు
   - నా పెన్షన్ సమస్య చెప్తాను
   - దయచేసి సహాయం చేయండి

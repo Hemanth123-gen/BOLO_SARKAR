@@ -149,8 +149,13 @@ def extract(text: str, lang: str, asked: str | None = None) -> dict[str, str]:
             # Don't guess; the conversation asks again.
             off_topic = True
         ordered = fact["kind"] == "choice"  # loose word order only for choices, never for yes/no
-        scores = {value: best_match(norm, words.get(lang, []), min_chars, fuzzy, ordered) for value, words in fact["values"].items()}
+        only_asked = set() if name == asked else set(fact.get("asked_only", {}).get(lang, []))
+        scores = {value: best_match(norm, [w for w in words.get(lang, []) if w not in only_asked], min_chars, fuzzy, ordered)
+                  for value, words in fact["values"].items()}
         value, score = max(scores.items(), key=lambda kv: kv[1])
+        if score > 0 and value == "yes" and fact["kind"] == "yesno" and name != asked and lang != "te" \
+                and _negated_before(norm, fact["values"]["yes"].get(lang, [])):
+            continue  # "I do NOT have the death certificate" contains "have the death certificate"
         if score > 0:
             found[name] = value
     found.update(numbers.age_facts(norm, lang, asked, found))
@@ -173,6 +178,21 @@ def extract(text: str, lang: str, asked: str | None = None) -> dict[str, str]:
 def said_unknown(text: str, lang: str) -> bool:
     """She said she doesn't know ("తెలియదు", "पता नहीं", "not sure")."""
     return best_match(normalize(text), content.lines()["unknown_words"][lang]) > 0
+
+
+def _negated_before(norm: str, phrases: list[str]) -> bool:
+    """Is a matched "yes" phrase directly preceded (within 3 words) by not / नहीं? (English and Hindi only: Telugu
+    puts the negation after the verb, and its short negation words also occur inside other words.)"""
+    padded = f" {norm} "
+    for phrase in phrases:
+        p = normalize(phrase)
+        pos = padded.find(f" {p} ") if p else -1
+        if pos < 0:
+            continue
+        before = " ".join(padded[:pos].split()[-3:])
+        if before and semantic._has_negation(before):
+            return True
+    return False
 
 
 def _about_something_else(norm: str, asked: str, lang: str) -> bool:

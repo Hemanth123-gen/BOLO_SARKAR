@@ -125,3 +125,37 @@ def test_without_cloud_unknown_talk_still_gets_the_question_again(monkeypatch):
     c, (r1, r2) = talk("te", "నా భర్త పోయి రెండేళ్ళు అయింది ఆఫీసులో ఇంట్లో ఆల్రెడీ పెన్షన్ ఉంది అన్నారు",
                        "మా పక్కింటి ఆవిడ నిన్న ఏదో వింత విషయం చెప్పింది")
     assert r2.lines and r2.asking == "other_lives_with_you"
+
+
+# ---- edge cases found while writing the test guide (11 Dec 2026) -----------------------------------------------
+
+def test_money_not_reaching_bank_is_not_a_fingerprint_problem():
+    from app import understand
+    got = understand.extract("వృద్ధాప్య పెన్షన్ మంజూరైంది కానీ డబ్బులు బ్యాంకులో పడటం లేదు", "te")
+    assert got.get("problem") == "not_credited" and "fingerprint_ok" not in got
+
+
+def test_useful_other_answer_is_used_instead_of_re_asking():
+    _, (r1, r2) = talk("en", "I have a disability and I am not getting the pension", "no I do not have the sadarem certificate")
+    assert r1.asking == "office_said" and r2.result["reason_id"] == "sadarem_certificate"
+
+
+def test_general_phrases_do_not_create_unrelated_facts():
+    from app import understand
+    for text, lang, wrong in [("i cannot walk my leg does not work", "en", "fingerprint_ok"),
+                              ("డెత్ సర్టిఫికేట్ తీసుకోలేదు", "te", "sadarem_ok"),
+                              ("we moved to another village", "en", "other_lives_with_you"),
+                              ("మా నాన్నకి పెన్షన్ కోసం", "te", "other_pensioner"),
+                              ("sadarem percentage is below forty", "en", "age_ok")]:
+        assert wrong not in understand.extract(text, lang), text
+
+
+def test_negated_yes_phrase_is_not_taken_as_yes():
+    from app import understand
+    got = understand.extract("my husband died, I do not have the death certificate and my aadhaar is not linked", "en")
+    assert got.get("death_certificate") != "yes" and got.get("aadhaar_linked") == "no"
+
+
+def test_hindi_pension_not_coming_is_not_confusion():
+    _, (r,) = talk("hi", "मेरी पेंशन नहीं आ रही")
+    assert "Sorry for the confusion" not in en(r) and r.asking == "pension_type"
