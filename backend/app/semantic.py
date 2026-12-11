@@ -133,6 +133,8 @@ def find(text: str, skip: set[str] = frozenset()) -> dict[str, str]:
         return {}
     options: dict[str, list[tuple[float, str]]] = {}
     for label, (score, piece) in label_scores(text).items():
+        if "=" not in label:
+            continue  # conversation labels ("_say:...") are handled by intent()
         fact, value = label.split("=", 1)
         if fact in NEEDS_WORD and not any(w in text for w in NEEDS_WORD[fact]):
             continue
@@ -147,3 +149,11 @@ def find(text: str, skip: set[str] = frozenset()) -> dict[str, str]:
             continue  # two different answers to the same fact, too close to call: guess nothing
         found[fact] = scored[0][1]
     return found
+
+
+def intent(text: str) -> str | None:
+    """What kind of non-pension talk this is: "hear_check", "confused", "who", "greeting", "for_other" or None."""
+    if not _state or not text.strip():
+        return None
+    said = [(score, label) for label, (score, _) in label_scores(text).items() if label.startswith("_say:")]
+    return max(said)[1].removeprefix("_say:") if said else None

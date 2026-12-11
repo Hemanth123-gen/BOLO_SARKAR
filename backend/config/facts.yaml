@@ -10,9 +10,9 @@ pension_type:
     hi: "आपको कौन सी पेंशन चाहिए? विधवा पेंशन, वृद्धावस्था पेंशन, या विकलांग पेंशन?"
     en: "Which pension are you asking about? Widow, old-age, or disability pension?"
   simple:
-    te: "మీ భర్త చనిపోయారా, మీకు అరవై ఏళ్ళు దాటాయా, లేక మీకు వైకల్యం ఉందా?"
-    hi: "क्या आपके पति नहीं रहे, क्या आपकी उम्र साठ से ज़्यादा है, या आपको विकलांगता है?"
-    en: "Did your husband pass away, are you over sixty, or do you have a disability?"
+    te: "పెన్షన్ ఎవరి కోసం? భర్త చనిపోయిన ఆడవాళ్ళకా, అరవై ఏళ్ళు దాటిన వాళ్ళకా, లేక వైకల్యం ఉన్నవాళ్ళకా?"
+    hi: "पेंशन किसके लिए है? जिस महिला के पति नहीं रहे, साठ साल से ऊपर के व्यक्ति के लिए, या विकलांग व्यक्ति के लिए?"
+    en: "Who is the pension for? A woman whose husband has died, someone over sixty, or someone with a disability?"
   values:
     widow:
       te: [వితంతు, వితంతువు, విధవ, విధవరాలు, విడో, భర్త చనిపోయారు, భర్త చనిపోయాడు, భర్త పోయారు, భర్త లేరు, ఆయన చనిపోయారు, ఆయన పోయారు, భర్త మరణించారు, భర్త చనిపోయి]
@@ -39,7 +39,7 @@ office_said:
     en: "What reason did the office give? If you don't know, just say you don't know."
   values:
     mapping:
-      te: [మ్యాపింగ్, హౌస్ మ్యాపింగ్, ఇంట్లో ఇప్పటికే పెన్షన్, ఇప్పటికే ఒక పెన్షన్, ఇంట్లో ఒక పెన్షన్ ఉంది, ఇంటికి ఒక పెన్షన్, ఒకే ఇంట్లో, హౌస్ హోల్డ్, కుటుంబంలో పెన్షన్ ఉంది]
+      te: [మ్యాపింగ్, హౌస్ మ్యాపింగ్, ఇంట్లో ఇప్పటికే పెన్షన్, ఇంట్లో ఆల్రెడీ పెన్షన్, ఆల్రెడీ పెన్షన్ ఉంది, ఆల్రెడీ ఒక పెన్షన్, ఇప్పటికే ఒక పెన్షన్, ఇంట్లో ఒక పెన్షన్ ఉంది, ఇంటికి ఒక పెన్షన్, ఒకే ఇంట్లో, హౌస్ హోల్డ్, కుటుంబంలో పెన్షన్ ఉంది]
       hi: [मैपिंग, हाउस मैपिंग, घर में पहले से पेंशन, एक घर में एक पेंशन, परिवार में पहले से पेंशन, हाउसहोल्ड]
       en: [mapping, house mapping, household mapping, already a pension in the house, already has a pension, house already has, already one pension, one pension per house, household already, family already gets]
     ekyc:

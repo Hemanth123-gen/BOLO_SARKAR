@@ -1,9 +1,20 @@
-"""One conversation: remembers the facts, asks only what is missing, and produces the final answer."""
+"""One conversation: remembers the facts, asks only what is missing, and produces the final answer.
+
+It talks like a helpful person at the counter, not a form:
+- says back what it understood ("Okay: your mother-in-law gets the pension and lives with another son"),
+- answers what she actually said (her name, "can you hear me?", confusion, "it's for my mother") and then
+  gently comes back to its question,
+- shows empathy once, varies its "okay"s, and says honestly when it doesn't know something.
+Every decision about the pension is still made by the fixed rules (diagnose.py).
+"""
+import random
 from dataclasses import dataclass, field
 
 from . import content, diagnose, documents, understand
 
 MAX_QUESTIONS = 10
+MAX_SOCIAL = 3      # side-talk answered per question before we move on
+MAX_ACKS = 2        # facts said back per turn (more would be a long speech)
 
 
 def line(entry: dict, lang: str) -> dict:
@@ -28,6 +39,9 @@ class Conversation:
     last_lines: list = field(default_factory=list)
     result: dict | None = None
     guessed: set = field(default_factory=set)  # facts she did not know, or we could not get: answer says "most likely"
+    name: str | None = None
+    social: int = 0                            # side-talk answered since the last question
+    comforted: bool = False
 
     def greet(self) -> Reply:
         return self._say([line(content.lines()["greeting"], self.lang)])
@@ -47,32 +61,70 @@ class Conversation:
             return self._say([line(content.lines()["restart"], self.lang)], command=command)
         if not understand.normalize(text):
             return self._say([line(content.lines()["didnt_hear"], self.lang)], keep_asking=True)
+
+        pre = self._name_line(text)
         found = understand.extract(text, self.lang, self.asking)
+        talk = None if found else understand.social_intent(text)
         if self.asking and self.asking in found and understand.said_unknown(text, self.lang):
             self.guessed.add(self.asking)
-        if self.result:  # already answered: a new pension problem starts a new case; anything else ends politely
+
+        if self.result:  # already answered: a new problem starts a new case; side-talk is answered; else goodbye
+            if talk or pre:
+                return self._say(pre + self._social_lines(talk), result=self.result)
             if not found:
                 return self._goodbye()
+            if found.get("pension_type", self.facts.get("pension_type")) == self.facts.get("pension_type"):
+                # A correction ("no, she lives with my brother-in-law"): update the facts and answer again.
+                self.facts.update(found)
+                self.result = None
+                self.asking = None
+                reply = self.next_step()
+                reply.lines = [line(content.lines()["corrected"], self.lang)] + self._acks(found, force=True) + reply.lines
+                self.last_lines = reply.lines
+                return reply
+            name = self.name  # a different pension problem: a new case
             self.__init__(self.lang)
+            self.name = name
             found = understand.extract(text, self.lang)
-        for name, value in found.items():
-            if name == self.asking or name not in self.facts:
-                self.facts[name] = value
+
+        new = {k: v for k, v in found.items() if k == self.asking or k not in self.facts}
+        self.facts.update(new)
+
+        if not found:  # nothing about the pension in what she said
+            asked_us = understand.is_question(text, self.lang)
+            if (talk or pre or asked_us) and self.social < MAX_SOCIAL:
+                self.social += 1
+                if talk:
+                    side = self._social_lines(talk)
+                elif asked_us and not pre:
+                    side = [line(content.lines()["dont_know"], self.lang)]
+                else:
+                    side = []
+                return self._again(pre + side)
+        pre += self._acks(new)
 
         if self.asking and self.asking not in found:
             if self.asking not in self.reprompted:
                 self.reprompted.add(self.asking)
-                return self._say([line(content.facts()[self.asking]["simple"], self.lang)], keep_asking=True)
-            self.facts[self.asking] = "unknown"  # asked twice: move on rather than ask a third time
+                return self._say(pre + [line(content.facts()[self.asking]["simple"], self.lang)], keep_asking=True)
+            self.facts[self.asking] = "unknown"  # asked twice: move on kindly rather than ask a third time
             self.guessed.add(self.asking)
+            pre.append(line(content.lines()["social"]["skip"], self.lang))
 
-        return self.next_step()
+        reply = self.next_step()
+        if reply.result:  # the answer starts with its own "Okay, I understand": no extra short "okay" before it
+            oks = [line(v, self.lang)["text"] for v in content.lines()["ok_variants"]]
+            pre = [l for l in pre if l["text"] not in oks]
+        reply.lines = pre + reply.lines
+        self.last_lines = reply.lines
+        return reply
 
     def next_step(self) -> Reply:
         action, target = diagnose.decide(self.facts)
         if action == "ask" and self.questions < MAX_QUESTIONS:
             self.asking = target
             self.questions += 1
+            self.social = 0
             return self._say([line(content.facts()[target]["question"], self.lang)], asking=target)
         reason = target if action == "diagnose" else content.rules()["fallback"]
         self.asking = None
@@ -80,6 +132,42 @@ class Conversation:
         also = diagnose.also_check(self.facts, reason)
         self.result = documents.build_result(reason, self.facts, self.lang, likely=likely, also=also)
         return self._say(documents.spoken_answer(reason, self.lang, likely=likely), result=self.result)
+
+    # ---- natural conversation helpers ----------------------------------------------------------------------
+
+    def _name_line(self, text: str) -> list[dict]:
+        """Greet her by name the first time she says it."""
+        name = understand.find_name(text, self.lang)
+        if not name or name == self.name:
+            return []
+        self.name = name
+        entry = content.lines()["social"]["name"]
+        return [{"text": entry[self.lang].replace("{name}", name), "en": entry["en"].replace("{name}", name)}]
+
+    def _social_lines(self, talk: str | None) -> list[dict]:
+        social = content.lines()["social"]
+        return [line(social[talk], self.lang)] if talk in social else []
+
+    def _acks(self, new: dict, force: bool = False) -> list[dict]:
+        """Say back what was understood: one short sentence per new fact, or a short "okay" for a plain answer."""
+        acks = content.lines()["acks"]
+        said = [line(acks[k][v], self.lang) for k, v in new.items() if v in acks.get(k, {})]
+        if force:
+            return said[:MAX_ACKS]
+        out = []
+        if said and not self.comforted and ("pension_type" in new or "problem" in new or len(said) > 1):
+            self.comforted = True
+            out.append(line(random.choice(content.lines()["empathy_variants"]), self.lang))
+        if len(said) > 1 or (said and self.asking not in new):
+            return out + said[:MAX_ACKS]  # she told us something on her own: show we understood it
+        if new:
+            return out + [line(random.choice(content.lines()["ok_variants"]), self.lang)]
+        return out
+
+    def _again(self, lines: list[dict]) -> Reply:
+        """After side-talk, come back to the question we were asking (or invite her to tell the problem)."""
+        back = content.facts()[self.asking]["question"] if self.asking else content.lines()["greeting_again"]
+        return self._say(lines + [line(back, self.lang)], keep_asking=True)
 
     def _goodbye(self) -> Reply:
         """She is done. Say one polite line; the page stops listening and keeps the result on screen."""

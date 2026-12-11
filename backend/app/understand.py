@@ -133,6 +133,7 @@ def extract(text: str, lang: str, asked: str | None = None) -> dict[str, str]:
     found: dict[str, str] = {}
     if not norm:
         return found
+    off_topic = False  # her yes / no was about a different point than the one we asked
     for name, fact in content.facts().items():
         if name == asked:
             min_chars, fuzzy = 0, True
@@ -141,8 +142,12 @@ def extract(text: str, lang: str, asked: str | None = None) -> dict[str, str]:
         else:  # a yes/no fact she was not asked about: only a long, exact phrase counts
             min_chars, fuzzy = 9, False
         if name == asked and fact["kind"] == "yesno" and (lead := _leading_answer(norm, lang)):
-            found[name] = lead
-            continue
+            if not _about_something_else(norm, asked, lang):
+                found[name] = lead
+                continue
+            # "అవును, మా అత్తగారికి వస్తుంది" to "does she live with you?": the yes answers a different point.
+            # Don't guess; the conversation asks again.
+            off_topic = True
         ordered = fact["kind"] == "choice"  # loose word order only for choices, never for yes/no
         scores = {value: best_match(norm, words.get(lang, []), min_chars, fuzzy, ordered) for value, words in fact["values"].items()}
         value, score = max(scores.items(), key=lambda kv: kv[1])
@@ -153,7 +158,7 @@ def extract(text: str, lang: str, asked: str | None = None) -> dict[str, str]:
     for name in NOT_FOR.get(found.get("pension_type"), ()):
         if name != asked:
             found.pop(name, None)  # e.g. a widow's "certificate" is the death certificate, never SADAREM
-    if asked and asked not in found:
+    if asked and asked not in found and not off_topic:
         answer = _generic_answer(norm, lang)
         fact = content.facts()[asked]
         if answer == "unknown":
@@ -170,6 +175,15 @@ def said_unknown(text: str, lang: str) -> bool:
     return best_match(normalize(text), content.lines()["unknown_words"][lang]) > 0
 
 
+def _about_something_else(norm: str, asked: str, lang: str) -> bool:
+    """After a leading yes/no, does the rest of the sentence clearly talk about a different fact?"""
+    rest = " ".join(norm.split()[1:])
+    if len(rest.split()) < 2:
+        return False
+    said = extract(rest, lang)
+    return asked not in said and any(name != asked for name in said)
+
+
 def _generic_answer(norm: str, lang: str) -> str | None:
     words = content.lines()
     unknown = best_match(norm, words["unknown_words"][lang])
@@ -182,3 +196,31 @@ def _generic_answer(norm: str, lang: str) -> str | None:
     if yes:
         return "yes"
     return None
+
+def find_name(text: str, lang: str) -> str | None:
+    """'నా పేరు హేమంత్' / 'मेरा नाम हेमंत है' / 'my name is Hemanth' -> the name. Only after a clear marker."""
+    words = content.lines()
+    norm = normalize(text)
+    for marker in sorted(words["name_markers"][lang], key=len, reverse=True):
+        m = normalize(marker)
+        pos = f" {norm} ".find(f" {m} ")
+        if pos < 0:
+            continue
+        rest = [w for w in norm[pos + len(m):].split() if normalize(w) not in {normalize(t) for t in words["name_trailers"]}]
+        if not rest:
+            return None
+        name = rest[0]
+        not_names = {normalize(w) for k in ("yes_words", "no_words", "unknown_words") for w in words[k][lang]}
+        if len(name) < 2 or name in not_names:
+            return None
+        return name.capitalize() if name.isascii() else name
+    return None
+
+
+def is_question(text: str, lang: str) -> bool:
+    """She asked something ("ఎంత వస్తుంది?", "कब आएगी?", "how much is it?")."""
+    return "?" in text or best_match(normalize(text), content.lines()["question_words"][lang], fuzzy=False) > 0
+
+
+def social_intent(text: str) -> str | None:
+    return semantic.intent(normalize(text))

@@ -32,7 +32,9 @@ def decide(facts: dict) -> tuple[str, object]:
     """Returns ("ask", fact name) or ("diagnose", reason dict)."""
     if "pension_type" not in facts:
         return "ask", "pension_type"
-    if "office_said" not in facts:
+    if "office_said" not in facts and len(facts) <= 1:
+        # Only ask what the office said when she has told us nothing else yet: it is a hint for which rule to
+        # check first, not a requirement. A rule that needs it still asks for it below.
         return "ask", "office_said"
     results = [(reason, *evaluate(reason, facts)) for reason in ordered_reasons(facts)]
     for reason, result, _ in results:  # anything already certain wins, so no needless question is asked

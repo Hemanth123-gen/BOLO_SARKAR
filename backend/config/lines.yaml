@@ -4,6 +4,14 @@ greeting:
   te: "నమస్కారం. నేను బోలో సర్కార్. మీ పెన్షన్ సమస్య ఏమిటో మీ మాటల్లో చెప్పండి."
   hi: "नमस्ते। मैं बोलो सरकार हूँ। अपनी पेंशन की समस्या अपने शब्दों में बताइए।"
   en: "Hello, I am Bolo-Sarkar. Tell me your pension problem in your own words."
+corrected:        # she corrected something after the answer
+  te: "సరే, సరిచేశాను."
+  hi: "ठीक है, सुधार दिया।"
+  en: "Okay, I've corrected that."
+greeting_again:   # after side-talk, before any pension question was asked
+  te: "ఇప్పుడు మీ పెన్షన్ సమస్య ఏమిటో చెప్పండి."
+  hi: "अब अपनी पेंशन की समस्या बताइए।"
+  en: "Now, tell me about your pension problem."
 didnt_hear:
   te: "క్షమించండి, నాకు వినిపించలేదు. ఇంకొక్కసారి చెప్పండి."
   hi: "माफ़ कीजिए, मुझे सुनाई नहीं दिया। एक बार फिर बोलिए।"
@@ -40,6 +48,45 @@ restart:
   te: "సరే, మొదటి నుంచి మొదలుపెడదాం. మీ సమస్య చెప్పండి."
   hi: "ठीक है, शुरू से शुरू करते हैं। अपनी समस्या बताइए।"
   en: "Okay, let's start again. Tell me your problem."
+
+# Conversation: short natural answers to things that are not pension facts. After each, the app repeats its
+# question (gently). {name} is filled in live.
+social:
+  name:
+    te: "నమస్కారం {name} గారు."
+    hi: "नमस्ते {name} जी।"
+    en: "Hello {name}."
+  hear_check:
+    te: "అవునండి, మీ మాట నాకు బాగా వినబడుతోంది."
+    hi: "जी हाँ, आपकी आवाज़ मुझे अच्छे से सुनाई दे रही है।"
+    en: "Yes, I can hear you clearly."
+  confused:
+    te: "క్షమించండి, గందరగోళం అయింది. పెన్షన్ ఎందుకు ఆగిందో కనుక్కోవడానికి కొన్ని విషయాలు మాత్రమే అడుగుతాను."
+    hi: "माफ़ कीजिए, उलझन हो गई। पेंशन क्यों रुकी है, यह जानने के लिए बस कुछ बातें पूछूँगा।"
+    en: "Sorry for the confusion. I only need a few details to find out why the pension is stuck."
+  who:
+    te: "నేను బోలో సర్కార్. పెన్షన్ ఎందుకు రావడం లేదో కనుక్కుని, ఏం చేయాలో చెప్తాను."
+    hi: "मैं बोलो सरकार हूँ। पेंशन क्यों नहीं आ रही, यह पता करके बताता हूँ कि क्या करना है।"
+    en: "I'm Bolo-Sarkar. I find out why a pension isn't coming and tell you what to do."
+  greeting:
+    te: "నమస్కారం అండి."
+    hi: "नमस्ते जी।"
+    en: "Hello."
+  for_other:
+    te: "సరే, వాళ్ళ కోసం అడగొచ్చు. వాళ్ళ గురించి చెప్పండి."
+    hi: "ठीक है, उनके लिए पूछ सकते हैं। उनके बारे में बताइए।"
+    en: "Okay, you can ask for them. Tell me about them."
+  skip:   # a question could not be answered twice: move on kindly instead of silently
+    te: "పర్వాలేదు, ఆ విషయం వదిలేద్దాం."
+    hi: "कोई बात नहीं, उसे छोड़ देते हैं।"
+    en: "That's fine, let's leave that."
+
+# Words that come right before a name ("నా పేరు హేమంత్"). The next word is taken as the name.
+name_markers:
+  te: [నా పేరు, నాపేరు, నా పేర్]
+  hi: [मेरा नाम, मेरा नाम है]
+  en: [my name is, "my name's", this is]
+name_trailers: [అని, అండి, గారు, గారి, है, हूँ, जी, here, speaking]
 
 # Common ways speech recognition mis-writes key words (found by testing). Replaced before matching.
 heard_as:
@@ -159,3 +206,68 @@ confirm_heard_as:
   te: {"ఏదు": "no", "లేదూ": "no", "అవునూ": "yes", "ఔనూ": "yes"}
   hi: {"हर": "yes", "हैर": "yes", "हा": "yes", "हम": "yes", "नई": "no", "नही": "no"}
   en: {"yeah": "yes", "yep": "yes", "yup": "yes", "yes": "yes", "correct": "yes", "right": "yes", "nope": "no", "wrong": "no", "no": "no"}
+
+# ---- Natural conversation ------------------------------------------------------------------------------------
+# Short "okay" before the next question, so it never sounds like a form. One is picked at random.
+ok_variants:
+  - {te: "సరే.", hi: "ठीक है।", en: "Okay."}
+  - {te: "సరే అండి.", hi: "जी, ठीक है।", en: "Alright."}
+  - {te: "అర్థమైంది.", hi: "समझ गया।", en: "Got it."}
+
+# Said once, the first time she describes her problem.
+empathy_variants:
+  - {te: "అయ్యో, ఇది చాలా ఇబ్బందే. కారణం కలిసి కనుక్కుందాం.", hi: "ओह, यह सच में मुश्किल है। मिलकर कारण पता करते हैं।", en: "Oh, that is really hard. Let's find the reason together."}
+  - {te: "మీ బాధ అర్థమైంది. కంగారు పడకండి, దారి చూద్దాం.", hi: "आपकी परेशानी समझ गया। घबराइए मत, रास्ता निकालते हैं।", en: "I understand. Don't worry, we'll find a way."}
+
+# Saying back what was understood, so she knows she was heard. One sentence per fact.
+acks:
+  pension_type:
+    widow: {te: "భర్త చనిపోయారు, అంటే వితంతు పెన్షన్ గురించి.", hi: "पति नहीं रहे, यानी विधवा पेंशन की बात है।", en: "The husband has passed away, so this is about the widow pension."}
+    old_age: {te: "వృద్ధాప్య పెన్షన్ గురించి అడుగుతున్నారు.", hi: "आप वृद्धावस्था पेंशन के बारे में पूछ रहे हैं।", en: "This is about the old-age pension."}
+    disability: {te: "వికలాంగుల పెన్షన్ గురించి అడుగుతున్నారు.", hi: "आप विकलांग पेंशन के बारे में पूछ रहे हैं।", en: "This is about the disability pension."}
+  office_said:
+    mapping: {te: "ఆఫీసులో ఇంట్లో ఇప్పటికే పెన్షన్ ఉందని చెప్పారు.", hi: "दफ़्तर में कहा कि घर में पहले से पेंशन है।", en: "The office said the household already has a pension."}
+    ekyc: {te: "వేలిముద్ర లేదా ఈకేవైసీ పడటం లేదని చెప్పారు.", hi: "उन्होंने कहा कि अंगूठा या ई-केवाईसी नहीं हो रहा।", en: "They said the fingerprint or eKYC is not working."}
+    reverification: {te: "తనిఖీ తర్వాత పెన్షన్ తీసేశారు.", hi: "जाँच के बाद पेंशन हटा दी गई।", en: "The pension was removed after a verification."}
+    ineligible: {te: "అర్హత లేదని చెప్పారు.", hi: "उन्होंने कहा कि पात्र नहीं हैं।", en: "They said it is not eligible."}
+    none: {te: "ఆఫీసులో కారణం చెప్పలేదు.", hi: "दफ़्तर ने कारण नहीं बताया।", en: "The office did not give a reason."}
+  problem:
+    stopped: {te: "ముందు వచ్చేది, ఇప్పుడు ఆగిపోయింది.", hi: "पहले मिलती थी, अब रुक गई है।", en: "It used to come, and now it has stopped."}
+    never_started: {te: "పెన్షన్ ఇంకా ఒక్కసారి కూడా రాలేదు.", hi: "पेंशन अब तक एक बार भी नहीं मिली।", en: "The pension has never come yet."}
+    not_credited: {te: "మంజూరైంది కానీ డబ్బులు బ్యాంకులో పడటం లేదు.", hi: "मंज़ूर हो गई पर पैसे खाते में नहीं आ रहे।", en: "It was sanctioned, but the money is not reaching the bank."}
+  other_pensioner:
+    "yes": {te: "ఇంట్లో ఇంకొకరికి పెన్షన్ వస్తుంది.", hi: "घर में किसी और को पेंशन मिलती है।", en: "Someone else in the household gets a pension."}
+    "no": {te: "ఇంట్లో ఇంకెవరికీ పెన్షన్ లేదు.", hi: "घर में किसी और को पेंशन नहीं मिलती।", en: "No one else in the household gets a pension."}
+  other_lives_with_you:
+    "yes": {te: "ఆ వ్యక్తి అదే ఇంట్లో ఉంటారు.", hi: "वे उसी घर में रहते हैं।", en: "That person lives in the same house."}
+    "no": {te: "ఆ వ్యక్తి వేరే చోట ఉంటారు.", hi: "वे अलग जगह रहते हैं।", en: "That person lives somewhere else."}
+  death_certificate:
+    "yes": {te: "మరణ ధృవీకరణ పత్రం ఉంది.", hi: "मृत्यु प्रमाण पत्र है।", en: "The death certificate is there."}
+    "no": {te: "మరణ ధృవీకరణ పత్రం ఇంకా లేదు.", hi: "मृत्यु प्रमाण पत्र अभी नहीं है।", en: "The death certificate is not there yet."}
+  aadhaar_linked:
+    "yes": {te: "బ్యాంకుకి ఆధార్ లింక్ అయింది.", hi: "बैंक से आधार जुड़ा है।", en: "Aadhaar is linked to the bank."}
+    "no": {te: "బ్యాంకుకి ఆధార్ లింక్ అయినట్టు లేదు.", hi: "बैंक से आधार जुड़ा नहीं लगता।", en: "Aadhaar does not seem to be linked to the bank."}
+  fingerprint_ok:
+    "yes": {te: "వేలిముద్ర పడుతుంది.", hi: "अंगूठा लग जाता है।", en: "The fingerprint works."}
+    "no": {te: "వేలిముద్ర పడటం లేదు.", hi: "अंगूठा नहीं लगता।", en: "The fingerprint does not work."}
+  moved:
+    "yes": {te: "ఊరు లేదా ఇల్లు మారారు.", hi: "जगह बदली है।", en: "Moved to another place."}
+    "no": {te: "ఊరు మారలేదు.", hi: "जगह नहीं बदली।", en: "Did not move."}
+  sadarem_ok:
+    "yes": {te: "సదరం సర్టిఫికేట్ ఉంది.", hi: "सदरम प्रमाण पत्र है।", en: "The SADAREM certificate is there."}
+    "no": {te: "సదరం సర్టిఫికేట్ లేదు.", hi: "सदरम प्रमाण पत्र नहीं है।", en: "There is no SADAREM certificate."}
+  age_ok:
+    "yes": {te: "వయసు అరవై దాటింది.", hi: "उम्र साठ से ज़्यादा है।", en: "Age is sixty or more."}
+    "no": {te: "వయసు ఇంకా అరవై కాలేదు.", hi: "उम्र अभी साठ नहीं हुई।", en: "Not sixty yet."}
+
+# She asked something we have no verified answer for. Honest, then back to the question.
+dont_know:
+  te: "క్షమించండి, దాని గురించి నాకు ఖచ్చితంగా తెలియదు. అది సచివాలయంలో అడగండి. ఇప్పుడు మీ పెన్షన్ విషయం చూద్దాం."
+  hi: "माफ़ कीजिए, इसके बारे में मुझे पक्का नहीं पता। यह सचिवालय में पूछिए। अभी आपकी पेंशन की बात देखते हैं।"
+  en: "Sorry, I don't know that for sure. Please ask at the secretariat. For now, let's look at your pension."
+
+# Words that make a sentence a question ("ఎంత?", "कब?", "how much?").
+question_words:
+  te: [ఎంత, ఎప్పుడు, ఎక్కడ, ఎందుకు, ఏమిటి, ఎలా, ఎవరు, ఎన్ని, ఏంటి, వస్తుందా, ఉందా, చేయాలా]
+  hi: [कितना, कितनी, कब, कहाँ, कहां, क्यों, क्या है, कैसे, कौन, कितने, मिलेगी क्या]
+  en: [how, when, where, why, what, who, which, can i, do i, is there, will i]

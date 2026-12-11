@@ -287,6 +287,72 @@ sadarem_ok=yes:
   - सदरम सर्टिफिकेट है चालीस प्रतिशत से ज़्यादा
   - i have the sadarem certificate above forty percent
 
+# ---- Conversation (not pension facts): the app answers these naturally, then comes back to its question.
+_say:hear_check:
+  - వినబడుతోందా
+  - నా మాట వినిపిస్తుందా
+  - హలో వినపడుతుందా
+  - నేను చెప్పేది వింటున్నావా
+  - సౌండ్ వస్తుందా
+  - सुनाई दे रहा है क्या
+  - मेरी आवाज़ आ रही है
+  - हेलो सुन रहे हो
+  - can you hear me
+  - are you listening
+  - hello is anyone there
+
+_say:confused:
+  - నువ్వేంటి ఇలా చెప్తున్నావు
+  - నాకు అర్థం కాలేదు
+  - ఏం అడుగుతున్నావు
+  - నేను చెప్పింది నీకు అర్థం కావట్లేదా
+  - మళ్ళీ మళ్ళీ అదే అడుగుతున్నావు
+  - ఇదేంటి ఇలా మాట్లాడుతున్నావు
+  - समझ नहीं आया
+  - आप क्या पूछ रहे हो
+  - बार बार वही पूछ रहे हो
+  - यह क्या बोल रहे हो
+  - i did not understand
+  - what are you asking
+  - why do you keep asking the same thing
+  - what are you saying
+
+_say:who:
+  - నువ్వు ఎవరు
+  - నువ్వు ఏం చేస్తావు
+  - ఇది ఏం యాప్
+  - నువ్వు మనిషివా మెషీనా
+  - आप कौन हो
+  - यह ऐप क्या करता है
+  - आप क्या कर सकते हो
+  - who are you
+  - what can you do
+  - are you a robot
+
+_say:greeting:
+  - హలో
+  - నమస్తే
+  - నమస్కారం అండి
+  - ఎలా ఉన్నారు
+  - नमस्ते
+  - हेलो जी
+  - आप कैसे हो
+  - hello
+  - good morning
+  - how are you
+
+_say:for_other:
+  - మా అమ్మ కోసం అడుగుతున్నాను
+  - మా అత్తయ్య కోసం
+  - మా నాన్నకి పెన్షన్ కోసం
+  - నా కోసం కాదు మా పిన్ని కోసం
+  - मेरी माँ के लिए पूछ रहा हूँ
+  - मेरी चाची के लिए
+  - पिताजी की पेंशन के लिए
+  - i am asking for my mother
+  - this is for my aunt
+  - it is for my father
+
 _none:
   - నాకు పెన్షన్ రావడం లేదు
   - నా పెన్షన్ సమస్య చెప్తాను
