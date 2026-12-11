@@ -11,6 +11,9 @@ STATIC_DIR = Path(os.getenv("STATIC_DIR", "/app/static"))
 
 LANGUAGES = ("te", "hi", "en")
 
+# Name of the place this app runs (a village secretariat, a volunteer's tablet). Shown on the officer dashboard.
+AREA = os.getenv("AREA", "This centre")
+
 # App voice (assistant) and demo voice (the person asking for help), per language.
 APP_VOICE = {"te": "te_IN-padmavathi-medium", "hi": "hi_IN-pratham-medium", "en": "en_GB-alba-medium"}
 DEMO_VOICE = {"te": "te_IN-maya-medium", "hi": "hi_IN-priyamvada-medium", "en": "en_US-hfc_female-medium"}

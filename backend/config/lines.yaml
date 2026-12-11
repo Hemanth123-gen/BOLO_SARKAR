@@ -12,6 +12,10 @@ thinking_done:
   te: "సరే, అర్థమైంది."
   hi: "ठीक है, समझ गया।"
   en: "Okay, I understand."
+likely:          # the answer rests on something she did not know
+  te: "ఖచ్చితంగా చెప్పలేను, కానీ ఎక్కువగా ఇదే కారణం అయి ఉండవచ్చు. ముందు దీన్ని సచివాలయంలో చెక్ చేయించండి."
+  hi: "पक्का नहीं कह सकता, पर सबसे ज़्यादा संभावना इसी कारण की है। पहले सचिवालय में यह जाँच करवाइए।"
+  en: "I can't be fully sure, but this is the most likely reason. Please get it checked at the secretariat first."
 documents_intro:
   te: "ఈ పత్రాలు తీసుకెళ్ళండి."
   hi: "ये कागज़ साथ ले जाइए।"

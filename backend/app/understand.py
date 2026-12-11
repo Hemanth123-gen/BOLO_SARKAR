@@ -1,20 +1,25 @@
-"""Turns what she said (Telugu or Hindi text) into facts, using keyword lists and fuzzy matching.
+"""Turns what she said (Telugu, Hindi or English text) into facts: keywords first, then meaning.
 
-No AI model: in our tests a local LLM took 7-14 s and got 1-4 of 10 facts right; keywords take well under 1 ms.
-The longest matching phrase wins. Short phrases (like "ఉంది", "है") only count as an answer to the
+1. Keyword lists + fuzzy matching (facts.yaml): exact, predictable, well under 1 ms. The longest matching phrase wins.
+2. Semantic layer (semantic.py): for facts the keywords missed, a small open model compares the meaning of what she
+   said with the example sentences in knowledge.yaml (about 10-40 ms). It only accepts clear matches.
+A local LLM was tested and rejected: 7-14 s per answer and only 1-4 of 10 facts right. Short phrases (like "ఉంది", "है") only count as an answer to the
 question that was just asked, so they cannot set unrelated facts by accident.
 """
 import unicodedata
 
 from rapidfuzz import fuzz
 
-from . import content
+from . import content, numbers, semantic
 
 CHOICE_MIN_CHARS = 4  # choice words ("విధవా", "सदरम") count anywhere in what she says
 FUZZY_MIN_CHARS = 8   # phrases at least this long may match with small spelling differences
 FUZZY_SCORE = 88
 EXACT_BONUS = 1000    # an exact phrase always beats a near-match
 
+
+# Facts that cannot apply to a pension type: never set them from a passing mention (only when asked directly).
+NOT_FOR = {"widow": ("sadarem_ok",), "disability": ("death_certificate",), "old_age": ("death_certificate", "sadarem_ok")}
 
 ORDERED_BONUS = 500   # all words of the phrase present, in order, with other words between ("భర్త రెండేళ్ళ క్రితం చనిపోయారు")
 ORDERED_SPAN = 40     # ...but not too far apart
@@ -143,6 +148,11 @@ def extract(text: str, lang: str, asked: str | None = None) -> dict[str, str]:
         value, score = max(scores.items(), key=lambda kv: kv[1])
         if score > 0:
             found[name] = value
+    found.update(numbers.age_facts(norm, lang, asked, found))
+    found.update(semantic.find(norm, skip=set(found)))
+    for name in NOT_FOR.get(found.get("pension_type"), ()):
+        if name != asked:
+            found.pop(name, None)  # e.g. a widow's "certificate" is the death certificate, never SADAREM
     if asked and asked not in found:
         answer = _generic_answer(norm, lang)
         fact = content.facts()[asked]
@@ -153,6 +163,11 @@ def extract(text: str, lang: str, asked: str | None = None) -> dict[str, str]:
         elif answer and fact.get(f"{answer}_means"):
             found[asked] = fact[f"{answer}_means"]
     return found
+
+
+def said_unknown(text: str, lang: str) -> bool:
+    """She said she doesn't know ("తెలియదు", "पता नहीं", "not sure")."""
+    return best_match(normalize(text), content.lines()["unknown_words"][lang]) > 0
 
 
 def _generic_answer(norm: str, lang: str) -> str | None:

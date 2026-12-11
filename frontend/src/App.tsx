@@ -4,11 +4,12 @@ import { useVoice } from "./useVoice";
 import Talk from "./screens/Talk";
 import Letter from "./screens/Letter";
 import Conversations from "./screens/Conversations";
+import Officer from "./screens/Officer";
 
-type Route = "talk" | "letter" | "complaint" | "conversations";
+type Route = "talk" | "letter" | "complaint" | "conversations" | "officer";
 const routeFromHash = (): Route => {
   const h = location.hash.replace("#/", "").split("?")[0];
-  return h === "letter" || h === "complaint" || h === "conversations" ? h : "talk";
+  return h === "letter" || h === "complaint" || h === "conversations" || h === "officer" ? h : "talk";
 };
 
 export const LANGS: { id: Lang; label: string }[] = [
@@ -27,6 +28,12 @@ export default function App() {
   const [route, setRoute] = useState<Route>(routeFromHash);
   const voice = useVoice(lang);
   const [askLang, setAskLang] = useState<Lang | null>(null);
+  // English subtitles under Telugu / Hindi, for judges and helpers who don't read the language. Off by default.
+  const [subs, setSubs] = useState<boolean>(() => {
+    if (/[?&]subs=1/.test(location.search + location.hash)) return true;
+    try { return localStorage.getItem("subs") === "1"; } catch { return false; }
+  });
+  const toggleSubs = () => setSubs((v) => { try { localStorage.setItem("subs", v ? "0" : "1"); } catch { /* fine */ } return !v; });
 
   // Switching language clears the answer, so ask first whenever there is something to lose.
   const chooseLang = (l: Lang) => {
@@ -56,8 +63,8 @@ export default function App() {
   }, [lang]);
 
   return (
-    // Each screen is in one language only: English is its own choice, not captions under the others.
-    <div className={`app lang-${lang} no-en`}>
+    // Each screen is in one language only, unless English subtitles are switched on (for judges and helpers).
+    <div className={`app lang-${lang} ${subs && lang !== "en" ? "subs" : "no-en"}`}>
       <header className="topbar no-print">
         <a className="brand" href="#/" aria-label={en("appName")}>
           <span className="brand-mark" aria-hidden="true">
@@ -75,6 +82,15 @@ export default function App() {
                 onClick={() => chooseLang(l.id)}>{l.label}</button>
             ))}
           </div>
+          {lang !== "en" && (
+            <button className={`subs-btn ${subs ? "on" : ""}`} onClick={toggleSubs} aria-pressed={subs}
+              title="Show English subtitles under every line">
+              {subs ? "✓ " : ""}EN subtitles
+            </button>
+          )}
+          <a className={`navlink ${route === "officer" ? "active" : ""}`} href="#/officer">
+            <span>{t("officer", lang)}</span><small>{en("officer")}</small>
+          </a>
           <a className={`navlink ${route === "conversations" ? "active" : ""}`} href="#/conversations">
             <span>{t("conversations", lang)}</span><small>{en("conversations")}</small>
           </a>
@@ -86,6 +102,7 @@ export default function App() {
           {route === "talk" && <Talk lang={lang} voice={voice} />}
           {(route === "letter" || route === "complaint") && <Letter lang={lang} result={voice.result} kind={route} />}
           {route === "conversations" && <Conversations lang={lang} />}
+          {route === "officer" && <Officer lang={lang} />}
         </main>
       </div>
 

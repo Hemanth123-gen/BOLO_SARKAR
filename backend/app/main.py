@@ -5,15 +5,17 @@ understanding -> rules -> reply lines with pre-made audio. Every turn is logged 
 """
 import asyncio
 import base64
+import csv
+import io
 import logging
 import time
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI, HTTPException, Response, WebSocket, WebSocketDisconnect
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import content, form, speech_to_text, storage, text_to_speech
+from . import content, form, semantic, speech_to_text, storage, text_to_speech
 from .conversation import Conversation, Reply
 from .settings import APP_VOICE, AUDIO_CACHE_DIR, DEMO_VOICE, LANGUAGES, MODEL_THREADS, STATIC_DIR
 
@@ -25,6 +27,7 @@ state = {"ready": False}
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     await asyncio.to_thread(speech_to_text.load)
+    await asyncio.to_thread(semantic.load)
     for lang in LANGUAGES:  # load the voices now so the first live sentence is fast
         await asyncio.to_thread(text_to_speech.ensure_clip, content.lines()["greeting"][lang], APP_VOICE[lang])
     storage.db()
@@ -107,11 +110,57 @@ def with_audio(lines: list[dict], lang: str) -> list[dict]:
     return [{**l, "audio": f"/audio/{text_to_speech.ensure_clip(l['text'], APP_VOICE[lang])}"} for l in lines]
 
 
+@app.get("/api/officer/summary")
+def officer_summary() -> dict:
+    """Why pensions are stuck here: counts by reason, area and pension type, plus follow-ups due."""
+    rules = content.rules()
+    titles = {r["id"]: {"title": r["title"], "number": r["number"]} for r in rules["reasons"] + [rules["fallback"]]}
+    return {**storage.officer_summary(), "reasons": titles}
+
+
+class CaseStatus(BaseModel):
+    status: str
+
+
+@app.post("/api/officer/cases/{case_id}")
+def officer_set_status(case_id: str, body: CaseStatus) -> dict:
+    if body.status not in ("open", "resolved") or not storage.set_status(case_id, body.status):
+        raise HTTPException(404)
+    return {"ok": True}
+
+
+@app.get("/api/officer/cases.csv")
+def officer_csv() -> Response:
+    rows = storage.all_cases()
+    cols = ["id", "created", "area", "lang", "pension_type", "reason_id", "likely", "follow_up", "status", "sample"]
+    out = io.StringIO()
+    writer = csv.writer(out)
+    writer.writerow(cols)
+    day = lambda t: time.strftime("%Y-%m-%d", time.localtime(t))  # noqa: E731
+    for r in rows:
+        writer.writerow([r["id"], day(r["created_at"]), r["area"], r["lang"], r["pension_type"], r["reason_id"],
+                         r["likely"], day(r["follow_up"]), r["status"], r["sample"]])
+    return Response(out.getvalue(), media_type="text/csv",
+                    headers={"Content-Disposition": "attachment; filename=bolo-sarkar-cases.csv"})
+
+
+@app.post("/api/officer/sample")
+def officer_add_sample() -> dict:
+    return {"added": storage.add_sample()}
+
+
+@app.delete("/api/officer/sample")
+def officer_clear_sample() -> dict:
+    storage.clear_sample()
+    return {"ok": True}
+
+
 @app.websocket("/ws")
 async def voice(ws: WebSocket) -> None:
     await ws.accept()
     convo: Conversation | None = None
     session = ""
+    is_demo = False
     cancelled: set[int] = set()
 
     async def send(reply: Reply, turn: int, heard: str = "", stt_ms: int | None = None, started: float | None = None):
@@ -123,6 +172,8 @@ async def voice(ws: WebSocket) -> None:
             storage.add_turn(session, "app", l["text"], l["en"], convo.facts, None, None)
         if reply.result:
             storage.finish(session, reply.result["reason_id"], reply.result["title"]["en"])
+            if "case" not in reply.result:  # once per answer, even if she says "repeat" afterwards
+                reply.result["case"] = storage.new_case(session, convo.lang, reply.result, demo=is_demo)
         await ws.send_json({
             "type": "reply", "turn": turn, "session": session, "heard": heard, "lines": lines,
             "asking": reply.asking, "result": reply.result, "command": reply.command, "facts": convo.facts,
@@ -137,7 +188,8 @@ async def voice(ws: WebSocket) -> None:
             if kind == "start":
                 lang = msg.get("lang") if msg.get("lang") in LANGUAGES else "te"
                 convo = Conversation(lang)
-                session = storage.new_session(lang, bool(msg.get("demo")))
+                is_demo = bool(msg.get("demo"))
+                session = storage.new_session(lang, is_demo)
                 await send(convo.greet(), turn)
             elif kind == "cancel":
                 cancelled.add(turn)

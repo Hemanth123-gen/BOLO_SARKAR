@@ -16,7 +16,7 @@ docker compose up
 Then open **http://localhost:8000** in Chrome or Edge and allow the microphone.
 
 - No API keys, no `.env` file, no login, no GPU. Everything is open-source and runs on your machine.
-- The first run downloads about 630 MB of models at fixed versions (checksums verified) and takes 5-15 minutes.
+- The first run downloads about 750 MB of models at fixed versions (checksums verified) and takes 5-15 minutes.
   After that it starts in seconds. If a download fails because of the network, run the same command again.
 - **No microphone?** Press **Play demo case**, or *Type instead*. **Don't speak Telugu or Hindi?** Choose **English** at the top.
   The demo: a second voice speaks our real case
@@ -57,7 +57,8 @@ editing a file, not code.**
 ```
 Browser (React)                              One Docker container (Python, FastAPI, port 8000)
   mic → Silero VAD (0.6 s silence = done)  →  1. Speech to text   IndicConformer te/hi, Whisper base en (ONNX int8)
-                                              2. Understand       keyword lists + fuzzy match → facts
+                                              2. Understand       keywords + fuzzy match, then a semantic layer
+                                                                  (multilingual-e5-small) over knowledge.yaml → facts
                                               3. Conversation     which facts are still missing?
                                               4. Diagnose         fixed rules in rules.yaml
                                               5. Documents        what to say, checklist, letter, complaint
@@ -88,7 +89,7 @@ Every fixed reply is turned into audio at build time, so it plays instantly. Eac
 | Choice | Measured | Rejected alternatives (measured) |
 |---|---|---|
 | IndicConformer te/hi ONNX int8 | 6% characters wrong; 0.3-0.5 s per short answer | Whisper small: wrong script, 44 s · Whisper large-v3-turbo: 11 s, 33% wrong · Vosk Telugu: 81% wrong |
-| Keyword rules for understanding | 114 automated tests pass (all 8 reasons, 3 languages); < 1 ms | Local LLMs (Qwen 2.5 1.5B / 3B): 7-14 s, 1-4 of 10 facts right |
+| Keywords + semantic layer for understanding | On 20 fresh held-out sentences: facts found 70% → 87% (keywords alone → with the semantic layer); about 20 ms per sentence. 138 automated tests pass | Local LLMs (Qwen 2.5 1.5B / 3B): 7-14 s, 1-4 of 10 facts right |
 | Piper voices | 0.1-0.3 s per sentence; 97-98% heard back correctly | Indic Parler-TTS / AI4Bharat originals need a Hugging Face login |
 
 ## Tests
@@ -98,17 +99,24 @@ docker compose run --rm bolo-sarkar sh -c "pip install -q pytest httpx && python
 ```
 
 Covers all 8 reasons in Telugu and Hindi, the real case said in one breath, unclear answers, voice commands, and the
-letter helper (spoken numbers, names, yes / no confirmation, the letter details sentence).
+letter helper (spoken numbers, names, yes / no confirmation, the letter details sentence), ages, the semantic layer,
+"most likely" answers, cases and the officer API.
+
+Measure understanding (keywords only vs with the semantic layer):
+
+```bash
+docker compose exec bolo-sarkar python scripts/evaluate_understanding.py tests/data/semantic_fresh.yaml -v
+```
 
 ## Project layout
 
 ```
 backend/
-  app/           main.py (server) · speech_to_text · understand · conversation · diagnose · documents · text_to_speech · storage
-  config/        facts.yaml (questions + words) · rules.yaml (8 reasons, letters) · lines.yaml · demo.yaml
+  app/           main.py (server) · speech_to_text · understand · semantic · numbers · conversation · diagnose · documents · text_to_speech · storage
+  config/        facts.yaml (questions + words) · knowledge.yaml (example sentences) · rules.yaml (8 reasons, letters) · lines.yaml · demo.yaml
   scripts/       download_models.py (fixed versions + checksums) · pregenerate_audio.py
   tests/
-frontend/src/    App · useVoice (mic, turns, interruptions) · screens (Talk, Result, Letter, Conversations)
+frontend/src/    App · useVoice (mic, turns, interruptions) · screens (Talk, Result, Letter, Conversations, Officer)
 ```
 
 ## Models and licences
@@ -123,6 +131,7 @@ frontend/src/    App · useVoice (mic, turns, interruptions) · screens (Talk, R
 | Piper `en_GB-alba-medium` | English replies | CC-BY-4.0 |
 | Piper `en_US-hfc_female-medium` | English demo voice | CC-BY-NC-SA 4.0: **non-commercial** |
 | [Silero VAD](https://github.com/snakers4/silero-vad) via `@ricky0123/vad-web` | End of speech, in the browser | MIT |
+| [multilingual-e5-small (ONNX int8 export)](https://huggingface.co/Xenova/multilingual-e5-small) | Semantic layer (meaning matching) | MIT |
 
 The Hindi voices and the English demo voice are non-commercial; before any launch they will be replaced with recorded or commercially licensed voices.
 

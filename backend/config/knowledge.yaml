@@ -1,0 +1,312 @@
+# Pension knowledge base for the semantic layer: many natural ways people say each fact.
+# Key: "fact=value" (see facts.yaml). "_none" holds sentences that carry no fact, so ordinary talk
+# ("my pension is not coming") is not mistaken for a specific fact.
+# The meaning model compares what she said with these sentences. To teach it a new way of saying
+# something, add a sentence here: no code change. Telugu, Hindi, English and mixed speech all go together.
+
+pension_type=widow:
+  - నా భర్త చనిపోయారు
+  - మా ఆయన పోయారు
+  - ఆయన చనిపోయి రెండేళ్ళు అయింది
+  - నేను విధవరాలిని
+  - మా వారు కాలం చేశారు
+  - భర్త లేరు నేను ఒక్కదాన్నే పిల్లలతో ఉంటున్నాను
+  - హస్బెండ్ చనిపోయారు
+  - హస్బెండ్ డెత్ అయ్యారు
+  - మేడం నాకు భర్త లేరు
+  - मेरे पति गुज़र गए
+  - पति का देहांत हो गया
+  - मेरे पति नहीं रहे
+  - मैं विधवा हूँ
+  - पति की मौत हो गई
+  - हसबैंड की डेथ हो गई
+  - my husband passed away
+  - my husband died two years ago
+  - i am a widow
+  - i lost my husband
+  - after my husband's death
+
+pension_type=old_age:
+  - నాకు అరవై ఐదు ఏళ్ళు
+  - నాకు వయసు అయిపోయింది
+  - ముసలితనంలో పెన్షన్ కావాలి
+  - వృద్ధాప్య పెన్షన్ కోసం అడిగాను
+  - ఓల్డ్ ఏజ్ పెన్షన్
+  - నేను ముసలివాడిని పని చేయలేను
+  - मैं बूढ़ा हो गया हूँ
+  - बुढ़ापा पेंशन चाहिए
+  - मेरी उम्र सत्तर साल है
+  - वृद्धावस्था पेंशन के लिए आवेदन किया
+  - ओल्ड एज पेंशन
+  - i am an old man
+  - i am old and cannot work
+  - old age pension for senior citizen
+  - i am seventy years old
+
+pension_type=disability:
+  - నాకు కాలు పని చేయదు
+  - నాకు కళ్ళు కనిపించవు
+  - నేను వికలాంగుడిని
+  - నాకు వైకల్యం ఉంది
+  - చేయి పని చేయదు యాక్సిడెంట్ లో పోయింది
+  - నాకు చెవులు వినిపించవు
+  - హ్యాండీక్యాప్డ్ పెన్షన్
+  - मैं विकलांग हूँ
+  - मेरा पैर काम नहीं करता
+  - मुझे आँखों से दिखाई नहीं देता
+  - दिव्यांग पेंशन
+  - i am disabled
+  - i cannot walk my leg does not work
+  - i am blind
+  - handicapped pension
+
+office_said=mapping:
+  - మీ ఇంట్లో ఇప్పటికే ఒకరికి పెన్షన్ వస్తుంది అన్నారు
+  - హౌస్ మ్యాపింగ్ లో ఆల్రెడీ పెన్షన్ ఉంది అన్నారు
+  - ఒక ఇంటికి ఒకటే పెన్షన్ అన్నారు
+  - మీ కుటుంబంలో పెన్షన్ ఉంది కాబట్టి రాదు అన్నారు
+  - మీ రైస్ కార్డు లో ఇంకొకరికి పెన్షన్ ఉంది అన్నారు
+  - మ్యాపింగ్ ప్రాబ్లం అన్నారు
+  - ఆఫీసులో మీ ఇంటి మీద ఇప్పటికే ఒక పెన్షన్ ఉంది అని చెప్పారు
+  - घर में पहले से एक पेंशन है बोले
+  - एक घर में एक ही पेंशन मिलती है कहा
+  - मैपिंग में पहले से पेंशन दिख रही है
+  - परिवार में पहले से किसी को पेंशन मिलती है बोले
+  - they said someone in my house already gets a pension
+  - house mapping already shows one pension
+  - only one pension per household they said
+  - they told me my family already has a pension
+
+office_said=ekyc:
+  - వేలిముద్ర పడటం లేదు అన్నారు
+  - ఈకేవైసీ కాలేదు అన్నారు
+  - బయోమెట్రిక్ ఫెయిల్ అయింది
+  - మెషీన్ లో వేలు పడటం లేదు
+  - अंगूठा नहीं लग रहा बोले
+  - ई केवाईसी फेल हो गया
+  - बायोमेट्रिक नहीं हो रहा
+  - they said my fingerprint is not matching
+  - ekyc failed
+  - biometric is not working
+
+office_said=reverification:
+  - వెరిఫికేషన్ తర్వాత తీసేశారు
+  - సర్వే చేసి పెన్షన్ ఆపేశారు
+  - తనిఖీలో పేరు తీసేశారు
+  - రీ వెరిఫికేషన్ లో తొలగించారు
+  - जांच के बाद नाम काट दिया
+  - सर्वे के बाद पेंशन बंद कर दी
+  - वेरिफिकेशन में नाम हटा दिया
+  - after the survey they removed my name
+  - they stopped it after verification
+  - my name was removed in re verification
+
+office_said=ineligible:
+  - మీకు అర్హత లేదు అన్నారు
+  - మీరు అనర్హులు అన్నారు
+  - అప్లికేషన్ రిజెక్ట్ చేశారు
+  - आप पात्र नहीं हैं बोले
+  - आवेदन खारिज कर दिया
+  - they said i am not eligible
+  - my application was rejected
+
+office_said=none:
+  - ఆఫీసులో ఏమీ చెప్పలేదు
+  - ఎందుకో వాళ్ళు చెప్పలేదు
+  - నేను ఇంకా ఆఫీసుకి వెళ్ళలేదు
+  - कारण किसी ने नहीं बताया
+  - दफ़्तर में कुछ नहीं बताया
+  - मैं अभी दफ़्तर नहीं गई
+  - nobody told me the reason
+  - the office did not say anything
+  - i have not gone to the office yet
+
+problem=stopped:
+  - ముందు పెన్షన్ వచ్చేది ఇప్పుడు ఆగిపోయింది
+  - మూడు నెలల నుంచి పెన్షన్ రావడం ఆగిపోయింది
+  - సడన్ గా పెన్షన్ ఆపేశారు
+  - చాలా ఏళ్ళు వచ్చింది ఇప్పుడు రావట్లేదు
+  - పెన్షన్ స్టాప్ అయింది
+  - पहले पेंशन मिलती थी अब बंद हो गई
+  - तीन महीने से पेंशन रुक गई है
+  - पेंशन स्टॉप हो गई
+  - अचानक पेंशन बंद कर दी
+  - i used to get the pension but it stopped
+  - my pension stopped three months ago
+  - suddenly they stopped my pension
+
+problem=never_started:
+  - పెన్షన్ ఎప్పుడూ రాలేదు
+  - అప్లై చేశాను కానీ ఇంత వరకు ఒక్కసారి కూడా రాలేదు
+  - ఇంకా శాంక్షన్ కాలేదు
+  - రెండేళ్ళుగా అప్లై చేస్తున్నాను ఇంకా రాలేదు
+  - पेंशन कभी मिली ही नहीं
+  - आवेदन किया पर आज तक एक बार भी नहीं आई
+  - अभी तक मंज़ूर नहीं हुई
+  - i never got the pension even once
+  - i applied but it was never sanctioned
+  - it has not started yet
+
+problem=not_credited:
+  - పెన్షన్ శాంక్షన్ అయింది కానీ డబ్బులు బ్యాంకులో పడటం లేదు
+  - అకౌంట్ లో డబ్బులు జమ కావట్లేదు
+  - మంజూరు అయింది అన్నారు కానీ డబ్బు రాలేదు
+  - पेंशन मंज़ूर हो गई पर पैसे खाते में नहीं आ रहे
+  - बैंक में पैसा नहीं आ रहा
+  - sanctioned but the money is not coming to my bank account
+  - the money is not credited
+
+other_pensioner=yes:
+  - మా అత్తగారికి పెన్షన్ వస్తుంది
+  - మా మామగారికి వృద్ధాప్య పెన్షన్ వస్తోంది
+  - అత్తకి ఆల్రెడీ పెన్షన్ ఉంది
+  - ఆ పెన్షన్ మా అత్తగారిది
+  - మా అమ్మకి పెన్షన్ వస్తుంది
+  - మా ఇంట్లో అత్తగారికి పెన్షన్ ఉంది
+  - అత్తయ్యకి ఓల్డ్ ఏజ్ పెన్షన్ వస్తుంది
+  - मेरी सास को पेंशन मिलती है
+  - ससुर जी को बुढ़ापा पेंशन मिलती है
+  - वह पेंशन मेरी सास की है
+  - मेरी माँ को पेंशन मिलती है
+  - my mother in law gets a pension
+  - that pension is my mother in law's
+  - my father in law already gets old age pension
+
+other_pensioner=no:
+  - మా ఇంట్లో ఇంకెవరికీ పెన్షన్ లేదు
+  - ఎవరికీ పెన్షన్ రావడం లేదు
+  - घर में किसी और को पेंशन नहीं मिलती
+  - किसी को भी पेंशन नहीं है
+  - nobody else in my house gets a pension
+  - no one in my family has a pension
+
+other_lives_with_you=no:
+  - అత్తగారు వేరే కొడుకు దగ్గర ఉంటారు
+  - ఆమె మా బావగారి ఇంట్లో ఉంటుంది
+  - అత్తగారు మరిది దగ్గర ఉంటారు
+  - వాళ్ళు వేరే ఊళ్ళో విడిగా ఉంటారు
+  - మాతో ఉండరు వేరే ఇంట్లో ఉంటారు
+  - सास दूसरे बेटे के साथ रहती हैं
+  - वह देवर के घर रहती हैं
+  - वे हमारे साथ नहीं रहतीं अलग रहती हैं
+  - ससुर जी जेठ के पास रहते हैं
+  - she lives with my brother in law
+  - she stays with her other son
+  - they do not live with us they live separately
+  - she stays with my husband's younger brother
+  - my mother in law stays at my brother in law's house
+
+other_lives_with_you=yes:
+  - అత్తగారు మాతోనే ఉంటారు
+  - ఆమె మా ఇంట్లోనే ఉంటుంది
+  - మేమంతా ఒకే ఇంట్లో ఉంటాం
+  - सास हमारे साथ ही रहती हैं
+  - हम सब एक ही घर में रहते हैं
+  - she lives with us in the same house
+  - we all live together
+
+death_certificate=no:
+  - డెత్ సర్టిఫికేట్ ఇంకా రాలేదు
+  - మరణ ధృవీకరణ పత్రం లేదు
+  - డెత్ సర్టిఫికేట్ తీసుకోలేదు
+  - మున్సిపాలిటీ వాళ్ళు డెత్ సర్టిఫికేట్ ఇవ్వలేదు
+  - मृत्यु प्रमाण पत्र नहीं मिला
+  - डेथ सर्टिफिकेट नहीं बना
+  - मेरे पास डेथ सर्टिफिकेट नहीं है
+  - i do not have the death certificate
+  - the death certificate has not come yet
+
+death_certificate=yes:
+  - డెత్ సర్టిఫికేట్ ఉంది
+  - మరణ ధృవీకరణ పత్రం నా దగ్గర ఉంది
+  - डेथ सर्टिफिकेट मेरे पास है
+  - i have the death certificate
+
+aadhaar_linked=no:
+  - బ్యాంకులో ఆధార్ లింక్ కాలేదు
+  - ఆధార్ సీడింగ్ అవ్వలేదు
+  - ఎన్పీసీఐ లింక్ లేదు అన్నారు
+  - బ్యాంక్ అకౌంట్ కి ఆధార్ కలపలేదు
+  - बैंक में आधार नहीं जुड़ा
+  - आधार सीडिंग नहीं हुई
+  - एनपीसीआई मैपिंग नहीं है
+  - aadhaar is not linked to my bank account
+  - aadhaar seeding is not done
+  - npci mapping is missing
+
+aadhaar_linked=yes:
+  - బ్యాంకులో ఆధార్ లింక్ అయింది
+  - ఆధార్ బ్యాంకుకి కలిపారు
+  - बैंक से आधार जुड़ा हुआ है
+  - aadhaar is already linked to my bank
+
+fingerprint_ok=no:
+  - నా వేలిముద్రలు పడటం లేదు
+  - వేలిముద్రలు అరిగిపోయాయి
+  - మెషీన్ లో వేలు పెడితే రావడం లేదు
+  - ఐరిస్ కూడా పడలేదు
+  - मेरा अंगूठा मशीन में नहीं लगता
+  - उंगलियों के निशान घिस गए हैं
+  - my fingerprints do not come on the machine
+  - the machine is not reading my thumb
+  - my fingerprint does not get scanned
+  - thumb impression is failing
+
+fingerprint_ok=yes:
+  - వేలిముద్ర సరిగ్గా పడుతుంది
+  - अंगूठा ठीक लगता है
+  - my fingerprint works fine
+
+moved=yes:
+  - మేము వేరే ఊరికి మారాం
+  - ఇల్లు మారాము
+  - పెళ్ళి తర్వాత వేరే గ్రామానికి వచ్చాను
+  - కొడుకు దగ్గరికి హైదరాబాద్ వచ్చేశాను
+  - हम दूसरे गाँव में आ गए
+  - घर बदल लिया
+  - बेटे के पास शहर आ गई
+  - we moved to another village
+  - i shifted to my son's house in the city
+
+moved=no:
+  - ఇక్కడే ఉంటున్నాము ఎక్కడికీ మారలేదు
+  - हम कहीं नहीं गए यहीं रहते हैं
+  - we have not moved we live in the same place
+
+sadarem_ok=no:
+  - సదరం సర్టిఫికేట్ లేదు
+  - సదరం లో శాతం తక్కువ వచ్చింది
+  - సదరం క్యాంపుకి వెళ్ళలేదు
+  - सदरम सर्टिफिकेट नहीं है
+  - सदरम में प्रतिशत कम आया
+  - i do not have the sadarem certificate
+  - sadarem percentage is below forty
+
+sadarem_ok=yes:
+  - సదరం సర్టిఫికేట్ ఉంది నలభై శాతం పైన ఉంది
+  - सदरम सर्टिफिकेट है चालीस प्रतिशत से ज़्यादा
+  - i have the sadarem certificate above forty percent
+
+_none:
+  - నాకు పెన్షన్ రావడం లేదు
+  - నా పెన్షన్ సమస్య చెప్తాను
+  - దయచేసి సహాయం చేయండి
+  - నమస్కారం అమ్మా
+  - నేను ఆఫీసుకి చాలాసార్లు వెళ్ళాను
+  - నాకు ఇద్దరు పిల్లలు ఉన్నారు
+  - చాలా కష్టంగా ఉంది
+  - ఏం చేయాలో తెలియడం లేదు
+  - మాది కృష్ణా జిల్లా
+  - मेरी पेंशन नहीं आ रही
+  - मेरी मदद कीजिए
+  - नमस्ते जी
+  - मैं बहुत परेशान हूँ
+  - मेरे दो बच्चे हैं
+  - मैं कई बार दफ़्तर गई
+  - my pension is not coming
+  - please help me
+  - hello madam
+  - i went to the office many times
+  - i have two children
+  - it is very difficult
+  - today the weather is nice

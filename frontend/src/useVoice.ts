@@ -10,6 +10,8 @@ export type Bubble = { who: "app" | "user"; text: string; en?: string; demo?: bo
 export type Result = {
   reason_id: string; number: number;
   title: Line; explain: Line[]; say: Line; documents: Line[]; facts: Record<string, string>;
+  likely?: boolean; also?: { number: number; title: Line }[];
+  case?: { id: string; follow_up: string };
   letter: { to: Line; subject: Line; details?: Line; body: Line };
   complaint: { to: Line; subject: Line; body: Line };
 };

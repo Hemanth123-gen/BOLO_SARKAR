@@ -14,6 +14,8 @@ STT_HI = f"{HF}/OpenVoiceOS/ai4bharat-indicconformer-hi-onnx/resolve/8960b8611af
 PIPER = f"{HF}/rhasspy/piper-voices/resolve/7d1912925c997866f80a3948d2122926c87a6058"
 # English speech to text: OpenAI Whisper base, ONNX int8 export for onnx-asr (Apache-2.0, 107 MB).
 STT_EN = f"{HF}/istupakov/whisper-base-onnx/resolve/998334d3bfe2deba3c8e6821f05388dbf2b706d2"
+# Semantic layer: multilingual-e5-small (MIT), ONNX int8 export, 118 MB. Understands meaning in Telugu, Hindi, English.
+E5 = f"{HF}/Xenova/multilingual-e5-small/resolve/761b726dd34fb83930e26aab4e9ac3899aa1fa78"
 
 # (url, target path, sha256 or None for small text files)
 FILES = [
@@ -28,6 +30,8 @@ FILES = [
     (f"{STT_EN}/config.json", "stt-en/config.json", None),
     (f"{STT_EN}/vocab.json", "stt-en/vocab.json", None),
     (f"{STT_EN}/added_tokens.json", "stt-en/added_tokens.json", None),
+    (f"{E5}/onnx/model_quantized.onnx", "e5/model_quantized.onnx", "f80102d3f2a1229f387d3c81909990d8945513e347b0eab049f7de3c6f98c193"),
+    (f"{E5}/tokenizer.json", "e5/tokenizer.json", None),
 ]
 VOICES = {
     "te_IN-padmavathi-medium": ("te/te_IN/padmavathi/medium", "414aa5960d91ceb6e45bbdf8c27fdc71af09f205130d7be4e99470f3c2cfa57d"),

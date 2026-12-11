@@ -14,10 +14,13 @@ def documents_line(reason: dict, lang: str) -> dict:
     }
 
 
-def spoken_answer(reason: dict, lang: str) -> list[dict]:
-    """Short sentences, one idea each: easier to follow for elderly listeners."""
+def spoken_answer(reason: dict, lang: str, likely: bool = False) -> list[dict]:
+    """Short sentences, one idea each: easier to follow for elderly listeners.
+    likely: the answer rests on something she didn't know, so we say so honestly instead of sounding certain."""
     l = content.lines()
     out = [_pick(l["thinking_done"], lang)]
+    if likely:
+        out.append(_pick(l["likely"], lang))
     out += [{"text": t, "en": e} for t, e in zip(reason["explain"][lang], reason["explain"]["en"])]
     out += [_pick(l["say_intro"], lang), _pick(reason["say"], lang), documents_line(reason, lang), _pick(l["closing"], lang)]
     return out
@@ -27,8 +30,8 @@ def all_spoken_lines(lang: str) -> list[str]:
     """Every fixed line, so they can all be turned into audio at build time."""
     rules = content.rules()
     l = content.lines()
-    texts = [l[k][lang] for k in ("greeting", "didnt_hear", "thinking_done", "documents_intro", "say_intro", "closing",
-                                  "restart", "goodbye", "goodbye_done")]
+    texts = [l[k][lang] for k in ("greeting", "didnt_hear", "thinking_done", "likely", "documents_intro", "say_intro",
+                                  "closing", "restart", "goodbye", "goodbye_done")]
     for fact in content.facts().values():
         texts += [fact["question"][lang], fact["simple"][lang]]
     for reason in rules["reasons"] + [rules["fallback"]]:
@@ -44,7 +47,7 @@ def letter_details(facts: dict, lang: str) -> dict:
     return {"text": " ".join(p[lang] for p in picked), "en": " ".join(p["en"] for p in picked)}
 
 
-def build_result(reason: dict, facts: dict, lang: str) -> dict:
+def build_result(reason: dict, facts: dict, lang: str, likely: bool = False, also: list | None = None) -> dict:
     rules = content.rules()
     letter = reason["letter"]
     complaint = rules["complaint"]
@@ -56,6 +59,8 @@ def build_result(reason: dict, facts: dict, lang: str) -> dict:
         "say": _pick(reason["say"], lang),
         "documents": [_pick(d, lang) for d in reason["documents"]],
         "facts": facts,
+        "likely": likely,
+        "also": [{"number": r["number"], "title": _pick(r["title"], lang)} for r in (also or [])],
         "letter": {
             "to": _pick(rules["letter_to"], lang),
             "subject": _pick(letter["subject"], lang),

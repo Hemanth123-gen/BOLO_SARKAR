@@ -17,6 +17,10 @@ export default function ResultCard({ lang, result, onNew }: { lang: Lang; result
         </div>
       </div>
 
+      {result.likely && (
+        <p className="likely" role="note">⚠ {t("likely", lang)}<span className="en">{en("likely")}</span></p>
+      )}
+
       <div className="say">
         <div className="eyebrow">{t("whatToSay", lang)}<span className="en">{en("whatToSay")}</span></div>
         <blockquote><p>“{result.say.text}”</p><p className="en">{result.say.en}</p></blockquote>
@@ -35,6 +39,20 @@ export default function ResultCard({ lang, result, onNew }: { lang: Lang; result
           ))}
         </ul>
       </div>
+
+      {!!result.also?.length && (
+        <div className="also">
+          <div className="eyebrow">{t("alsoCheck", lang)}<span className="en">{en("alsoCheck")}</span></div>
+          <ul>{result.also.map((a) => <li key={a.number}>{a.title.text}<span className="en">{a.title.en}</span></li>)}</ul>
+        </div>
+      )}
+
+      {result.case && (
+        <div className="case-id">
+          <span>{t("caseId", lang)}: <b>{result.case.id}</b></span>
+          <span>{t("followUp", lang)}: <b>{new Date(result.case.follow_up).toLocaleDateString(lang === "en" ? "en-IN" : `${lang}-IN`)}</b></span>
+        </div>
+      )}
 
       <div className="result-actions">
         <a className="btn btn-primary btn-big" href="#/letter">

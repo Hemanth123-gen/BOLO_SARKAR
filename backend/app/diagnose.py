@@ -42,3 +42,8 @@ def decide(facts: dict) -> tuple[str, object]:
         if result is None:
             return "ask", missing
     return "diagnose", content.rules()["fallback"]
+
+
+def also_check(facts: dict, chosen: dict) -> list[dict]:
+    """Other reasons that also fully match: real cases can have two problems at once (e.g. mapping + fingerprint)."""
+    return [r for r in ordered_reasons(facts) if r["id"] != chosen["id"] and evaluate(r, facts)[0]]

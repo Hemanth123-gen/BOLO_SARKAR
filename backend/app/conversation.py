@@ -27,6 +27,7 @@ class Conversation:
     questions: int = 0
     last_lines: list = field(default_factory=list)
     result: dict | None = None
+    guessed: set = field(default_factory=set)  # facts she did not know, or we could not get: answer says "most likely"
 
     def greet(self) -> Reply:
         return self._say([line(content.lines()["greeting"], self.lang)])
@@ -47,6 +48,8 @@ class Conversation:
         if not understand.normalize(text):
             return self._say([line(content.lines()["didnt_hear"], self.lang)], keep_asking=True)
         found = understand.extract(text, self.lang, self.asking)
+        if self.asking and self.asking in found and understand.said_unknown(text, self.lang):
+            self.guessed.add(self.asking)
         if self.result:  # already answered: a new pension problem starts a new case; anything else ends politely
             if not found:
                 return self._goodbye()
@@ -61,6 +64,7 @@ class Conversation:
                 self.reprompted.add(self.asking)
                 return self._say([line(content.facts()[self.asking]["simple"], self.lang)], keep_asking=True)
             self.facts[self.asking] = "unknown"  # asked twice: move on rather than ask a third time
+            self.guessed.add(self.asking)
 
         return self.next_step()
 
@@ -72,8 +76,10 @@ class Conversation:
             return self._say([line(content.facts()[target]["question"], self.lang)], asking=target)
         reason = target if action == "diagnose" else content.rules()["fallback"]
         self.asking = None
-        self.result = documents.build_result(reason, self.facts, self.lang)
-        return self._say(documents.spoken_answer(reason, self.lang), result=self.result)
+        likely = bool(self.guessed & set(reason.get("when", {})))  # the answer rests on something she wasn't sure of
+        also = diagnose.also_check(self.facts, reason)
+        self.result = documents.build_result(reason, self.facts, self.lang, likely=likely, also=also)
+        return self._say(documents.spoken_answer(reason, self.lang, likely=likely), result=self.result)
 
     def _goodbye(self) -> Reply:
         """She is done. Say one polite line; the page stops listening and keeps the result on screen."""

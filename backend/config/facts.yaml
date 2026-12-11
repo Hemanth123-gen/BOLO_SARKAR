@@ -15,7 +15,7 @@ pension_type:
     en: "Did your husband pass away, are you over sixty, or do you have a disability?"
   values:
     widow:
-      te: [వితంతు, వితంతువు, విడో, భర్త చనిపోయారు, భర్త చనిపోయాడు, భర్త పోయారు, భర్త లేరు, ఆయన చనిపోయారు, ఆయన పోయారు, భర్త మరణించారు, భర్త చనిపోయి]
+      te: [వితంతు, వితంతువు, విధవ, విధవరాలు, విడో, భర్త చనిపోయారు, భర్త చనిపోయాడు, భర్త పోయారు, భర్త లేరు, ఆయన చనిపోయారు, ఆయన పోయారు, భర్త మరణించారు, భర్త చనిపోయి]
       hi: [विधवा, पति की मृत्यु, पति नहीं रहे, पति गुजर, पति गुज़र, पति का देहांत, पति मर गए, पति का निधन, पति चल बसे, पति गए]
       en: [widow, widow pension, husband died, husband passed away, husband is dead, husband expired, husband is no more, lost my husband, husband passed, husband death, my husband died]
     old_age:
@@ -97,7 +97,7 @@ other_pensioner:
     en: "Does anyone else in your family get a pension? Say yes or no."
   values:
     "yes":
-      te: [అత్తగారికి పెన్షన్, అత్తకి పెన్షన్, మామగారికి పెన్షన్, అమ్మకి పెన్షన్, నాన్నకి పెన్షన్, ఇంకొకరికి పెన్షన్, ఇప్పటికే పెన్షన్, అత్తగారికి వస్తుంది, ఆవిడకి వస్తుంది]
+      te: [అత్తగారికి పెన్షన్, అత్తకి పెన్షన్, మదర్ ఇన్ లా కి పెన్షన్, అత్తయ్యకి పెన్షన్, మామగారికి పెన్షన్, అమ్మకి పెన్షన్, నాన్నకి పెన్షన్, ఇంకొకరికి పెన్షన్, ఇప్పటికే పెన్షన్, అత్తగారికి వస్తుంది, ఆవిడకి వస్తుంది]
       hi: [सास को पेंशन, ससुर को पेंशन, मां को पेंशन, माँ को पेंशन, पिता को पेंशन, पहले से पेंशन, सास को मिलती]
       en: [mother in law gets, mother-in-law gets, father in law gets, my mother gets, my father gets, already gets a pension, gets a pension]
     "no":
@@ -119,7 +119,7 @@ other_lives_with_you:
     "yes":
       te: [మాతోనే ఉంటారు, మాతోనే ఉంటుంది, మా దగ్గరే, మా దగ్గర ఉంటుంది, మా దగ్గర ఉంటారు, మా ఇంట్లోనే, నాతోనే ఉంటుంది, మాతో ఉంటుంది]
       hi: [हमारे साथ रहती, हमारे साथ रहते, हमारे साथ ही, मेरे साथ रहती, घर में ही रहती, साथ में रहती]
-      en: [lives with me, lives with us, stays with me, stays with us, same house, in our house]
+      en: [lives with me, lives with us, stays with me, stays with us, same house]
     "no":
       te: [వేరే ఇంట్లో, వేరుగా, విడిగా, బావగారి దగ్గర, మరిది దగ్గర, కొడుకు దగ్గర, వేరే ఊరిలో, వేరే చోట, వాళ్ళ అబ్బాయి దగ్గర, ఇంకో కొడుకు దగ్గర, దగ్గర ఉంటుంది, దగ్గర ఉంటారు]
       hi: [अलग रहती, अलग रहते, देवर के साथ, जेठ के साथ, दूसरे घर, दूसरे गांव, दूसरे बेटे के साथ, बेटे के साथ, कहीं और]
