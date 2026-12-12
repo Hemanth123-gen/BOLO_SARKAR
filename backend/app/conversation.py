@@ -74,7 +74,8 @@ class Conversation:
             # eligibility-check answer, not another scheme.)
             found, talk = {}, "other_scheme"
         elif not found and (small := understand.small_talk(text, self.lang)):  # "what is your name?", "how are you?"
-            talk = small
+            if small != "annoyed" or self.asking:  # "how many times?" is about OUR questions only when we asked one
+                talk = small
         if found and talk and talk.startswith("faq_"):  # "how much is the widow pension?": answer, and keep the fact
             pre += self._social_lines(talk)
             talk = None
@@ -212,7 +213,18 @@ class Conversation:
 
     def _again(self, lines: list[dict]) -> Reply:
         """After side-talk, come back to the question we were asking (or invite her to tell the problem)."""
-        back = content.facts()[self.asking]["question"] if self.asking else random.choice(content.lines()["greeting_again"])
+        if self.asking:
+            fact = content.facts()[self.asking]
+            asked = [line(fact[k], self.lang)["text"] for k in ("question", "simple", "last_try") if k in fact]
+            if any(l["text"] in asked for l in self.last_lines):
+                # The question was the last thing she heard (or cut off): don't say it all again, just point back.
+                # "Repeat" still gives the full question.
+                reply = self._say(lines + [line(content.lines()["back_short"], self.lang)], keep_asking=True)
+                self.last_lines = [line(fact["question"], self.lang)]
+                return reply
+            back = fact["question"]
+        else:
+            back = random.choice(content.lines()["greeting_again"])
         return self._say(lines + [line(back, self.lang)], keep_asking=True)
 
     def _goodbye(self) -> Reply:

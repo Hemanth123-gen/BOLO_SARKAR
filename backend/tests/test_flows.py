@@ -362,3 +362,21 @@ def test_unclear_speech_after_the_answer_does_not_hang_up():
     assert reply.command != "end" and convo.result is not None
     assert reply.lines[-1]["en"] == content.lines()["after_result_unclear"]["en"]
     assert convo.hear("సరే").command == "end"
+
+
+def test_after_side_talk_the_question_is_not_repeated_in_full():
+    convo = Conversation("te")
+    convo.hear("నా భర్త చనిపోయారు")
+    reply = convo.hear("నీ పేరు ఏంటి")  # answered, then only a short pointer back (she just heard the question)
+    question = content.facts()["office_said"]["question"]["te"]
+    assert reply.asking == "office_said" and all(l["text"] != question for l in reply.lines)
+    assert reply.lines[-1]["en"] == content.lines()["back_short"]["en"]
+    assert convo.hear("మళ్ళీ చెప్పు").lines[-1]["text"] == question  # "repeat" still gives the full question
+
+
+def test_how_many_times_is_an_apology_only_when_we_asked_something():
+    convo = Conversation("te")
+    convo.greet()
+    convo.hear("మాకు అలాంటి సమస్యలు ఏమీ లేవు బట్ నాకు పెన్షన్ రావడం లేదు")  # 01:24 live test
+    reply = convo.hear("హ ఎందు ఎన్ని సార్లు")
+    assert reply.lines[0]["en"] == content.lines()["social"]["annoyed"]["en"] and reply.asking == "pension_type"
