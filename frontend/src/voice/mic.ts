@@ -11,12 +11,15 @@ export type MicEvents = {
 
 // Close to the library's defaults (0.3 / 0.25). Our first values (0.6) were too strict: a Bluetooth headset next
 // to the mouth passed, but a laptop's built-in microphone, farther away and quieter, often did not.
-const NORMAL = { positiveSpeechThreshold: 0.4, negativeSpeechThreshold: 0.28 };
+const NORMAL = { positiveSpeechThreshold: 0.4, negativeSpeechThreshold: 0.28, minSpeechMs: 350, preSpeechPadMs: 500 };
 // A little stricter while the app is talking, so its own voice from laptop speakers does not count as an
 // interruption. Was 0.75 / 0.5: too strict. Echo cancellation also turns her voice down while the app talks, so a
 // real interruption almost never stayed above 0.75 long enough, and the app talked on to the end of its sentence.
 // The app also lowers its own volume the moment it may hear her (see useVoice), which makes the echo smaller.
-const STRICT = { positiveSpeechThreshold: 0.55, negativeSpeechThreshold: 0.35 };
+// 13 Dec live test: an interruption was only caught after about two words, and those words were missing from what
+// was heard. Echo cancellation turns her voice down while the app talks, so 0.55 + 350 ms of strong speech took too
+// long. Now 0.5 + 200 ms to stop the app, and 0.8 s of sound kept from BEFORE that, so her first words are not lost.
+const STRICT = { positiveSpeechThreshold: 0.5, negativeSpeechThreshold: 0.33, minSpeechMs: 200, preSpeechPadMs: 800 };
 
 /**
  * Hands-free listening with Silero VAD running in the browser (no network delay).
@@ -33,9 +36,7 @@ export async function startMic(events: MicEvents): Promise<MicVAD> {
     baseAssetPath: "/vad/",
     onnxWASMBasePath: "/vad/",
     ...NORMAL,
-    redemptionMs: 600,
-    preSpeechPadMs: 300,
-    minSpeechMs: 350, // ignore very short sounds (a cough, a brief "hm"); "అవును" / "हाँ" are longer
+    redemptionMs: 600, // (NORMAL also sets minSpeechMs 350: ignore a cough or a brief "hm"; "అవును" / "हाँ" are longer)
     submitUserSpeechOnPause: false,
     startOnLoad: false,
     getStream: () =>
