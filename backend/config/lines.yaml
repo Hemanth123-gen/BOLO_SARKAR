@@ -111,9 +111,13 @@ social:
     hi: "मैं आपका आधार या बैंक नंबर नहीं माँगता, और न ही रखता हूँ।"
     en: "I don't ask for your Aadhaar or bank numbers, and I don't keep them."
   off_topic:
-    te: "దాని గురించి నాకు తెలియదండి. నేను పెన్షన్ విషయంలో మాత్రమే సహాయం చేస్తాను."
-    hi: "उसके बारे में मुझे नहीं पता। मैं सिर्फ़ पेंशन के मामले में मदद करता हूँ।"
-    en: "I don't know about that. I only help with pension problems."
+    te: "దాని గురించి నాకు తెలియదండి. నేను పెన్షన్ విషయంలో మాత్రమే సహాయం చేస్తాను. ముందు మీ పెన్షన్ సమస్య పూర్తి చేద్దాం."
+    hi: "उसके बारे में मुझे नहीं पता। मैं सिर्फ़ पेंशन के मामले में मदद करता हूँ। पहले आपकी पेंशन की समस्या पूरी करते हैं।"
+    en: "I don't know about that. I only help with pension problems. First, let's finish your pension problem."
+  other_scheme:   # she asked about a different scheme (ration card, housing, Amma Vodi...)
+    te: "అది వేరే పథకం అండి. నేను పెన్షన్ విషయంలో మాత్రమే సహాయం చేస్తాను. దాని గురించి సచివాలయంలో అడగండి. ముందు మీ పెన్షన్ సమస్య పూర్తి చేద్దాం."
+    hi: "वह अलग योजना है। मैं सिर्फ़ पेंशन में मदद करता हूँ। उसके लिए सचिवालय में पूछिए। पहले आपकी पेंशन की समस्या पूरी करते हैं।"
+    en: "That is a different scheme. I only help with pensions. For that, please ask at the secretariat. First, let's finish your pension problem."
   compliment:
     te: "ధన్యవాదాలు అండి."
     hi: "धन्यवाद जी।"
@@ -176,6 +180,19 @@ thanks_phrases:
   te: [ధన్యవాదాలు, ధన్యవాదములు, ధన్యవాదమ్ములు, థాంక్యూ, థాంక్స్, థ్యాంక్యూ, థ్యాంక్స్]
   hi: [धन्यवाद, शुक्रिया, थैंक यू, थैंक्यू, थैंक्स]
   en: [thank you, thanks]
+
+# Other government schemes. If she names one and does not say "pension", the app says it only helps with pensions,
+# takes no pension fact from that sentence, and goes back to its question.
+other_schemes:
+  te: [రేషన్ కార్డు, రేషన్ కార్డ్, రైస్ కార్డు, బియ్యం కార్డు, ఇంటి స్థలం, ఇల్లు స్థలం, ఇళ్ల పట్టా, ఇళ్ళ పట్టా, హౌసింగ్, అమ్మ ఒడి,
+       తల్లికి వందనం, రైతు భరోసా, అన్నదాత సుఖీభవ, ఆరోగ్యశ్రీ, హెల్త్ కార్డు, గ్యాస్ సిలిండర్, దీపం పథకం, స్కాలర్‌షిప్,
+       స్కాలర్షిప్, ఫీజు రీయింబర్స్‌మెంట్, ఉద్యోగం, లోన్, రుణం, కుల ధృవీకరణ, కరెంట్ బిల్లు, ఉపాధి హామీ]
+  hi: [राशन कार्ड, आवास योजना, घर योजना, किसान सम्मान निधि, किसान निधि, आयुष्मान, गैस सिलेंडर, उज्ज्वला, छात्रवृत्ति,
+       स्कॉलरशिप, नौकरी, लोन, कर्ज़, कर्ज, जाति प्रमाण पत्र, बिजली बिल, मनरेगा]
+  en: [ration card, rice card, housing scheme, house scheme, house site, amma vodi, thalliki vandanam, rythu bharosa,
+       farmer money, pm kisan, kisan, aarogyasri, ayushman, health card, gas cylinder, scholarship, fee reimbursement,
+       job, loan, caste certificate, electricity bill, nrega]
+pension_words: [పెన్షన్, పింఛన్, పింఛను, पेंशन, पेन्शन, pension]
 
 # Voice commands work at any moment.
 commands:

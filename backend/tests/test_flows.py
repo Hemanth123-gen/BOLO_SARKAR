@@ -158,6 +158,32 @@ def test_english_no_death_certificate_with_aadhaar():
     assert found.get("death_certificate") == "no" and found.get("aadhaar_linked") == "no"
 
 
+OTHER_SCHEME = content.lines()["social"]["other_scheme"]["en"]
+
+
+@pytest.mark.parametrize("lang,text", [
+    ("te", "నాకు రేషన్ కార్డు కావాలి"), ("te", "అమ్మ ఒడి డబ్బులు రాలేదు"), ("hi", "किसान सम्मान निधि कब आएगी"),
+    ("hi", "प्रधानमंत्री आवास योजना के बारे में बताओ"), ("en", "I need a ration card"), ("en", "can you get me a loan"),
+])
+def test_other_scheme_mid_conversation_redirects_to_pension(lang, text):
+    convo = Conversation(lang)
+    convo.hear("నా భర్త చనిపోయారు" if lang == "te" else "मेरे पति नहीं रहे" if lang == "hi" else "my husband died")
+    asked, facts = convo.asking, dict(convo.facts)
+    reply = convo.hear(text)
+    assert reply.lines[0]["en"] == OTHER_SCHEME and reply.asking == asked  # says so, then the same question
+    assert convo.facts == facts  # nothing about the other scheme is taken as a pension fact
+
+
+def test_other_scheme_at_start_asks_for_the_pension_problem():
+    reply = Conversation("en").hear("I need a ration card")
+    assert reply.lines[0]["en"] == OTHER_SCHEME and len(reply.lines) == 2
+
+
+def test_pension_sentence_naming_another_scheme_is_still_a_pension_problem():
+    assert not understand.other_scheme("my pension stopped because of the rice card", "en")
+    assert not understand.other_scheme("రేషన్ కార్డు వల్ల పెన్షన్ ఆగిపోయింది", "te")
+
+
 def test_repeat_before_anything_repeats_greeting():
     reply = Conversation("en").hear("repeat")
     assert reply.command == "repeat" and reply.lines

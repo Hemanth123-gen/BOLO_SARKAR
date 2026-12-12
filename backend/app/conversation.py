@@ -69,6 +69,8 @@ class Conversation:
         talk = understand.social_intent(text) if (not found or asked_us) else None
         if thanked and not found:  # "thank you" before the answer: politeness, not goodbye
             talk = "thanks"
+        if understand.other_scheme(text, self.lang):  # "I need a ration card": not a pension fact; say so kindly
+            found, talk = {}, "other_scheme"
         if found and talk and talk.startswith("faq_"):  # "how much is the widow pension?": answer, and keep the fact
             pre += self._social_lines(talk)
             talk = None

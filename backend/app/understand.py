@@ -129,6 +129,15 @@ def detect_command(text: str, lang: str) -> str | None:
     return None
 
 
+def other_scheme(text: str, lang: str) -> bool:
+    """True if she talks about a different scheme (ration card, housing, Amma Vodi...) and not about a pension."""
+    norm = normalize(text)
+    words = content.lines()
+    if not norm or best_match(norm, words["pension_words"], fuzzy=False) > 0:
+        return False
+    return best_match(norm, words["other_schemes"][lang], fuzzy=False) > 0
+
+
 def extract(text: str, lang: str, asked: str | None = None) -> dict[str, str]:
     """Return {fact: value} for everything recognisable in the text."""
     norm = normalize(text)
