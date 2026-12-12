@@ -247,6 +247,10 @@ small_talk:
     hi: [कहाँ से बोल, कहाँ से हो, कहां से हो, तुम्हारी उम्र, आपकी उम्र, इंसान हो, आदमी हो या औरत, आदमी हो, औरत हो, रोबोट हो, असली हो]
     en: [where are you from, where are you speaking from, how old are you, your age, man or a woman, man or woman,
          are you human, are you a human, are you a person, are you real]
+  faq_categories:   # "apart from these three, any other categories?" (verified answer in answers.yaml)
+    te: [కేటగిరీ, కేటగిరీలు, కేటగిరి, కేటగిరిలు, వేరే పెన్షన్లు, ఇంకా ఏ పెన్షన్లు, ఈ మూడు కాకుండా, ఈ మూడు తప్ప, మూడు తప్పించి, వేరే రకాలు]
+    hi: [कैटेगरी, केटेगरी, श्रेणी, और कौन सी पेंशन, दूसरी पेंशन, इन तीन के अलावा, तीनों के अलावा]
+    en: [category, categories, other pensions, other types of pension, other kinds of pension, apart from these three, other than these three]
   annoyed:
     te: [ఎన్ని సార్లు, ఎన్నిసార్లు, ఎన్ని సార్లు అడుగుతావ్, ఎన్ని సార్లు చెప్పాలి, మళ్ళీ మళ్ళీ అడుగుతున్నావ్, చెప్పాను కదా, ఇందాకే చెప్పాను]
     hi: [कितनी बार, कितनी बार पूछोगे, बार बार पूछ, बताया तो, बता दिया ना, अभी तो बताया]

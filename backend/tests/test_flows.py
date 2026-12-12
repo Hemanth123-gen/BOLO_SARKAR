@@ -380,3 +380,16 @@ def test_how_many_times_is_an_apology_only_when_we_asked_something():
     convo.hear("మాకు అలాంటి సమస్యలు ఏమీ లేవు బట్ నాకు పెన్షన్ రావడం లేదు")  # 01:24 live test
     reply = convo.hear("హ ఎందు ఎన్ని సార్లు")
     assert reply.lines[0]["en"] == content.lines()["social"]["annoyed"]["en"] and reply.asking == "pension_type"
+
+
+@pytest.mark.parametrize("lang,text", [
+    ("te", "న ఈ మూడు తప్పంగా వేరే కేటగిరీలు ఏమి లేవా పెన్షన్ క"),  # 01:29 live test, exactly as heard
+    ("te", "ఈ మూడు కాకుండా వేరే పెన్షన్లు ఉన్నాయా"),
+    ("hi", "इन तीन के अलावा और कोई कैटेगरी है क्या"),
+    ("en", "are there any other pension categories"),
+])
+def test_other_pension_categories_get_a_verified_answer(lang, text):
+    convo = Conversation(lang)
+    convo.hear("నాకు పెన్షన్ రావడం లేదు" if lang == "te" else "pension nahi mil rahi" if lang == "hi" else "my pension is not coming")
+    reply = convo.hear(text)
+    assert reply.lines[0]["en"] == content.answers()["faq_categories"]["en"] and reply.asking == "pension_type"

@@ -487,6 +487,15 @@ _say:faq_helpline:
   - where can i complain
   - what is the helpline number
 
+_say:faq_categories:
+  - ఈ మూడు కాకుండా వేరే పెన్షన్లు ఉన్నాయా
+  - వేరే కేటగిరీలు ఏమీ లేవా
+  - ఇంకా ఏ ఏ పెన్షన్లు ఉన్నాయి
+  - पेंशन की और कौन सी कैटेगरी है
+  - इन तीन के अलावा और पेंशन है क्या
+  - are there other pension categories
+  - what other types of pension are there
+
 _say:faq_arrears:
   - ఆగిన నెలల డబ్బులు మళ్ళీ వస్తాయా
   - పాత బకాయిలు ఇస్తారా
