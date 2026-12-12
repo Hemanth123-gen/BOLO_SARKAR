@@ -1,6 +1,7 @@
 import { MicVAD } from "@ricky0123/vad-web";
 
 export type MicEvents = {
+  onSpeechMaybe?: () => void;                 // the first frame that sounds like speech (not confirmed yet)
   onSpeechStart: () => void;                  // she started speaking (confirmed, not a cough)
   onSpeechEnd: (audio: Float32Array) => void; // she stopped: 16 kHz samples of what she said
   onMisfire: () => void;
@@ -11,8 +12,11 @@ export type MicEvents = {
 // Close to the library's defaults (0.3 / 0.25). Our first values (0.6) were too strict: a Bluetooth headset next
 // to the mouth passed, but a laptop's built-in microphone, farther away and quieter, often did not.
 const NORMAL = { positiveSpeechThreshold: 0.4, negativeSpeechThreshold: 0.28 };
-// Stricter while the app is talking, so its own voice from laptop speakers does not count as an interruption.
-const STRICT = { positiveSpeechThreshold: 0.75, negativeSpeechThreshold: 0.5 };
+// A little stricter while the app is talking, so its own voice from laptop speakers does not count as an
+// interruption. Was 0.75 / 0.5: too strict. Echo cancellation also turns her voice down while the app talks, so a
+// real interruption almost never stayed above 0.75 long enough, and the app talked on to the end of its sentence.
+// The app also lowers its own volume the moment it may hear her (see useVoice), which makes the echo smaller.
+const STRICT = { positiveSpeechThreshold: 0.55, negativeSpeechThreshold: 0.35 };
 
 /**
  * Hands-free listening with Silero VAD running in the browser (no network delay).
@@ -45,6 +49,7 @@ export async function startMic(events: MicEvents): Promise<MicVAD> {
       if (++frames > 90 && loudest < 0.0005) { warned = true; events.onSilentMic?.(); } // about 3 s of frames
       if (loudest >= 0.0005) warned = true; // sound is arriving: never warn
     },
+    onSpeechStart: () => events.onSpeechMaybe?.(),
     onSpeechRealStart: events.onSpeechStart,
     onSpeechEnd: events.onSpeechEnd,
     onVADMisfire: events.onMisfire,

@@ -31,11 +31,19 @@ export async function clipTo16k(url: string): Promise<Float32Array> {
 export class Player {
   private audio: HTMLAudioElement | null = null;
   private generation = 0;
+  private volume = 1;
   playing = false;
+
+  /** Speak softly while she may be starting to talk (barge-in); full volume again if it was only noise. */
+  duck(on: boolean) {
+    this.volume = on ? 0.25 : 1;
+    if (this.audio) this.audio.volume = this.volume;
+  }
 
   async playAll(urls: string[], onStart?: (index: number) => void): Promise<boolean> {
     const gen = ++this.generation;
     this.playing = true;
+    this.volume = 1; // every new reply starts at full volume
     for (let i = 0; i < urls.length; i++) {
       if (gen !== this.generation) return false;
       onStart?.(i);
@@ -50,6 +58,7 @@ export class Player {
   private playOne(url: string, gen: number): Promise<boolean> {
     return new Promise((resolve) => {
       const audio = new Audio(url);
+      audio.volume = this.volume;
       this.audio = audio;
       audio.onended = () => resolve(gen === this.generation);
       audio.onerror = () => resolve(gen === this.generation);
@@ -60,6 +69,7 @@ export class Player {
   stop() {
     this.generation++;
     this.playing = false;
+    this.volume = 1;
     if (this.audio) {
       this.audio.pause();
       this.audio.src = "";

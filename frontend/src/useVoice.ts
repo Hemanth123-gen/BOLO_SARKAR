@@ -50,6 +50,7 @@ export function useVoice(lang: Lang) {
   const turn = useRef(0);
   const pending = useRef(0);
   const speechEndedAt = useRef(0);
+  const unduck = useRef<number | undefined>(undefined);
   const lastLines = useRef<Line[]>([]);
   const demo = useRef<{ data: Demo; steps: number } | null>(null);
   const statusRef = useRef<Status>("idle");
@@ -149,14 +150,27 @@ export function useVoice(lang: Lang) {
     vad.current = null;
     await old?.destroy();
     vad.current = await startMic({
+      onSpeechMaybe: () => {
+        // She may be starting to talk over the app: speak softly at once (she hears it is listening, and the echo
+        // gets smaller so her voice is detected sooner). Back to full volume if it is not confirmed soon.
+        if (demo.current || !player.current.playing) return;
+        player.current.duck(true);
+        clearTimeout(unduck.current);
+        unduck.current = window.setTimeout(() => player.current.duck(false), 1500);
+      },
       onSpeechStart: () => {
         if (demo.current) return;
+        clearTimeout(unduck.current);
         if (player.current.playing) player.current.stop(); // she interrupted: stop talking at once
         if (statusRef.current === "thinking") send({ type: "cancel", turn: pending.current });
         setS("hearing");
       },
       onSpeechEnd: (audio) => { if (!demo.current) submitAudio(audio); },
-      onMisfire: () => { if (statusRef.current === "hearing") setS("listening"); },
+      onMisfire: () => {
+        clearTimeout(unduck.current);
+        player.current.duck(false); // only a noise: full volume again
+        if (statusRef.current === "hearing") setS("listening");
+      },
       onLevel: (p) => document.documentElement.style.setProperty("--level", p.toFixed(2)),
       onSilentMic: () => setError("silentMic"),
     });

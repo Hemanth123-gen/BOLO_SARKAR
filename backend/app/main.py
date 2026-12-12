@@ -212,6 +212,16 @@ async def voice(ws: WebSocket) -> None:
         pass
 
 
+@app.middleware("http")
+async def fresh_page(request, call_next):
+    """The page itself is never cached, so a rebuilt app shows at once (no hard refresh). Its scripts have a hash in
+    their name and can still be cached."""
+    response = await call_next(request)
+    if request.url.path == "/" or request.url.path.endswith(".html"):
+        response.headers["Cache-Control"] = "no-cache"
+    return response
+
+
 AUDIO_CACHE_DIR.mkdir(parents=True, exist_ok=True)
 app.mount("/audio", StaticFiles(directory=AUDIO_CACHE_DIR), name="audio")
 if STATIC_DIR.exists():
