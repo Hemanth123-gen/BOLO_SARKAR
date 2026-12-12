@@ -79,7 +79,8 @@ a { color: inherit; }
 .navlink.active { color: var(--brand); }
 @media (max-width: 560px) {
   .navlink small, .brand-sub { display: none; } .navlink { font-size: 0.85rem; }
-  .topbar { padding: 8px 10px; gap: 6px; } .top-actions { gap: 6px; } .brand-text { display: none; }
+  .topbar { padding: 8px 10px; gap: 6px; flex-wrap: wrap; } .brand-sub { display: none; }
+  .top-actions { gap: 6px; flex-wrap: wrap; justify-content: flex-end; flex: 1 1 auto; min-width: 0; }
   .seg button { padding: 6px 9px; font-size: 0.85rem; }
 }
 

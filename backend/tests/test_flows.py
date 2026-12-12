@@ -524,7 +524,7 @@ OFFSCRIPT = [  # (lang, what she says, social / lines key of the expected reply)
     ("te", "ఇది ఎలా పని చేస్తుంది", "how_works"), ("hi", "यह कैसे काम करता है", "how_works"), ("en", "how does this work", "how_works"),
     ("te", "ఇది ప్రభుత్వ యాప్ ఆ", "is_govt"), ("en", "is this a government app", "is_govt"),
     ("te", "ఒక జోక్ చెప్పు", "off_topic"), ("hi", "एक चुटकुला सुनाओ", "off_topic"),
-    ("te", "ఇంగ్లీష్ లో మాట్లాడు", "language"), ("hi", "इंग्लिश में बोलो", "language"), ("en", "speak in Hindi", "language"),
+    ("te", "నీకు ఇంగ్లీష్ వచ్చా", "language"), ("hi", "आपको इंग्लिश आती है", "language"), ("en", "can you speak Telugu", "language"),
     ("hi", "मुझे कितनी पेंशन मिलेगी", "faq_amount"), ("hi", "पेंशन कब आएगी", "faq_payment_day"),
     ("en", "when will the pension come", "faq_payment_day"),
     ("te", "బాగున్నాను", "fine"), ("hi", "नमस्ते जी", "greeting"),
@@ -672,3 +672,19 @@ def test_a_real_interruption_is_still_heard():
 def test_okay_without_interrupting_is_still_an_answer():
     convo = _done("te")
     assert convo.hear("సరే").command == "end"  # after the answer, a plain "okay" still means she is done
+
+
+@pytest.mark.parametrize("lang,text,target", [
+    ("te", "ఇంగ్లీష్ లో మాట్లాడండి", "en"), ("te", "హిందీలో మాట్లాడు", "hi"), ("hi", "इंग्लिश में बोलो", "en"),
+    ("hi", "तेलुगु में बोलिए", "te"), ("en", "speak in Hindi", "hi"), ("en", "Telugu please", "te"),
+])
+def test_switch_language_by_voice(lang, text, target):
+    convo = Conversation(lang)
+    convo.hear({"te": "నా పెన్షన్ రావడం లేదు", "hi": "मेरी पेंशन नहीं आ रही", "en": "my pension is not coming"}[lang])
+    reply = convo.hear(text)
+    assert reply.command == f"lang:{target}" and reply.lines[0]["en"] == content.lines()["switch_to"][target]["en"]
+
+
+def test_asking_which_languages_is_not_a_switch():
+    reply = Conversation("te").hear("నీకు ఇంగ్లీష్ వచ్చా")
+    assert reply.command is None and reply.lines[0]["en"] == content.lines()["social"]["language"]["en"]

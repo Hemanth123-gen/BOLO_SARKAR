@@ -24,7 +24,9 @@ type Demo = { opening: { text: string; audio: string }; answers: Record<string, 
 
 const SILENCE_WAIT_MS = 600; // the VAD waits this long to be sure she finished; counted in the reply time we show
 
-export function useVoice(lang: Lang) {
+export function useVoice(lang: Lang, onSwitchLang?: (l: Lang) => void) {
+  const switchLang = useRef(onSwitchLang);
+  switchLang.current = onSwitchLang;
   const [status, setStatus] = useState<Status>("idle");
   const [bubbles, setBubbles] = useState<Bubble[]>([]);
   const [current, setCurrent] = useState<Line | null>(null);
@@ -65,6 +67,10 @@ export function useVoice(lang: Lang) {
 
   const afterSpeaking = useCallback(async (reply: Reply) => {
     setStrict(vad.current, false);
+    if (reply.command?.startsWith("lang:")) { // "speak in English": the page switches and starts afresh in it
+      switchLang.current?.(reply.command.slice(5) as Lang);
+      return;
+    }
     if (reply.command === "end") { // she said thanks / "I'll handle it": stop listening, keep the result on screen
       demo.current = null; setDemoRunning(false);
       await vad.current?.pause();

@@ -26,7 +26,7 @@ function loadLang(): Lang {
 export default function App() {
   const [lang, setLang] = useState<Lang>(loadLang);
   const [route, setRoute] = useState<Route>(routeFromHash);
-  const voice = useVoice(lang);
+  const voice = useVoice(lang, setLang); // she can also switch by voice: "speak in English"
   const [askLang, setAskLang] = useState<Lang | null>(null);
   // English subtitles under Telugu / Hindi, for judges and helpers who don't read the language. Off by default.
   const [subs, setSubs] = useState<boolean>(() => {

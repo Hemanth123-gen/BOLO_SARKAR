@@ -112,6 +112,15 @@ def is_filler(text: str, lang: str) -> bool:
     return all(word in fillers or len(set(word)) == 1 for word in norm.split())  # also "ఆఆఆ", "aaa"
 
 
+def switch_language(text: str, lang: str) -> str | None:
+    """ "Speak in English" -> "en" (only another language than the one she is using)."""
+    norm = normalize(text)
+    for target, said in content.lines()["switch_lang"].items():
+        if target != lang and norm and best_match(norm, said[lang], fuzzy=False) > 0:
+            return target
+    return None
+
+
 def is_backchannel(text: str, lang: str) -> bool:
     """Only "okay" / "హా" / "अच्छा" / humming: listening along, not an answer."""
     norm = normalize(text)

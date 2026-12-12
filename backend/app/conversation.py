@@ -52,6 +52,9 @@ class Conversation:
             return Reply([], self.asking, self.result, "resume")
         if understand.is_filler(text, self.lang):  # also covers noise that produced no words at all
             return Reply([], self.asking, self.result, "ignore")  # humming: stay silent, keep listening
+        if target := understand.switch_language(text, self.lang):
+            # The page switches language and starts afresh in it (see useVoice: command "lang:<code>").
+            return Reply([line(content.lines()["switch_to"][target], self.lang)], self.asking, self.result, f"lang:{target}")
         command = understand.detect_command(text, self.lang)
         thanked = command == "thanks"
         if command == "end" or (thanked and self.result):

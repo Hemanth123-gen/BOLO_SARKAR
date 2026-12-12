@@ -400,6 +400,25 @@ no_problem_unless: [కానీ, బట్, రావడం లేదు, ర�
                     बंद, but, not coming, stopped, not getting, never came]
 not_our_name: [పేరు మీద, పేరుమీద, పేరు లో, పేరులో, नाम पर, नाम से, नाम में, in your name, on your name]
 
+# "Speak in English": the app says one line and the page switches language (a fresh conversation in that language).
+switch_lang:   # target language -> what she may say, per language she is speaking now
+  en:
+    te: [ఇంగ్లీష్ లో మాట్లాడు, ఇంగ్లీష్ లో మాట్లాడండి, ఇంగ్లీష్ లో చెప్పు, ఇంగ్లీష్ లో చెప్పండి, ఇంగ్లీషులో మాట్లాడు, ఇంగ్లీషులో చెప్పండి, స్పీక్ ఇన్ ఇంగ్లీష్]
+    hi: [इंग्लिश में बोलो, इंग्लिश में बोलिए, अंग्रेज़ी में बोलो, अंग्रेज़ी में बोलिए, अंग्रेजी में बोलो, इंग्लिश में बात, स्पीक इन इंग्लिश]
+    en: []
+  hi:
+    te: [హిందీ లో మాట్లాడు, హిందీ లో మాట్లాడండి, హిందీలో మాట్లాడు, హిందీలో మాట్లాడండి, హిందీ లో చెప్పండి, హిందీలో చెప్పండి]
+    hi: []
+    en: [speak in hindi, talk in hindi, hindi please, switch to hindi, in hindi please]
+  te:
+    te: []
+    hi: [तेलुगु में बोलो, तेलुगु में बोलिए, तेलुगू में बोलो, तेलुगु में बात]
+    en: [speak in telugu, talk in telugu, telugu please, switch to telugu, in telugu please]
+switch_to:
+  en: {te: "సరే, ఇంగ్లీష్‌లో మాట్లాడదాం.", hi: "ठीक है, अंग्रेज़ी में बात करते हैं।", en: "Okay, let's talk in English."}
+  hi: {te: "సరే, హిందీలో మాట్లాడదాం.", hi: "ठीक है, हिंदी में बात करते हैं।", en: "Okay, let's talk in Hindi."}
+  te: {te: "సరే, తెలుగులో మాట్లాడదాం.", hi: "ठीक है, तेलुगु में बात करते हैं।", en: "Okay, let's talk in Telugu."}
+
 # Voice commands work at any moment.
 commands:
   repeat:
