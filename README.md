@@ -101,7 +101,12 @@ Browser (React)                              One Docker container (Python, FastA
   become digits; only the last 4 Aadhaar digits are ever kept. The values stay in the browser and are never stored
   on the server. Empty boxes print as blank lines to fill by hand.
 - **Interruptions:** speak while it is talking and it stops at once. Voice commands: *మళ్ళీ చెప్పండి / फिर से बोलिए*
-  (repeat), *ఆపండి / रुकिए* (stop), *మొదటి నుంచి / शुरू से* (start over).
+  (repeat), *ఆపండి / रुकिए* (stop), *మొదటి నుంచి / शुरू से* (start over). Her first words after cutting in are kept,
+  and a short "hmm" / "okay" / "అవును" said over it does not stop it: it carries on from the same line.
+- **Switch language by voice:** *ఇంగ్లీష్ లో మాట్లాడండి*, *हिंदी में बोलिए* or "speak in Telugu" mid-conversation
+  switches the whole app. Asking "do you know English?" is answered, not treated as a switch.
+- **Never a dead end:** off-topic, rude, "what?", "I have no problem", a relative's pension, "my pension is coming"
+  each get a short, kind answer and an invitation to say her problem.
 - **Never searches the web during a conversation** (the optional small-talk reply above is not a search and never
   carries facts): it would add 0.5-3 s per turn, need API keys, risk unofficial
   answers about a widow's pension, fail on weak village internet, and send her details outside. Rules are a local copy
@@ -118,7 +123,7 @@ Every fixed reply is turned into audio at build time, so it plays instantly. Eac
 | Choice | Measured | Rejected alternatives (measured) |
 |---|---|---|
 | IndicConformer te/hi ONNX int8 | 6% characters wrong; 0.3-0.5 s per short answer | Whisper small: wrong script, 44 s · Whisper large-v3-turbo: 11 s, 33% wrong · Vosk Telugu: 81% wrong |
-| Keywords + semantic layer for understanding | On 20 fresh held-out sentences: facts found 70% → 87% (keywords alone → with the semantic layer); about 20 ms per sentence. 356 automated tests pass; all 166 cases in `scripts/run_test_cases.py` pass | Local LLMs (Qwen 2.5 1.5B / 3B): 7-14 s, 1-4 of 10 facts right |
+| Keywords + semantic layer for understanding | On 20 fresh held-out sentences: facts found 70% → 87% (keywords alone → with the semantic layer); about 20 ms per sentence. 379 automated tests pass; all 166 cases in `scripts/run_test_cases.py` pass | Local LLMs (Qwen 2.5 1.5B / 3B): 7-14 s, 1-4 of 10 facts right |
 | Piper voices | 0.1-0.3 s per sentence; 97-98% heard back correctly | Indic Parler-TTS / AI4Bharat originals need a Hugging Face login |
 
 ## Tests
@@ -127,7 +132,8 @@ Every fixed reply is turned into audio at build time, so it plays instantly. Eac
 docker compose run --rm bolo-sarkar sh -c "pip install -q pytest httpx && python -m pytest -q tests"
 ```
 
-Covers all 8 reasons in Telugu and Hindi, the real case said in one breath, unclear answers, voice commands, and the
+Covers every stuck-pension reason in Telugu, Hindi and English, the real case said in one breath, off-script talk
+(off-topic, rude, "what?", "I have no problem", "hmm" over the app), switching language by voice, unclear answers, voice commands, and the
 letter helper (spoken numbers, names, yes / no confirmation, the letter details sentence), ages, the semantic layer,
 "most likely" answers, cases and the officer API.
 
