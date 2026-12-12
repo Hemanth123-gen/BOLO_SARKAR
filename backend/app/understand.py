@@ -169,7 +169,11 @@ def extract(text: str, lang: str, asked: str | None = None) -> dict[str, str]:
             min_chars, fuzzy = 9, False
         if name == asked and fact["kind"] == "yesno" and (lead := _leading_answer(norm, lang)):
             if not _about_something_else(norm, asked, lang):
-                found[name] = lead
+                # "No, sorry, she DOES live with us": the "no" corrects us; the rest of the sentence is the answer.
+                rest = " ".join(norm.split()[1:])
+                fixed = (extract(rest, lang).get(asked)
+                         if lead == "no" and len(rest.split()) >= 2 and not semantic._has_negation(rest) else None)
+                found[name] = "yes" if fixed == "yes" else lead
                 continue
             # "అవును, మా అత్తగారికి వస్తుంది" to "does she live with you?": the yes answers a different point.
             # Don't guess; the conversation asks again.
@@ -189,7 +193,9 @@ def extract(text: str, lang: str, asked: str | None = None) -> dict[str, str]:
     for name in NOT_FOR.get(found.get("pension_type"), ()):
         if name != asked:
             found.pop(name, None)  # e.g. a widow's "certificate" is the death certificate, never SADAREM
-    if asked and asked not in found and not off_topic:
+    if asked and asked not in found and not off_topic and not (semantic.mentions(norm) - set(found) - {asked}):
+        # (Not when the sentence is about another topic: "maybe my Aadhaar is NOT linked" to "does anyone else get a
+        # pension?" is no answer to it. We ask again.)
         answer = _generic_answer(norm, lang)
         fact = content.facts()[asked]
         if answer == "unknown":

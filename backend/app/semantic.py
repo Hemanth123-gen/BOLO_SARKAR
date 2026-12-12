@@ -27,7 +27,10 @@ WINDOWS = (3, 5)   # piece lengths in words; short sentences are also used whole
 NONE = "_none"
 # Some facts only make sense when the sentence is about the pension or the money itself:
 # "the death certificate has not come yet" must not become "the pension never came".
-NEEDS_WORD = {"problem": ("పెన్షన్", "పింఛన్", "డబ్బు", "పేంషన్", "पेंशन", "पैसा", "पैसे", "pension", "money")}
+NEEDS_WORD = {"problem": ("పెన్షన్", "పింఛన్", "డబ్బు", "పేంషన్", "पेंशन", "पैसा", "पैसे", "pension", "money"),
+              # "she lives in another village" is about a relative, not a move: a move needs a moving word
+              "moved": ("మార", "వచ్చా", "వచ్చేశా", "షిఫ్ట్", "కొత్త ఊర", "आ गय", "आ गई", "शिफ्ट", "बदल", "चले गए", "चली गई", "चला गया", "चली",
+                        "mov", "shift", "came", "chang", "new village", "new town", "relocat")}
 
 _state: dict = {}
 
@@ -95,6 +98,7 @@ def pieces(text: str) -> list[str]:
     return list(dict.fromkeys(out)) or [text]
 
 
+@lru_cache(maxsize=256)
 def label_scores(text: str) -> dict[str, tuple[float, str]]:
     """For each fact=value: its best score, and the piece it came from, over the pieces where it was the clear winner."""
     parts = pieces(text)
@@ -127,6 +131,32 @@ def _has_negation(piece: str) -> bool:
     return any((f" {w} " in padded) if w.isascii() else (w in piece) for w in _negations() if w)
 
 
+# Real negations only, for the words just outside a match ("వేరే" / "less" are in no_words but aren't a "not").
+STRICT_NEGATIONS = ("లేదు", "లేవు", "లేదండి", "లేరు", "కాదు", "కాలేదు", "రాదు", "రాలేదు", "పడదు", "లేదే", "కాలేదే",
+                    "లేదమ్మా", "ఉండదు", "ఉండరు", "नहीं", "नही", "मत", "not", "no", "never", "don't", "doesn't",
+                    "didn't", "isn't", "hasn't", "haven't", "won't", "cannot", "can't", "dont", "doesnt", "didnt")
+
+
+def _strict_negation(words: list[str]) -> bool:
+    return any(w in STRICT_NEGATIONS or (not w.isascii() and any(n in w for n in STRICT_NEGATIONS if not n.isascii()))
+               for w in words)
+
+
+def _negated_around(text: str, piece: str) -> bool:
+    """Is the matched piece negated, counting the words just outside it? The model matches part of a sentence, and
+    the "not" is often next to that part: Telugu / Hindi put it after ("పత్రం నా దగ్గర | లేదు"), English before
+    ("does not live | with us")."""
+    if _has_negation(piece):
+        return True
+    words, part = text.split(), piece.split()
+    for i in range(len(words) - len(part) + 1):
+        if words[i:i + len(part)] == part:
+            if piece.isascii():
+                return _strict_negation(words[max(0, i - 3):i])
+            return _strict_negation(words[i + len(part):i + len(part) + 2])
+    return False
+
+
 def find(text: str, skip: set[str] = frozenset()) -> dict[str, str]:
     """{fact: value} found by meaning, except facts in `skip` (already found by keywords)."""
     if not _state or not text.strip():
@@ -138,7 +168,7 @@ def find(text: str, skip: set[str] = frozenset()) -> dict[str, str]:
         fact, value = label.split("=", 1)
         if fact in NEEDS_WORD and not any(w in text for w in NEEDS_WORD[fact]):
             continue
-        if value == "yes" and _has_negation(piece):
+        if value == "yes" and _negated_around(text, piece):
             continue  # meaning models often miss a "not": "fingerprint is NOT captured" is never a yes
         if fact not in skip:
             options.setdefault(fact, []).append((score, value))
@@ -149,6 +179,13 @@ def find(text: str, skip: set[str] = frozenset()) -> dict[str, str]:
             continue  # two different answers to the same fact, too close to call: guess nothing
         found[fact] = scored[0][1]
     return found
+
+
+def mentions(text: str) -> set[str]:
+    """Facts this sentence is about, even if a "not" kept us from taking a value ("ఆధార్ లింక్ కాలేదేమో")."""
+    if not _state or not text.strip():
+        return set()
+    return {label.split("=", 1)[0] for label in label_scores(text) if "=" in label}
 
 
 def intent(text: str) -> str | None:

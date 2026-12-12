@@ -137,11 +137,15 @@ social:
   is_govt:
     te: "నేను ప్రభుత్వ ఆఫీసు కాదు. పెన్షన్ ఎందుకు ఆగిందో, ఏం చేయాలో చెప్పే సహాయకుడిని మాత్రమే."
     hi: "मैं सरकारी दफ़्तर नहीं हूँ। बस यह बताने वाला सहायक हूँ कि पेंशन क्यों रुकी और क्या करना है।"
-    en: "I'm not a government office. I'm a helper that tells you why the pension stopped and what to do."
-  privacy:
-    te: "మీ ఆధార్, బ్యాంక్ నంబర్లు నేను అడగను, దాచుకోను కూడా."
-    hi: "मैं आपका आधार या बैंक नंबर नहीं माँगता, और न ही रखता हूँ।"
-    en: "I don't ask for your Aadhaar or bank numbers, and I don't keep them."
+    en: "I'm not a government officer. I'm a helper that tells you why the pension stopped and what to do."
+  privacy:     # must stay TRUE: the conversation log is kept on this computer, with numbers hidden (storage.hide_numbers)
+    te: "మీ ఆధార్, బ్యాంక్ నంబర్లు నాకు అవసరం లేదు. మీరు చెప్పేది ఈ కంప్యూటర్‌లోనే ఉంటుంది, ఇంటర్నెట్‌కి వెళ్ళదు. మీరు చెప్పే నంబర్లు దాచేస్తాను."
+    hi: "मुझे आपका आधार या बैंक नंबर नहीं चाहिए। आप जो कहते हैं वह इसी कंप्यूटर पर रहता है, इंटरनेट पर नहीं जाता। आपके बोले नंबर मैं छिपा देता हूँ।"
+    en: "I don't need your Aadhaar or bank numbers. What you say stays on this computer and never goes to the internet. Any numbers you say are hidden."
+  cant_do:     # "can you approve / release / guarantee my pension?": be clear about what the app can't do
+    te: "లేదండి, పెన్షన్ మంజూరు చేయడం, డబ్బులు విడుదల చేయడం, హామీ ఇవ్వడం నేను చేయలేను. అది ఆఫీసు మాత్రమే చేయగలదు. పెన్షన్ ఎందుకు ఆగిందో, అక్కడ ఏం అడగాలో చెప్పి, మీ ఉత్తరం తయారు చేస్తాను."
+    hi: "जी नहीं, पेंशन मंज़ूर करना, पैसे जारी करना या गारंटी देना मैं नहीं कर सकता। यह सिर्फ़ दफ़्तर कर सकता है। मैं बताता हूँ कि पेंशन क्यों रुकी, वहाँ क्या माँगना है, और आपका पत्र बनाता हूँ।"
+    en: "No, I can't approve, release or guarantee a pension. Only the office can do that. I tell you why it is stuck and what to ask for, and I make your letter."
   off_topic:
     te: "దాని గురించి నాకు తెలియదండి. నేను పెన్షన్ విషయంలో మాత్రమే సహాయం చేస్తాను. ముందు మీ పెన్షన్ సమస్య పూర్తి చేద్దాం."
     hi: "उसके बारे में मुझे नहीं पता। मैं सिर्फ़ पेंशन के मामले में मदद करता हूँ। पहले आपकी पेंशन की समस्या पूरी करते हैं।"
@@ -185,7 +189,7 @@ yes_words:
   hi: [हाँ, हां, जी हाँ, जी, है, हैं, मिलती है, मिलती थी, लगता है, ठीक है, ज़्यादा, ज्यादा, बदला, आ गए]
   en: ["yes", yeah, yep, haan, correct, right, it is, there is, i have, she does, he does, "true", okay, ok, sure, it works, i did, i moved, more]
 no_words:
-  te: [లేదు, లేవు, లేదండి, లేరు, కాదు, కాలేదు, రాదు, రాలేదు, పడదు, పడటం లేదు, తక్కువ, మారలేదు, వేరే, లేదమ్మా]
+  te: [లేదు, లేవు, లేదండి, లేరు, కాదు, కాలేదు, రాదు, రాలేదు, పడదు, పడటం లేదు, తక్కువ, మారలేదు, వేరే, లేదమ్మా, లేదే, కాలేదే]
   hi: [नहीं, नही, ना, नहीं है, कम, अलग]
   en: ["no", not, "don't", "didn't", "doesn't", "haven't", "hasn't", never, nahi, wrong, nope, less, different, separately]
 unknown_words:
@@ -230,6 +234,22 @@ pension_words: [పెన్షన్, పింఛన్, పింఛను, �
 # sentence don't matter: "పేరేంటి" is often heard as "పేరెంట్", "ఏంటి" as "ఏంట"). Answered with social.<key>, then the
 # app comes back to its question. Add more here during testing. Only used when the sentence has no pension fact.
 small_talk:
+  cant_do:     # before the others: "can you approve my pension?"
+    te: [మంజూరు చేస్తావా, మంజూరు చేయగలవా, మంజూరు చేస్తారా, మంజూరు చేయగలరా, ఆమోదిస్తావా, ఆమోదిస్తారా, డబ్బులు విడుదల, పెన్షన్ ఇప్పిస్తావా,
+         పెన్షన్ ఇప్పిస్తారా, గ్యారంటీ, హామీ ఇస్తావా, హామీ ఇస్తారా, నువ్వే సరిచేస్తావా, మీరే సరిచేస్తారా, నువ్వే చేయగలవా]
+    hi: [मंज़ूर कर सकते, मंजूर कर सकते, मंज़ूर करोगे, मंजूर करोगे, मंज़ूर कर दो, मंजूर कर दो, पेंशन दिला दोगे, पैसे दिला दोगे, गारंटी,
+         पैसे जारी कर, आप ठीक कर सकते, तुम ठीक कर सकते, आप खुद ठीक]
+    en: [can you approve, will you approve, approve my pension, can you sanction, sanction my pension, release my pension,
+         release my money, release the money, guarantee, can you fix my pension, fix it yourself, fix my pension yourself,
+         can you give me my pension, can you start my pension, will i surely get]
+  faq_free:    # bribe: the verified "never pay a bribe" answer (answers.yaml)
+    te: [లంచం, లంచాలు, మామూలు ఇవ్వాలా, మామూళ్ళు]
+    hi: [रिश्वत, घूस]
+    en: [bribe, bribes, bribing]
+  privacy:
+    te: [నా వివరాలు, నా సమాచారం, నా డేటా, నా నంబర్ దాచుకుంటావా]
+    hi: [मेरी जानकारी, मेरा डेटा, मेरा नंबर रखोगे]
+    en: [my information, my data, my details, my privacy, my personal information, keep my number, store my number]
   my_name:     # "what is your name?" (not "the pension is in your name": see not_our_name)
     te: [నీ పేరు, మీ పేరు, నీ పేరేంటి, మీ పేరేంటి, నీ పేరెంట్, మీ పేరెంట్, నీ పేరేమిటి, మీ పేరేమిటి, నీ నేమ్, మీ నేమ్, నీకు పేరు, మీకు పేరు]
     hi: [तुम्हारा नाम, आपका नाम, तेरा नाम, तुम्हारा नेम, आपका नेम]

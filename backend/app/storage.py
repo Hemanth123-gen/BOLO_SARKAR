@@ -50,8 +50,36 @@ def new_session(lang: str, demo: bool = False) -> str:
     return sid
 
 
+def hide_numbers(text: str) -> str:
+    """Aadhaar, phone and bank numbers never go into the log: a number of 4+ digits, or 4+ number words in a row
+    ("నైన్ ఎయిట్ ఫోర్ సెవెన్"), becomes "••••". Short numbers (an age, "two years") stay."""
+    from .form import DIGIT_WORDS, NATIVE_DIGITS  # here: form imports modules that import this one
+    words = {w for lang in DIGIT_WORDS.values() for w in lang}
+
+    def digits(token: str) -> int:
+        core = token.strip(".,;:!?-()")
+        if core.lower() in words:
+            return 1
+        n = sum(c.isdigit() or c in NATIVE_DIGITS for c in core)
+        return n if core and n == len(core.replace("-", "")) else 0
+
+    tokens, out, run = text.split(), [], []
+    for token in tokens + [""]:
+        if token and digits(token):
+            run.append(token)
+            continue
+        if run:
+            out += ["••••"] if sum(digits(t) for t in run) >= 4 else run
+            run = []
+        if token:
+            out.append(token)
+    return " ".join(out)
+
+
 def add_turn(session_id: str, speaker: str, text: str, en: str = "", facts: dict | None = None,
              stt_ms: int | None = None, reply_ms: int | None = None) -> None:
+    if speaker == "user":
+        text = hide_numbers(text)
     with _lock:
         db().execute(
             "INSERT INTO turns (session_id, at, speaker, text, en, facts, stt_ms, reply_ms) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",

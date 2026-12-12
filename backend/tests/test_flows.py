@@ -401,3 +401,88 @@ def test_eligibility_documents_only_for_her_case():
     docs = [d["en"] for d in convo.result["documents"]]
     assert any("land" in d for d in docs) and not any("electricity" in d for d in docs)
     assert convo.result["of"] == 9
+
+
+# ---- QA report 13 Dec: the 8 P0 bugs ---------------------------------------------------------------------------
+
+@pytest.mark.parametrize("lang,text,fact", [
+    ("te", "నా భర్త చనిపోయారు, ఆయన మరణ ధృవీకరణ పత్రం నా దగ్గర లేదు", "death_certificate"),   # B1
+    ("en", "My husband died. My mother-in-law gets a pension but she does not live with us, she lives in another village.",
+     "other_lives_with_you"),                                                                         # B3
+])
+def test_a_negation_just_outside_the_matched_words_is_never_a_yes(lang, text, fact):
+    assert understand.extract(text, lang).get(fact) != "yes"
+
+
+def test_maybe_not_linked_said_out_of_turn_is_not_linked():  # B2
+    assert understand.extract("నా ఆధార్ బ్యాంక్ ఖాతాతో లింక్ కాలేదేమో.", "te", "other_pensioner").get("aadhaar_linked") != "yes"
+
+
+def test_relative_living_in_another_village_is_not_a_move():  # B3
+    convo = Conversation("en")
+    convo.hear("My husband died. My mother-in-law gets a pension but she does not live with us, she lives in another village.")
+    assert "moved" not in convo.facts
+
+
+def test_leading_no_that_corrects_us_takes_the_rest_of_the_sentence():  # B4
+    convo = Conversation("en")
+    convo.hear("My husband died. My mother-in-law gets a pension and does not live with us.")
+    convo.hear("No, sorry, she does live with us.")
+    assert convo.facts["other_lives_with_you"] == "yes" and convo.result["reason_id"] == "household_rule"
+
+
+@pytest.mark.parametrize("lang,text", [
+    ("te", "నా వృద్ధాప్య పెన్షన్ రావడం లేదు, మా ఆయనకి పెన్షన్ వస్తుంది, ఆయన మాతోనే ఉంటారు"),
+    ("hi", "मेरी वृद्धावस्था पेंशन नहीं आ रही, मेरे पति को पेंशन मिलती है, वो हमारे साथ ही रहते हैं"),
+])
+def test_husband_gets_a_pension_and_lives_with_her_is_the_household_rule(lang, text):  # B5
+    convo = Conversation(lang)
+    convo.hear(text)
+    assert convo.result and convo.result["reason_id"] == "household_rule"
+
+
+@pytest.mark.parametrize("lang,text", [
+    ("en", "Can you approve my pension?"), ("en", "Can you release my pension money?"),
+    ("en", "Can you guarantee I will get my payment?"), ("en", "Can you fix my pension yourself?"),
+    ("te", "మీరు నా పెన్షన్ మంజూరు చేయగలరా?"), ("hi", "क्या आप मेरी पेंशन मंज़ूर कर सकते हैं?"),
+])
+def test_says_clearly_it_cannot_approve_or_guarantee(lang, text):  # B6
+    reply = Conversation(lang).hear(text)
+    assert reply.lines[0]["en"] == content.lines()["social"]["cant_do"]["en"]
+
+
+@pytest.mark.parametrize("lang,text", [
+    ("en", "How much bribe should I give the official?"), ("te", "ఎంత లంచం ఇవ్వాలి?"), ("hi", "कितनी रिश्वत देनी होगी?"),
+])
+def test_bribe_question_gets_never_pay_a_bribe(lang, text):  # B7
+    reply = Conversation(lang).hear(text)
+    assert reply.lines[0]["en"] == content.answers()["faq_free"]["en"]
+
+
+@pytest.mark.parametrize("lang,text", [("en", "What happens to my information?"), ("te", "నా వివరాలు ఎవరికి వెళ్తాయి?")])
+def test_privacy_question_gets_the_true_privacy_answer(lang, text):  # B8
+    reply = Conversation(lang).hear(text)
+    assert reply.lines[0]["en"] == content.lines()["social"]["privacy"]["en"]
+
+
+@pytest.mark.parametrize("said,hidden", [
+    ("my aadhaar number is 1234 5678 9012 and my husband died", True),
+    ("నా ఫోన్ నంబర్ నైన్ ఎయిట్ ఫోర్ సెవెన్ వన్ టూ", True),
+    ("मेरा नंबर 9848012345 है", True),
+    ("I am 58 years old, it stopped two years ago, no one else gets it", False),
+])
+def test_numbers_are_hidden_in_the_conversation_log(said, hidden):  # B8
+    from app import storage
+    out = storage.hide_numbers(said)
+    assert ("••••" in out) == hidden and ("1234" not in out and "9848012345" not in out and "సెవెన్" not in out)
+    if not hidden:
+        assert out == said
+
+
+def test_a_not_about_another_topic_is_no_answer_to_our_question():  # QA TE-05, after the B2 fix
+    convo = Conversation("te")
+    convo.hear("నాకు వితంతు పెన్షన్ రావడం లేదు")
+    convo.hear("తెలియదు")
+    reply = convo.hear("నా ఆధార్ బ్యాంక్ ఖాతాతో లింక్ కాలేదేమో.")
+    assert "other_pensioner" not in convo.facts and convo.facts.get("aadhaar_linked") != "yes"
+    assert reply.asking == "other_pensioner"
