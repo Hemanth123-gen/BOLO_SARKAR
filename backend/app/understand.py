@@ -138,6 +138,21 @@ def other_scheme(text: str, lang: str) -> bool:
     return best_match(norm, words["other_schemes"][lang], fuzzy=False) > 0
 
 
+def small_talk(text: str, lang: str) -> str | None:
+    """Everyday questions to the app ("what is your name?", "how are you?", "are you a person?"), recognised by
+    exact word pieces in lines.yaml small_talk. Returns the key of its answer in social, or None."""
+    norm = normalize(text)
+    words = content.lines()
+    if not norm:
+        return None
+    for key, phrases in words["small_talk"].items():
+        if key == "my_name" and best_match(norm, words["not_our_name"], fuzzy=False) > 0:
+            continue  # "the pension is in your name", not "what is your name?"
+        if best_match(norm, phrases[lang], fuzzy=False) > 0:
+            return key
+    return None
+
+
 def extract(text: str, lang: str, asked: str | None = None) -> dict[str, str]:
     """Return {fact: value} for everything recognisable in the text."""
     norm = normalize(text)

@@ -71,6 +71,8 @@ class Conversation:
             talk = "thanks"
         if understand.other_scheme(text, self.lang):  # "I need a ration card": not a pension fact; say so kindly
             found, talk = {}, "other_scheme"
+        elif not found and (small := understand.small_talk(text, self.lang)):  # "what is your name?", "how are you?"
+            talk = small
         if found and talk and talk.startswith("faq_"):  # "how much is the widow pension?": answer, and keep the fact
             pre += self._social_lines(talk)
             talk = None

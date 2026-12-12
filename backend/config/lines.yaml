@@ -74,6 +74,26 @@ social:
     te: "నేను బోలో సర్కార్. పెన్షన్ ఎందుకు రావడం లేదో కనుక్కుని, ఏం చేయాలో చెప్తాను."
     hi: "मैं बोलो सरकार हूँ। पेंशन क्यों नहीं आ रही, यह पता करके बताता हूँ कि क्या करना है।"
     en: "I'm Bolo-Sarkar. I find out why a pension isn't coming and tell you what to do."
+  my_name:   # "what is your name?"
+    te: "నా పేరు బోలో సర్కార్. మీ పెన్షన్ ఎందుకు ఆగిందో కనుక్కుని, ఏం చేయాలో చెప్తాను."
+    hi: "मेरा नाम बोलो सरकार है। आपकी पेंशन क्यों रुकी है, यह पता करके बताता हूँ कि क्या करना है।"
+    en: "My name is Bolo-Sarkar. I find out why your pension is stuck and tell you what to do."
+  how_are_you:
+    te: "నేను బాగున్నానండి, అడిగినందుకు సంతోషం."
+    hi: "मैं ठीक हूँ जी, पूछने के लिए शुक्रिया।"
+    en: "I'm fine, thank you for asking."
+  ate:
+    te: "నాకు భోజనం అవసరం లేదండి, కానీ అడిగినందుకు సంతోషం."
+    hi: "मुझे खाने की ज़रूरत नहीं होती जी, पर पूछने के लिए शुक्रिया।"
+    en: "I don't need food, but thank you for asking."
+  about_me:
+    te: "నేను మనిషిని కాదండి. ఈ కంప్యూటర్‌లో పనిచేసే బోలో సర్కార్ అనే సహాయకుడిని."
+    hi: "मैं इंसान नहीं हूँ जी। इस कंप्यूटर पर चलने वाला बोलो सरकार नाम का सहायक हूँ।"
+    en: "I'm not a person. I'm a helper called Bolo-Sarkar that runs on this computer."
+  language:
+    te: "అవునండి. నేను తెలుగు, హిందీ, ఇంగ్లీష్ మాట్లాడతాను. పైన భాష మార్చుకోవచ్చు."
+    hi: "जी हाँ। मैं तेलुगु, हिंदी और अंग्रेज़ी बोलता हूँ। ऊपर भाषा बदल सकते हैं।"
+    en: "Yes. I speak Telugu, Hindi and English. You can change the language at the top."
   greeting:
     te: "నమస్కారం అండి."
     hi: "नमस्ते जी।"
@@ -194,12 +214,41 @@ other_schemes:
        job, loan, caste certificate, electricity bill, nrega]
 pension_words: [పెన్షన్, పింఛన్, పింఛను, पेंशन, पेन्शन, pension]
 
+# Everyday questions to the app, recognised by these word pieces (exact, so speech-to-text slips in the rest of the
+# sentence don't matter: "పేరేంటి" is often heard as "పేరెంట్", "ఏంటి" as "ఏంట"). Answered with social.<key>, then the
+# app comes back to its question. Add more here during testing. Only used when the sentence has no pension fact.
+small_talk:
+  my_name:     # "what is your name?" (not "the pension is in your name": see not_our_name)
+    te: [నీ పేరు, మీ పేరు, నీ పేరేంటి, మీ పేరేంటి, నీ పేరెంట్, మీ పేరెంట్, నీ పేరేమిటి, మీ పేరేమిటి, నీ నేమ్, మీ నేమ్, నీకు పేరు, మీకు పేరు]
+    hi: [तुम्हारा नाम, आपका नाम, तेरा नाम, तुम्हारा नेम, आपका नेम]
+    en: [your name, ur name]
+  how_are_you:
+    te: [ఎలా ఉన్నారు, ఎలా ఉన్నావు, ఎలా ఉన్నావ్, బాగున్నారా, బాగున్నావా, బాగున్నావ, బాగానే ఉన్నావా]
+    hi: [आप कैसे हो, आप कैसी हो, आप कैसे हैं, तुम कैसे हो, कैसे हो आप, कैसी हो आप]
+    en: [how are you, how are you doing, "how's it going", are you fine, are you okay]
+  ate:
+    te: [భోజనం చేశారా, భోజనం చేశావా, భోజనం అయిందా, తిన్నారా, తిన్నావా, అన్నం తిన్నావా]
+    hi: [खाना खाया, खाना खा लिया, खाना हुआ]
+    en: [did you eat, have you eaten, had your food, had lunch, had dinner]
+  about_me:    # where are you from / how old are you / man or woman / human or real
+    te: [నువ్వు ఎక్కడి నుంచి, మీరు ఎక్కడి నుంచి, ఎక్కడి నుంచి మాట్లాడుతున్నా, ఏ ఊరు నీది, నీ ఊరు, నీ వయసు, నీకు వయసు, మనిషివా, మనిషేనా, ఆడ మనిషివా, మగ మనిషివా, ఆడవా మగవా, రోబోవా, నిజమైన మనిషి]
+    hi: [कहाँ से बोल, कहाँ से हो, कहां से हो, तुम्हारी उम्र, आपकी उम्र, इंसान हो, आदमी हो या औरत, आदमी हो, औरत हो, रोबोट हो, असली हो]
+    en: [where are you from, where are you speaking from, how old are you, your age, man or a woman, man or woman,
+         are you human, are you a human, are you a person, are you real]
+  language:
+    te: [తెలుగు వచ్చా, తెలుగు మాట్లాడతావా, తెలుగు తెలుసా, హిందీ వచ్చా, ఇంగ్లీష్ వచ్చా]
+    hi: [हिंदी आती, हिन्दी आती, तेलुगु आती, हिंदी बोलते, अंग्रेज़ी आती, इंग्लिश आती]
+    en: [speak telugu, speak hindi, speak english, know telugu, know hindi, understand telugu, understand hindi]
+not_our_name: [పేరు మీద, పేరుమీద, పేరు లో, పేరులో, नाम पर, नाम से, नाम में, in your name, on your name]
+
 # Voice commands work at any moment.
 commands:
   repeat:
-    te: [మళ్ళీ చెప్పండి, మళ్ళీ చెప్పు, ఇంకోసారి చెప్పండి, అర్థం కాలేదు]
-    hi: [फिर से बोलिए, फिर से बोलो, दोबारा बोलिए, समझ नहीं आया]
-    en: [say again, say that again, repeat, repeat please, "didn't understand", did not understand, pardon]
+    te: [మళ్ళీ చెప్పండి, మళ్ళీ చెప్పు, ఇంకోసారి చెప్పండి, అర్థం కాలేదు, నెమ్మదిగా చెప్పండి, నెమ్మదిగా చెప్పు, నెమ్మదిగా మాట్లాడు,
+         గట్టిగా చెప్పండి, గట్టిగా మాట్లాడు]
+    hi: [फिर से बोलिए, फिर से बोलो, दोबारा बोलिए, समझ नहीं आया, धीरे बोलिए, धीरे बोलो, ज़ोर से बोलिए, जोर से बोलो]
+    en: [say again, say that again, repeat, repeat please, "didn't understand", did not understand, pardon,
+         speak slowly, slowly please, speak louder, louder please, "can't hear you"]
   restart:
     te: [మొదటి నుంచి, మళ్ళీ మొదలు, కొత్తగా మొదలు]
     hi: [शुरू से, फिर से शुरू, नए सिरे से]

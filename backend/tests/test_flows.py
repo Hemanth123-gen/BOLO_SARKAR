@@ -184,6 +184,66 @@ def test_pension_sentence_naming_another_scheme_is_still_a_pension_problem():
     assert not understand.other_scheme("రేషన్ కార్డు వల్ల పెన్షన్ ఆగిపోయింది", "te")
 
 
+MY_NAME = content.lines()["social"]["my_name"]["en"]
+
+
+@pytest.mark.parametrize("lang,text", [
+    ("te", "నేనా నీ పేరెంట్ చెప్పు మొదట"), ("te", "న పేరు నీ నేమ్ ఏంట"), ("te", "మీ పేరు ఏమిటి"), ("te", "ముందు నీ పేరు చెప్పు"),
+    ("hi", "तुम्हारा नाम क्या है"), ("hi", "आपका नाम क्या है"), ("en", "what is your name"), ("en", "what's your name first"),
+])
+def test_what_is_your_name_is_answered(lang, text):  # heard exactly like this in a live test (incl. "పేరెంట్")
+    convo = Conversation(lang)
+    convo.greet()
+    reply = convo.hear(text)
+    assert reply.lines[0]["en"] == MY_NAME and not convo.facts
+
+
+def test_what_is_your_name_mid_conversation_comes_back_to_the_question():
+    convo = Conversation("te")
+    convo.hear("నా భర్త చనిపోయారు")
+    asked = convo.asking
+    reply = convo.hear("నీ పేరేంటి")
+    assert reply.lines[0]["en"] == MY_NAME and reply.asking == asked
+
+
+@pytest.mark.parametrize("lang,text", [
+    ("te", "నా పేరు సరోజ"), ("hi", "मेरा नाम सरोज है"), ("en", "my name is Saroja"),
+    ("te", "ఆఫీసులో మీ పేరు మీద ఇప్పటికే పెన్షన్ ఉంది అన్నారు"), ("en", "they said a pension is already in your name"),
+])
+def test_her_own_name_or_in_your_name_is_not_asking_ours(lang, text):
+    assert understand.small_talk(text, lang) != "my_name"
+
+
+@pytest.mark.parametrize("lang,text,key", [
+    ("te", "ఎలా ఉన్నారు", "how_are_you"), ("te", "బాగున్నావా", "how_are_you"), ("hi", "आप कैसे हो", "how_are_you"),
+    ("en", "how are you", "how_are_you"), ("te", "భోజనం చేశారా", "ate"), ("hi", "खाना खाया", "ate"), ("en", "did you eat", "ate"),
+    ("te", "నువ్వు ఎక్కడి నుంచి మాట్లాడుతున్నావు", "about_me"), ("te", "నీ వయసు ఎంత", "about_me"), ("te", "నువ్వు మనిషివా", "about_me"),
+    ("hi", "तुम्हारी उम्र क्या है", "about_me"), ("hi", "क्या तुम इंसान हो", "about_me"), ("en", "how old are you", "about_me"),
+    ("en", "are you a man or a woman", "about_me"), ("en", "where are you from", "about_me"),
+    ("te", "నీకు తెలుగు వచ్చా", "language"), ("en", "do you speak telugu", "language"),
+])
+def test_everyday_questions_get_an_answer_and_the_same_question(lang, text, key):
+    convo = Conversation(lang)
+    convo.hear("నా భర్త చనిపోయారు" if lang == "te" else "मेरे पति नहीं रहे" if lang == "hi" else "my husband died")
+    asked = convo.asking
+    reply = convo.hear(text)
+    assert reply.lines[0]["en"] == content.lines()["social"][key]["en"] and reply.asking == asked
+
+
+@pytest.mark.parametrize("lang,text", [("en", "can you speak slowly"), ("en", "speak louder please"),
+                                       ("te", "నెమ్మదిగా చెప్పండి"), ("hi", "धीरे बोलिए")])
+def test_slower_or_louder_repeats(lang, text):
+    convo = Conversation(lang)
+    convo.hear("నా భర్త చనిపోయారు" if lang == "te" else "मेरे पति नहीं रहे" if lang == "hi" else "my husband died")
+    assert convo.hear(text).command == "repeat"
+
+
+def test_my_own_age_is_not_small_talk():
+    convo = Conversation("te")
+    convo.hear("నాకు వృద్ధాప్య పెన్షన్ కావాలి, నా వయసు యాభై ఐదు")
+    assert convo.result and convo.result["reason_id"] == "age_not_reached"
+
+
 def test_repeat_before_anything_repeats_greeting():
     reply = Conversation("en").hear("repeat")
     assert reply.command == "repeat" and reply.lines
