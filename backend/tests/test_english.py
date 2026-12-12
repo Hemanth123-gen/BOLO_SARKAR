@@ -52,7 +52,10 @@ def test_english_commands_and_humming():
     convo.hear("My husband died")
     assert convo.hear("Hmm.").command == "ignore"
     assert convo.hear("Say that again").command == "repeat"
-    assert convo.hear("Thank you.").command == "end"
+    asked = convo.asking
+    thanks = convo.hear("Thank you.")  # before the answer: "you're welcome", same question, still listening
+    assert thanks.command != "end" and thanks.asking == asked
+    assert convo.hear("Okay goodbye.").command == "end"
 
 
 @pytest.mark.parametrize("text,expected", [

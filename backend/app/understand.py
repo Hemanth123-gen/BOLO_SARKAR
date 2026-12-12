@@ -119,6 +119,8 @@ def detect_command(text: str, lang: str) -> str | None:
     # Thanks / "I'll handle it" / "don't talk" count anywhere, even inside a long sentence (exact words only).
     if best_match(norm, content.lines()["end_phrases"][lang], fuzzy=False) > 0:
         return "end"
+    if best_match(norm, content.lines()["thanks_phrases"][lang], fuzzy=False) > 0:
+        return "thanks"  # the conversation decides: goodbye after the answer, "you're welcome" before it
     if len(norm.split()) > 4:  # other commands are short; long answers are not commands
         return None
     for command, phrases in content.lines()["commands"].items():

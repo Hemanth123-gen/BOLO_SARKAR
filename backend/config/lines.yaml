@@ -164,12 +164,18 @@ fillers:
   hi: [हा, हम्म, हम्, हम, हूं, हूँ, हुं, उम्म, उम, उं, अं, आं, ऊं, ऊँ, म्म, म, ए, अ, आ, ओ, ओह, उ, ई, इ]
   en: [hmm, hm, um, umm, uh, uhh, ah, aah, er, erm, mm, mmm, oh, eh, huh]
 
-# She is done: thanks, goodbye, "I'll handle it", "don't talk", "I'm going back". Recognised anywhere in a
+# She is done: goodbye, "I'll handle it", "don't talk", "I'm going back". Recognised anywhere in a
 # sentence, at any moment. The app says one polite line and stops listening.
 end_phrases:
-  te: [ధన్యవాదాలు, ధన్యవాదములు, ధన్యవాదమ్ములు, థాంక్యూ, థాంక్స్, థ్యాంక్యూ, థ్యాంక్స్, బై బై, ఇక చాలు, చాలు చాలు, నేను చూసుకుంటా, నేను చూసుకుంటాను, నేను చూసుకుంటాలే, ఇంకేం మాట్లాడకు, మాట్లాడకు, మాట్లాడొద్దు, వెనక్కి వెళ్తున్నా, వెనక్కి వెళ్తున్నాను, ఇక వెళ్తాను]
-  hi: [धन्यवाद, शुक्रिया, थैंक यू, थैंक्यू, थैंक्स, बाय बाय, अलविदा, बस हो गया, बस करो, मत बोलो, चुप रहो, मैं देख लूँगी, मैं देख लूंगी, मैं देख लूँगा, मैं देख लूंगा, मैं जा रही हूँ, मैं जा रहा हूँ, मैं वापस जा रही, मैं वापस जा रहा, अब जाती हूँ, अब जाता हूँ]
-  en: [thank you, thanks, bye bye, goodbye, "that's all", that is all, "that's enough", "i'll handle it", i will handle it, stop talking, "i'm going back", i am going back]
+  te: [బై బై, ఇక చాలు, చాలు చాలు, నేను చూసుకుంటా, నేను చూసుకుంటాను, నేను చూసుకుంటాలే, ఇంకేం మాట్లాడకు, మాట్లాడకు, మాట్లాడొద్దు, వెనక్కి వెళ్తున్నా, వెనక్కి వెళ్తున్నాను, ఇక వెళ్తాను]
+  hi: [बाय बाय, अलविदा, बस हो गया, बस करो, मत बोलो, चुप रहो, मैं देख लूँगी, मैं देख लूंगी, मैं देख लूँगा, मैं देख लूंगा, मैं जा रही हूँ, मैं जा रहा हूँ, मैं वापस जा रही, मैं वापस जा रहा, अब जाती हूँ, अब जाता हूँ]
+  en: [bye bye, goodbye, "that's all", that is all, "that's enough", "i'll handle it", i will handle it, stop talking, "i'm going back", i am going back]
+# Thanks. After the answer it ends politely (like above). Before the answer it is only politeness: the app says
+# "you're welcome", keeps any facts in the same sentence, and carries on with its question.
+thanks_phrases:
+  te: [ధన్యవాదాలు, ధన్యవాదములు, ధన్యవాదమ్ములు, థాంక్యూ, థాంక్స్, థ్యాంక్యూ, థ్యాంక్స్]
+  hi: [धन्यवाद, शुक्रिया, थैंक यू, थैंक्यू, थैंक्स]
+  en: [thank you, thanks]
 
 # Voice commands work at any moment.
 commands:

@@ -117,7 +117,7 @@ Every fixed reply is turned into audio at build time, so it plays instantly. Eac
 | Choice | Measured | Rejected alternatives (measured) |
 |---|---|---|
 | IndicConformer te/hi ONNX int8 | 6% characters wrong; 0.3-0.5 s per short answer | Whisper small: wrong script, 44 s · Whisper large-v3-turbo: 11 s, 33% wrong · Vosk Telugu: 81% wrong |
-| Keywords + semantic layer for understanding | On 20 fresh held-out sentences: facts found 70% → 87% (keywords alone → with the semantic layer); about 20 ms per sentence. 156 automated tests pass | Local LLMs (Qwen 2.5 1.5B / 3B): 7-14 s, 1-4 of 10 facts right |
+| Keywords + semantic layer for understanding | On 20 fresh held-out sentences: facts found 70% → 87% (keywords alone → with the semantic layer); about 20 ms per sentence. 174 automated tests pass; all 156 cases in `scripts/run_test_cases.py` pass | Local LLMs (Qwen 2.5 1.5B / 3B): 7-14 s, 1-4 of 10 facts right |
 | Piper voices | 0.1-0.3 s per sentence; 97-98% heard back correctly | Indic Parler-TTS / AI4Bharat originals need a Hugging Face login |
 
 ## Tests
@@ -129,6 +129,12 @@ docker compose run --rm bolo-sarkar sh -c "pip install -q pytest httpx && python
 Covers all 8 reasons in Telugu and Hindi, the real case said in one breath, unclear answers, voice commands, and the
 letter helper (spoken numbers, names, yes / no confirmation, the letter details sentence), ages, the semantic layer,
 "most likely" answers, cases and the officer API.
+
+Run the finale test cases and off-script edge cases as text (prints every turn, PASS / FAIL each):
+
+```bash
+docker compose exec bolo-sarkar python scripts/run_test_cases.py -q
+```
 
 Measure understanding (keywords only vs with the semantic layer):
 

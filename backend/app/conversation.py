@@ -50,10 +50,11 @@ class Conversation:
         if understand.is_filler(text, self.lang):  # also covers noise that produced no words at all
             return Reply([], self.asking, self.result, "ignore")  # humming: stay silent, keep listening
         command = understand.detect_command(text, self.lang)
-        if command == "end":
+        thanked = command == "thanks"
+        if command == "end" or (thanked and self.result):
             return self._goodbye()
-        if command == "repeat":
-            return Reply(self.last_lines, self.asking, self.result, command)
+        if command == "repeat":  # nothing said yet: repeat the greeting
+            return Reply(self.last_lines or self.greet().lines, self.asking, self.result, command)
         if command == "stop":
             return Reply([], self.asking, self.result, command)
         if command == "restart":
@@ -66,6 +67,8 @@ class Conversation:
         found = understand.extract(text, self.lang, self.asking)
         asked_us = understand.is_question(text, self.lang)
         talk = understand.social_intent(text) if (not found or asked_us) else None
+        if thanked and not found:  # "thank you" before the answer: politeness, not goodbye
+            talk = "thanks"
         if found and talk and talk.startswith("faq_"):  # "how much is the widow pension?": answer, and keep the fact
             pre += self._social_lines(talk)
             talk = None
@@ -90,6 +93,19 @@ class Conversation:
             self.__init__(self.lang)
             self.name = name
             found = understand.extract(text, self.lang)
+
+        old_type = self.facts.get("pension_type")
+        if (found.get("pension_type") not in (None, old_type) and old_type
+                and understand._leading_answer(understand.normalize(text), self.lang) == "no"):
+            # "No, it's the old-age pension": she corrected the pension type mid-way. Take the new type (and any
+            # other new fact, but not her "no" as an answer to our question) and work out the next step again.
+            self.facts.update({k: v for k, v in found.items() if k != self.asking or k == "pension_type"})
+            self.asking = None
+            reply = self.next_step()
+            reply.lines = (pre + [line(content.lines()["corrected"], self.lang)]
+                           + self._acks({"pension_type": found["pension_type"]}, force=True) + reply.lines)
+            self.last_lines = reply.lines
+            return reply
 
         new = {k: v for k, v in found.items() if k == self.asking or k not in self.facts}
         self.facts.update(new)

@@ -4,6 +4,7 @@ Run: docker compose run --rm bolo-sarkar python -m pytest -q tests
 """
 import pytest
 
+from app import content, understand
 from app.conversation import Conversation
 
 
@@ -104,6 +105,62 @@ def test_thanks_after_answer_ends_politely_not_restart(lang, text):
     reply = convo.hear(text)
     assert reply.command == "end"
     assert convo.result is not None  # the answer and letter stay
+
+
+@pytest.mark.parametrize("lang,text", [
+    ("te", "ధన్యవాదాలు"), ("te", "థాంక్యూ అమ్మా"), ("hi", "धन्यवाद"), ("hi", "शुक्रिया जी"),
+])
+def test_thanks_before_answer_keeps_going(lang, text):
+    convo = Conversation(lang)
+    convo.hear("నా భర్త చనిపోయారు" if lang == "te" else "मेरे पति नहीं रहे")
+    asked = convo.asking
+    reply = convo.hear(text)
+    assert reply.command != "end" and reply.asking == asked  # "you're welcome", then the same question again
+    assert reply.lines[0]["en"] == "You're welcome, that's what I'm here for."
+
+
+def test_thanks_with_a_fact_keeps_the_fact():
+    convo = Conversation("te")
+    convo.hear("నా భర్త చనిపోయారు")
+    before = len(convo.facts)
+    reply = convo.hear("థాంక్యూ, మా అత్తగారికి పెన్షన్ వస్తుంది")
+    assert reply.command != "end" and len(convo.facts) > before
+
+
+@pytest.mark.parametrize("lang,first,switch,new_type", [
+    ("en", "I want the widow pension", "no, it's old age pension", "old_age"),
+    ("te", "నాకు వితంతు పెన్షన్ కావాలి", "కాదు, వృద్ధాప్య పెన్షన్", "old_age"),
+    ("hi", "मुझे विधवा पेंशन चाहिए", "नहीं, विकलांग पेंशन", "disability"),
+])
+def test_pension_type_corrected_mid_conversation(lang, first, switch, new_type):
+    convo = Conversation(lang)
+    convo.hear(first)
+    reply = convo.hear(switch)
+    assert convo.facts["pension_type"] == new_type
+    assert reply.lines[0]["en"] == content.lines()["corrected"]["en"]
+
+
+def test_other_persons_pension_does_not_switch_type():
+    convo = Conversation("te")
+    convo.hear("నా భర్త చనిపోయారు")
+    convo.hear("మా అత్తగారికి వృద్ధాప్య పెన్షన్ వస్తోంది")
+    assert convo.facts["pension_type"] == "widow"
+
+
+@pytest.mark.parametrize("text", ["my pension is not coming", "since then my pension is not coming"])
+def test_pension_not_coming_is_not_a_bank_problem(text):
+    assert understand.extract(text, "en").get("problem") != "not_credited"
+
+
+def test_english_no_death_certificate_with_aadhaar():
+    found = understand.extract("my husband died, I do not have the death certificate and my aadhaar is not linked "
+                               "to the bank", "en")
+    assert found.get("death_certificate") == "no" and found.get("aadhaar_linked") == "no"
+
+
+def test_repeat_before_anything_repeats_greeting():
+    reply = Conversation("en").hear("repeat")
+    assert reply.command == "repeat" and reply.lines
 
 
 def test_new_problem_after_answer_starts_new_case():

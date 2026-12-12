@@ -328,6 +328,10 @@ _say:who:
   - who are you
   - what can you do
   - are you a robot
+  - who made you
+  - who built this app
+  - నిన్ను ఎవరు తయారు చేశారు
+  - तुम्हें किसने बनाया
 
 _say:greeting:
   - హలో

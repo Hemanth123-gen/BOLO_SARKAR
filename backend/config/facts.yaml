@@ -83,7 +83,10 @@ problem:
     not_credited:
       te: [డబ్బులు పడటం లేదు, అకౌంట్లో పడలేదు, ఖాతాలో జమ కాలేదు, బ్యాంకులో రాలేదు, డబ్బులు రావడం లేదు]
       hi: [पैसे नहीं आ रहे, खाते में नहीं आए, बैंक में नहीं आए, पैसा नहीं आया]
-      en: [money not credited, not credited, not in my account, not coming to the bank, money is not coming, no money in the bank]
+      # Long, specific phrases only: a short "money is not coming" was near-matched by "my pension is not coming".
+      en: [money not credited, not credited, not in my account, not coming to the bank, not coming to my bank,
+           money is not coming to my account, money is not coming to the bank, money is not coming into my account,
+           no money in the bank, no money in my account]
 
 other_pensioner:
   asked_only:   # too general on their own: count only as an answer to this question
@@ -148,7 +151,9 @@ death_certificate:
     "no":
       te: [సర్టిఫికేట్ లేదు, ధృవీకరణ పత్రం లేదు, పత్రం లేదు, తీసుకోలేదు, ఇవ్వలేదు]
       hi: [सर्टिफिकेट नहीं, प्रमाण पत्र नहीं, नहीं बनवाया]
-      en: [no certificate, "don't have the certificate", do not have the certificate, not made, "haven't got it"]
+      en: [no certificate, "don't have the certificate", do not have the certificate, not made, "haven't got it",
+           no death certificate, "don't have the death certificate", do not have the death certificate,
+           "don't have his death certificate", do not have his death certificate, "haven't got the death certificate"]
 
 aadhaar_linked:
   kind: yesno
