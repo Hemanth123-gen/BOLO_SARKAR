@@ -72,6 +72,14 @@ class Conversation:
             found = {}  # "I don't know" before any question: not "the office gave no reason"
         if self.result and understand.said_unknown(text, self.lang):
             found = {k: v for k, v in found.items() if v not in ("unknown", "none")}  # not a correction
+        if (not self.result and not found and not (set(self.facts.values()) - {"unknown", "none"})
+                and understand.pension_fine(text) and not understand.is_question(text, self.lang)
+                and not (small or "").startswith("faq_")):
+            # 23:09 live test: "my pension IS coming, but I don't have a ration card". Nothing to diagnose: say so,
+            # answer the other scheme if she named one, and stop asking pension questions.
+            self.asking = None
+            other = self._social_lines("other_scheme_done") if understand.other_scheme(text, self.lang, any_pension=True) else []
+            return self._say(pre + other + self._social_lines("no_problem"))
         asked_us = understand.is_question(text, self.lang)
         talk = understand.social_intent(text) if (not found or asked_us) else None
         if thanked and not found:  # "thank you" before the answer: politeness, not goodbye
@@ -106,7 +114,8 @@ class Conversation:
                 name = self.name
                 self.__init__(self.lang)
                 self.name = name
-            elif not found:
+                return self.hear(text)  # (no result now, so this is heard as the first sentence of the new case)
+            if not found:
                 short = len(understand.normalize(text).split()) <= 3
                 if short and understand._generic_answer(understand.normalize(text), self.lang) in ("yes", "no"):
                     return self._goodbye()  # "సరే" / "ठीक है" / "no": she is done

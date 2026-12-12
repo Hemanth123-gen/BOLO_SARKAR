@@ -217,6 +217,12 @@ heard_as:
   "పెన్ంచం": "పెన్షన్"
   "పెంచన్": "పెన్షన్"
   "పెంషన్": "పెన్షన్"
+  "పిషన్": "పెన్షన్"      # 23:09 live test
+  "పిన్షన్": "పెన్షన్"
+  "పెషన్": "పెన్షన్"
+  "పించన్": "పెన్షన్"
+  "వస్తుస్తోంది": "వస్తోంది"
+  "రేషన్ కడ్": "రేషన్ కార్డ్"
   "బాబగారి": "బావగారి"
   "पेशल": "पेंशन"
   "पेंशल": "पेंशन"
@@ -260,7 +266,7 @@ thanks_phrases:
 # Other government schemes. If she names one and does not say "pension", the app says it only helps with pensions,
 # takes no pension fact from that sentence, and goes back to its question.
 other_schemes:
-  te: [రేషన్ కార్డు, రేషన్ కార్డ్, రైస్ కార్డు, బియ్యం కార్డు, ఇంటి స్థలం, ఇల్లు స్థలం, ఇళ్ల పట్టా, ఇళ్ళ పట్టా, హౌసింగ్, అమ్మ ఒడి,
+  te: [రేషన్ కార్డు, రేషన్ కార్డ్, రేషన్, రైస్ కార్డు, బియ్యం కార్డు, ఇంటి స్థలం, ఇల్లు స్థలం, ఇళ్ల పట్టా, ఇళ్ళ పట్టా, హౌసింగ్, అమ్మ ఒడి,
        తల్లికి వందనం, రైతు భరోసా, అన్నదాత సుఖీభవ, ఆరోగ్యశ్రీ, హెల్త్ కార్డు, గ్యాస్ సిలిండర్, దీపం పథకం, స్కాలర్‌షిప్,
        స్కాలర్షిప్, ఫీజు రీయింబర్స్‌మెంట్, లోన్, రుణం, కుల ధృవీకరణ, ఉపాధి హామీ]
   hi: [राशन कार्ड, आवास योजना, घर योजना, किसान सम्मान निधि, किसान निधि, आयुष्मान, गैस सिलेंडर, उज्ज्वला, छात्रवृत्ति,
@@ -380,7 +386,9 @@ what_words:   # the WHOLE sentence is just "what?": say the last thing again
   te: [ఏమిటి, ఏంటి, ఏమన్నారు, ఏమిటండి, ఏంటండి, ఏమన్నావ్, ఏమన్నావు]
   hi: [क्या, क्या कहा, क्या बोले, जी क्या, क्या बोला, क्या कहा आपने]
   en: [what, what was that, sorry, huh, come again, what did you say]
-received_words: [వస్తుంది, వస్తోంది, వస్తున్నది, తీసుకుంటుంది, తీసుకుంటారు, मिलती, मिलता, आती, gets, getting, receives, has a pension]
+pension_not_coming: [రావడం లేదు, రావట్లేదు, రాలేదు, రాదు, ఆగిపోయింది, ఆగింది, పడలేదు, పడటం లేదు, నహీం, नहीं आ, नहीं मिल, नहीं आई,
+                     नहीं मिली, रुक गई, बंद, not coming, stopped, not getting, never came, "didn't come", "hasn't come", not received]
+received_words: [వస్తుంది, వస్తోంది, వస్తున్నది, తీసుకుంటుంది, తీసుకుంటారు, मिलती, मिलता, आती, gets, getting, receives, has a pension, i get, get my pension, is coming, comes, i receive]
 no_problem_unless: [కానీ, బట్, రావడం లేదు, రావట్లేదు, రాలేదు, ఆగిపోయింది, ఆగింది, లేకుండా, लेकिन, मगर, पर मेरी, नहीं आ, नहीं मिल, रुक गई,
                     बंद, but, not coming, stopped, not getting, never came]
 not_our_name: [పేరు మీద, పేరుమీద, పేరు లో, పేరులో, नाम पर, नाम से, नाम में, in your name, on your name]

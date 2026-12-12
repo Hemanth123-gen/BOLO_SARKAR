@@ -624,3 +624,31 @@ def test_a_new_pension_problem_after_the_answer_starts_a_new_case(lang, text):
     convo = _done(lang)
     reply = convo.hear(text)
     assert convo.result is None and reply.asking == "pension_type"
+    assert all(l["en"] != content.lines()["corrected"]["en"] for l in reply.lines)  # a new case, not a correction
+
+
+@pytest.mark.parametrize("lang,turns,scheme", [
+    ("te", ["నా పెెన్షన్ నాకు వస్తుంది కానీ నరేశాంకట్ నా దగ్గర లేదు"], False),      # 23:09 live test, exactly as heard
+    ("te", ["నా పెన్షన్ రావడం లేదు", "నా దగ్గర రేషన్ కడ్ లేదంతే పిషన్ వస్తోంది"], True),
+    ("te", ["నా పెన్షన్ రావడం లేదు", "నీకు అర్థం కావట్ులేదే నాకు పిన్షన్ వస్తుస్తోంది"], False),
+    ("hi", ["मेरी पेंशन तो आती है पर राशन कार्ड नहीं है"], True),
+    ("en", ["I get my pension but I don't have a ration card"], True),
+])
+def test_pension_is_coming_stops_the_pension_questions(lang, turns, scheme):
+    convo = Conversation(lang)
+    convo.greet()
+    for t in turns:
+        reply = convo.hear(t)
+    ens = [l["en"] for l in reply.lines]
+    assert ens[-1] == content.lines()["social"]["no_problem"]["en"] and reply.asking is None
+    assert (content.lines()["social"]["other_scheme_done"]["en"] in ens) == scheme
+
+
+@pytest.mark.parametrize("lang,text", [
+    ("te", "నాకు వృద్ధాప్య పెన్షన్ వస్తుంది కానీ ఈ నెల రాలేదు"),
+    ("te", "మా అత్తగారికి పెన్షన్ వస్తుంది కానీ నాకు రావడం లేదు"),
+    ("hi", "पेंशन आती थी पर अब नहीं आ रही"),
+])
+def test_pension_coming_with_a_problem_is_still_diagnosed(lang, text):
+    reply = Conversation(lang).hear(text)
+    assert reply.lines[-1]["en"] != content.lines()["social"]["no_problem"]["en"]

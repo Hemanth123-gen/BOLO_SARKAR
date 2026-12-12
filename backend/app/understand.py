@@ -131,11 +131,12 @@ def detect_command(text: str, lang: str) -> str | None:
     return None
 
 
-def other_scheme(text: str, lang: str) -> bool:
-    """True if she talks about a different scheme (ration card, housing, Amma Vodi...) and not about a pension."""
+def other_scheme(text: str, lang: str, any_pension: bool = False) -> bool:
+    """True if she talks about a different scheme (ration card, housing, Amma Vodi...) and not about a pension
+    (any_pension: even if she also said "pension")."""
     norm = normalize(text)
     words = content.lines()
-    if not norm or best_match(norm, words["pension_words"], fuzzy=False) > 0:
+    if not norm or (not any_pension and best_match(norm, words["pension_words"], fuzzy=False) > 0):
         return False
     return best_match(norm, words["other_schemes"][lang], fuzzy=False) > 0
 
@@ -147,6 +148,14 @@ def has_pension_word(text: str) -> bool:
 def pension_problem(text: str) -> bool:
     """ "...pension is not coming / stopped": a pension word and a not-coming word."""
     return has_pension_word(text) and best_match(normalize(text), content.lines()["no_problem_unless"], fuzzy=False) > 0
+
+
+def pension_fine(text: str) -> bool:
+    """ "My pension IS coming (but I have no ration card)": a pension word, a coming word, no not-coming word."""
+    norm = normalize(text)
+    words = content.lines()
+    return (has_pension_word(text) and best_match(norm, words["received_words"], fuzzy=False) > 0
+            and best_match(norm, words["pension_not_coming"], fuzzy=False) == 0)
 
 
 def small_talk(text: str, lang: str) -> str | None:
