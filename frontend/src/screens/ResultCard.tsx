@@ -9,7 +9,7 @@ export default function ResultCard({ lang, result, onNew }: { lang: Lang; result
   return (
     <section className="result" id="result" aria-labelledby="result-title">
       <div className="result-head">
-        {result.number > 0 && <span className="badge">{result.number}/8</span>}
+        {result.number > 0 && <span className="badge">{result.number}/{result.of ?? 9}</span>}
         <div>
           <div className="eyebrow">{t("reason", lang)}<span className="en">{en("reason")}</span></div>
           <h2 id="result-title">{result.title.text}</h2>

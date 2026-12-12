@@ -175,7 +175,7 @@ class Conversation:
         likely = bool(self.guessed & set(reason.get("when", {})))  # the answer rests on something she wasn't sure of
         also = diagnose.also_check(self.facts, reason)
         self.result = documents.build_result(reason, self.facts, self.lang, likely=likely, also=also)
-        return self._say(documents.spoken_answer(reason, self.lang, likely=likely), result=self.result)
+        return self._say(documents.spoken_answer(reason, self.lang, likely=likely, facts=self.facts), result=self.result)
 
     # ---- natural conversation helpers ----------------------------------------------------------------------
 

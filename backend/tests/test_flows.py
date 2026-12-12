@@ -393,3 +393,11 @@ def test_other_pension_categories_get_a_verified_answer(lang, text):
     convo.hear("నాకు పెన్షన్ రావడం లేదు" if lang == "te" else "pension nahi mil rahi" if lang == "hi" else "my pension is not coming")
     reply = convo.hear(text)
     assert reply.lines[0]["en"] == content.answers()["faq_categories"]["en"] and reply.asking == "pension_type"
+
+
+def test_eligibility_documents_only_for_her_case():
+    convo = Conversation("en")
+    convo.hear("I am a widow, they rejected my pension saying I have too much land, but we sold it")
+    docs = [d["en"] for d in convo.result["documents"]]
+    assert any("land" in d for d in docs) and not any("electricity" in d for d in docs)
+    assert convo.result["of"] == 9

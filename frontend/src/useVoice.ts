@@ -8,7 +8,7 @@ export type Status = "idle" | "connecting" | "listening" | "hearing" | "thinking
 export type Line = { text: string; en: string; audio?: string };
 export type Bubble = { who: "app" | "user"; text: string; en?: string; demo?: boolean; heard?: string };
 export type Result = {
-  reason_id: string; number: number;
+  reason_id: string; number: number; of?: number;
   title: Line; explain: Line[]; say: Line; documents: Line[]; facts: Record<string, string>;
   likely?: boolean; also?: { number: number; title: Line }[];
   case?: { id: string; follow_up: string };

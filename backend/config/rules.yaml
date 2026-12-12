@@ -259,9 +259,9 @@ reasons:
       en: "My pension was stopped by an eligibility check. My record is wrong. I have brought proof; please check again."
     documents:
       - {te: "ఆధార్ కార్డు, రేషన్ కార్డు", hi: "आधार कार्ड, राशन कार्ड", en: "Aadhaar card, ration card"}
-      - {te: "కరెంట్ అయితే: మీ పేరు మీద ఉన్న కరెంట్ బిల్లులు", hi: "बिजली हो तो: आपके नाम के बिजली बिल", en: "If electricity: your own electricity bills"}
-      - {te: "భూమి లేదా కారు అయితే: అమ్మిన పత్రాలు లేదా భూమి రికార్డులు", hi: "ज़मीन या कार हो तो: बिक्री के कागज़ या ज़मीन के रिकॉर्ड", en: "If land or a car: sale papers or land records"}
-      - {te: "ఉద్యోగి వేరుగా ఉంటే: వాళ్ళ వేరే రేషన్ కార్డు", hi: "नौकरी वाला अलग रहता हो तो: उनका अलग राशन कार्ड", en: "If the employee lives separately: their own ration card"}
+      - {te: "కరెంట్ అయితే: మీ పేరు మీద ఉన్న కరెంట్ బిల్లులు", hi: "बिजली हो तो: आपके नाम के बिजली बिल", en: "If electricity: your own electricity bills", if: {eligibility_flag: [electricity]}}
+      - {te: "భూమి లేదా కారు అయితే: అమ్మిన పత్రాలు లేదా భూమి రికార్డులు", hi: "ज़मीन या कार हो तो: बिक्री के कागज़ या ज़मीन के रिकॉर्ड", en: "If land or a car: sale papers or land records", if: {eligibility_flag: [land, vehicle]}}
+      - {te: "ఉద్యోగి వేరుగా ఉంటే: వాళ్ళ వేరే రేషన్ కార్డు", hi: "नौकरी वाला अलग रहता हो तो: उनका अलग राशन कार्ड", en: "If the employee lives separately: their own ration card", if: {eligibility_flag: [govt_job, income_tax]}}
     letter:
       subject: {te: "నా పెన్షన్ అర్హతను సరైన రికార్డులతో మళ్ళీ పరిశీలించమని విన్నపం", hi: "सही रिकॉर्ड के साथ मेरी पेंशन पात्रता की दोबारा जांच हेतु निवेदन", en: "Request to re-check my pension eligibility with correct records"}
       body:

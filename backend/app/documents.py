@@ -6,15 +6,24 @@ def _pick(entry: dict, lang: str) -> dict:
     return {"text": entry[lang], "en": entry["en"]}
 
 
-def documents_line(reason: dict, lang: str) -> dict:
+def documents_for(reason: dict, facts: dict | None = None) -> list[dict]:
+    """The papers to carry. A paper marked `if: {fact: [values]}` is only for that case ("if electricity: bills"):
+    when we know her case is a different one, leave it out."""
+    def fits(doc: dict) -> bool:
+        return all(facts.get(name) in (None, "unknown", *values) for name, values in doc.get("if", {}).items())
+    return [d for d in reason["documents"] if facts is None or fits(d)]
+
+
+def documents_line(reason: dict, lang: str, facts: dict | None = None) -> dict:
     sep = ", "
+    docs = documents_for(reason, facts)
     return {
-        "text": content.lines()["documents_intro"][lang] + " " + sep.join(d[lang] for d in reason["documents"]) + ".",
-        "en": content.lines()["documents_intro"]["en"] + " " + sep.join(d["en"] for d in reason["documents"]) + ".",
+        "text": content.lines()["documents_intro"][lang] + " " + sep.join(d[lang] for d in docs) + ".",
+        "en": content.lines()["documents_intro"]["en"] + " " + sep.join(d["en"] for d in docs) + ".",
     }
 
 
-def spoken_answer(reason: dict, lang: str, likely: bool = False) -> list[dict]:
+def spoken_answer(reason: dict, lang: str, likely: bool = False, facts: dict | None = None) -> list[dict]:
     """Short sentences, one idea each: easier to follow for elderly listeners.
     likely: the answer rests on something she didn't know, so we say so honestly instead of sounding certain."""
     l = content.lines()
@@ -22,7 +31,7 @@ def spoken_answer(reason: dict, lang: str, likely: bool = False) -> list[dict]:
     if likely:
         out.append(_pick(l["likely"], lang))
     out += [{"text": t, "en": e} for t, e in zip(reason["explain"][lang], reason["explain"]["en"])]
-    out += [_pick(l["say_intro"], lang), _pick(reason["say"], lang), documents_line(reason, lang), _pick(l["closing"], lang)]
+    out += [_pick(l["say_intro"], lang), _pick(reason["say"], lang), documents_line(reason, lang, facts), _pick(l["closing"], lang)]
     return out
 
 
@@ -42,6 +51,9 @@ def all_spoken_lines(lang: str) -> list[str]:
         texts += [fact["question"][lang], fact["simple"][lang]] + ([fact["last_try"][lang]] if "last_try" in fact else [])
     for reason in rules["reasons"] + [rules["fallback"]]:
         texts += [x["text"] for x in spoken_answer(reason, lang)]
+        for name, values in {n: v for d in reason["documents"] for n, v in d.get("if", {}).items()}.items():
+            for value in values:  # the shorter document lines for each case, e.g. only the electricity bills
+                texts.append(documents_line(reason, lang, {name: value})["text"])
     texts += form.fixed_lines(lang)
     return list(dict.fromkeys(texts))
 
@@ -60,10 +72,11 @@ def build_result(reason: dict, facts: dict, lang: str, likely: bool = False, als
     return {
         "reason_id": reason["id"],
         "number": reason["number"],
+        "of": max(r["number"] for r in rules["reasons"]),
         "title": _pick(reason["title"], lang),
         "explain": [{"text": t, "en": e} for t, e in zip(reason["explain"][lang], reason["explain"]["en"])],
         "say": _pick(reason["say"], lang),
-        "documents": [_pick(d, lang) for d in reason["documents"]],
+        "documents": [_pick(d, lang) for d in documents_for(reason, facts)],
         "facts": facts,
         "likely": likely,
         "also": [{"number": r["number"], "title": _pick(r["title"], lang)} for r in (also or [])],

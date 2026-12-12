@@ -32,7 +32,7 @@ know what "house mapping" means, what to ask for, or what to carry. AP pays NTR 
 people; the ones stuck like her are the least able to fix it. A form or an app that needs reading is useless to her.
 **She can explain everything by speaking, so the product is built around speaking.**
 
-## What it covers: one scheme, 8 reasons a pension gets stuck
+## What it covers: one scheme, 9 reasons a pension gets stuck
 
 | # | Why it is stuck | What she is told to do |
 |---|---|---|
@@ -44,6 +44,7 @@ people; the ones stuck like her are the least able to fix it. A form or an app t
 | 6 | Pension stopped after re-verification | Ask for the reason in writing, then appeal |
 | 7 | Moved to another village or town | Ask for pension transfer |
 | 8 | SADAREM certificate missing or under 40% (disability) | Apply, or ask for reassessment |
+| 9 | Rejected by an eligibility check (electricity, land, car, government job, income tax) with a wrong record | Ask for a re-check, carry proof |
 
 Plus: another pensioner who *does* live with her (ask whether her category is an exception), and a safe fallback
 (ask for the reason in writing) when nothing fits. Advice is deliberately general and safe: who to ask, what to ask
@@ -147,7 +148,7 @@ docker compose exec bolo-sarkar python scripts/evaluate_understanding.py tests/d
 ```
 backend/
   app/           main.py (server) · speech_to_text · understand · semantic · numbers · conversation · chat (optional) · diagnose · documents · text_to_speech · storage
-  config/        facts.yaml (questions + words) · knowledge.yaml (example sentences) · answers.yaml (verified answers) · rules.yaml (8 reasons, letters) · lines.yaml · demo.yaml
+  config/        facts.yaml (questions + words) · knowledge.yaml (example sentences) · answers.yaml (verified answers) · rules.yaml (9 reasons, letters) · lines.yaml · demo.yaml
   scripts/       download_models.py (fixed versions + checksums) · pregenerate_audio.py
   tests/
 frontend/src/    App · useVoice (mic, turns, interruptions) · screens (Talk, Result, Letter, Conversations, Officer)
