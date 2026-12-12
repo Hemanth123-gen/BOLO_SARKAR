@@ -204,7 +204,8 @@ async def voice(ws: WebSocket) -> None:
                     text = str(msg.get("text", ""))[:500]
                 if turn in cancelled:
                     continue
-                reply = await asyncio.to_thread(convo.hear, text)  # may wait on the cloud fallback
+                # interrupted: she spoke over the app before its last line (the app may carry on: see hear)
+                reply = await asyncio.to_thread(convo.hear, text, bool(msg.get("interrupted")))
                 storage.add_turn(session, "user", text, "", convo.facts, stt_ms,
                                  int((time.perf_counter() - started) * 1000))
                 await send(reply, turn, heard=text, stt_ms=stt_ms, started=started)

@@ -46,7 +46,10 @@ class Conversation:
     def greet(self) -> Reply:
         return self._say([line(content.lines()["greeting"], self.lang)])
 
-    def hear(self, text: str) -> Reply:
+    def hear(self, text: str, interrupted: bool = False) -> Reply:
+        if interrupted and understand.is_backchannel(text, self.lang):
+            # "hmm" / "okay" while the app was still explaining: she is listening along. Carry on where it stopped.
+            return Reply([], self.asking, self.result, "resume")
         if understand.is_filler(text, self.lang):  # also covers noise that produced no words at all
             return Reply([], self.asking, self.result, "ignore")  # humming: stay silent, keep listening
         command = understand.detect_command(text, self.lang)

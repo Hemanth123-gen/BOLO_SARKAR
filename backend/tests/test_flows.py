@@ -652,3 +652,23 @@ def test_pension_is_coming_stops_the_pension_questions(lang, turns, scheme):
 def test_pension_coming_with_a_problem_is_still_diagnosed(lang, text):
     reply = Conversation(lang).hear(text)
     assert reply.lines[-1]["en"] != content.lines()["social"]["no_problem"]["en"]
+
+
+@pytest.mark.parametrize("lang,text", [("te", "సరే"), ("te", "హ్మ్"), ("hi", "अच्छा"), ("hi", "हाँ"), ("en", "okay"), ("en", "umm")])
+def test_okay_or_hmm_over_the_app_lets_it_carry_on(lang, text):
+    convo = Conversation(lang)
+    convo.hear({"te": "నా పెన్షన్ రావడం లేదు", "hi": "मेरी पेंशन नहीं आ रही", "en": "my pension is not coming"}[lang])
+    reply = convo.hear(text, interrupted=True)
+    assert reply.command == "resume" and not reply.lines and reply.asking == "pension_type" and not convo.facts
+
+
+def test_a_real_interruption_is_still_heard():
+    convo = Conversation("te")
+    convo.hear("నా పెన్షన్ రావడం లేదు")
+    reply = convo.hear("వృద్ధాప్య పెన్షన్", interrupted=True)
+    assert convo.facts["pension_type"] == "old_age" and reply.command != "resume"
+
+
+def test_okay_without_interrupting_is_still_an_answer():
+    convo = _done("te")
+    assert convo.hear("సరే").command == "end"  # after the answer, a plain "okay" still means she is done

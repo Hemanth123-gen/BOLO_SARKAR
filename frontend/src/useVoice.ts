@@ -52,6 +52,8 @@ export function useVoice(lang: Lang) {
   const speechEndedAt = useRef(0);
   const unduck = useRef<number | undefined>(undefined);
   const lastLines = useRef<Line[]>([]);
+  const playing = useRef<{ reply: Reply; index: number } | null>(null); // the reply being spoken, and its line
+  const cutIn = useRef<{ reply: Reply; index: number } | null>(null);   // where she talked over it
   const demo = useRef<{ data: Demo; steps: number } | null>(null);
   const statusRef = useRef<Status>("idle");
   const langRef = useRef(lang);
@@ -89,7 +91,14 @@ export function useVoice(lang: Lang) {
 
   const onReply = useCallback(async (reply: Reply) => {
     if (reply.turn < pending.current) return; // an older reply she already talked over
-    if (reply.command === "ignore") { setS(waiting()); return; } // only humming: keep listening
+    const cut = cutIn.current;
+    cutIn.current = null;
+    if ((reply.command === "resume" || reply.command === "ignore") && cut) {
+      // She only said "hmm" / "okay" over the app: carry on from the sentence she cut into (no new bubbles).
+      speak(cut.reply, cut.index);
+      return;
+    }
+    if (reply.command === "ignore" || reply.command === "resume") { setS(waiting()); return; } // only humming
     setSession(reply.session);
     setFacts(reply.facts);
     if (reply.asking && reply.asking !== lastAsking.current) setQuestionNo((n) => n + 1);
@@ -108,18 +117,25 @@ export function useVoice(lang: Lang) {
     if (!reply.lines.length) { afterSpeaking(reply); return; }
     lastLines.current = reply.lines;
     setBubbles((b) => [...b, ...reply.lines.map((l) => ({ who: "app" as const, text: l.text, en: l.en }))]);
+    speak(reply, 0);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [afterSpeaking]);
+
+  /** Speak a reply's lines from `from` on (from > 0: carrying on after she only said "hmm" over it). */
+  async function speak(reply: Reply, from: number) {
     setS("speaking");
     setStrict(vad.current, true);
-    let first = true;
-    const done = await player.current.playAll(reply.lines.map((l) => l.audio!), (i) => {
-      setCurrent(reply.lines[i]);
+    let first = from === 0;
+    const done = await player.current.playAll(reply.lines.slice(from).map((l) => l.audio!), (i) => {
+      playing.current = { reply, index: from + i };
+      setCurrent(reply.lines[from + i]);
       if (first && reply.turn > 0 && speechEndedAt.current) {
         setReplySeconds((performance.now() - speechEndedAt.current + (demo.current ? 0 : SILENCE_WAIT_MS)) / 1000);
       }
       first = false;
     });
-    if (done) afterSpeaking(reply);
-  }, [afterSpeaking]);
+    if (done) { playing.current = null; afterSpeaking(reply); }
+  }
 
   const connect = useCallback((isDemo: boolean) => new Promise<void>((resolve) => {
     ws.current?.close();
@@ -141,7 +157,10 @@ export function useVoice(lang: Lang) {
     pending.current = id;
     speechEndedAt.current = performance.now();
     setS("thinking");
-    send({ type: "audio", turn: id, pcm: floatToBase64Pcm16(samples) });
+    // Cut in before the last line (the question)? Then "okay" / "hmm" only means she is listening along.
+    const cut = cutIn.current;
+    const early = !!cut && cut.index < cut.reply.lines.length - 1;
+    send({ type: "audio", turn: id, pcm: floatToBase64Pcm16(samples), interrupted: early });
   }
 
   /** Always a fresh microphone stream: the device may have changed (headset connected or disconnected). */
@@ -161,7 +180,10 @@ export function useVoice(lang: Lang) {
       onSpeechStart: () => {
         if (demo.current) return;
         clearTimeout(unduck.current);
-        if (player.current.playing) player.current.stop(); // she interrupted: stop talking at once
+        if (player.current.playing) { // she interrupted: stop talking at once, but remember where
+          cutIn.current = playing.current;
+          player.current.stop();
+        }
         if (statusRef.current === "thinking") send({ type: "cancel", turn: pending.current });
         setS("hearing");
       },

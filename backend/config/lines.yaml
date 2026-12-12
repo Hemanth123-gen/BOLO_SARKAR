@@ -250,6 +250,13 @@ fillers:
   hi: [हा, हम्म, हम्, हम, हूं, हूँ, हुं, उम्म, उम, उं, अं, आं, ऊं, ऊँ, म्म, म, ए, अ, आ, ओ, ओह, उ, ई, इ]
   en: [hmm, hm, um, umm, uh, uhh, ah, aah, er, erm, mm, mmm, oh, eh, huh]
 
+# "Okay", "hm", "I see" said WHILE the app is still explaining (not over its last line, the question): she is only
+# listening along. The app carries on from where it stopped instead of treating it as an answer.
+backchannel:
+  te: [సరే, సరేనండి, సరే సరే, ఓకే, హా, హాం, అవునా, అలాగా, అలాగే, ఆహా, ఓహో, అచ్చా, ఊ ఊ, అవును అవును]
+  hi: [ठीक है, ठीक, अच्छा, अच्छा अच्छा, हाँ, हां, हाँ हाँ, जी, जी जी, ओके, अरे वाह, हम्म हाँ]
+  en: [okay, ok, "yes", yeah, yep, right, i see, alright, all right, sure, got it, mm hmm, uh huh, fine]
+
 # She is done: goodbye, "I'll handle it", "don't talk", "I'm going back". Recognised anywhere in a
 # sentence, at any moment. The app says one polite line and stops listening.
 end_phrases:

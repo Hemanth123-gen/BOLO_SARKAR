@@ -112,6 +112,12 @@ def is_filler(text: str, lang: str) -> bool:
     return all(word in fillers or len(set(word)) == 1 for word in norm.split())  # also "ఆఆఆ", "aaa"
 
 
+def is_backchannel(text: str, lang: str) -> bool:
+    """Only "okay" / "హా" / "अच्छा" / humming: listening along, not an answer."""
+    norm = normalize(text)
+    return is_filler(text, lang) or norm in {normalize(w) for w in content.lines()["backchannel"][lang]}
+
+
 def detect_command(text: str, lang: str) -> str | None:
     norm = normalize(text)
     if not norm:
