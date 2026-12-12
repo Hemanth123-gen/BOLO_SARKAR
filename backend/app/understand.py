@@ -109,7 +109,7 @@ def is_filler(text: str, lang: str) -> bool:
     if len(letters) <= 1:
         return True
     fillers = {normalize(f) for f in content.lines()["fillers"][lang]}
-    return all(word in fillers for word in norm.split())
+    return all(word in fillers or len(set(word)) == 1 for word in norm.split())  # also "ఆఆఆ", "aaa"
 
 
 def detect_command(text: str, lang: str) -> str | None:
@@ -121,6 +121,8 @@ def detect_command(text: str, lang: str) -> str | None:
         return "end"
     if best_match(norm, content.lines()["thanks_phrases"][lang], fuzzy=False) > 0:
         return "thanks"  # the conversation decides: goodbye after the answer, "you're welcome" before it
+    if norm in {normalize(w) for w in content.lines()["what_words"][lang]}:
+        return "repeat"  # only "what?" / "ఏమిటి?": say the last thing again
     if len(norm.split()) > 4:  # other commands are short; long answers are not commands
         return None
     for command, phrases in content.lines()["commands"].items():
@@ -138,6 +140,15 @@ def other_scheme(text: str, lang: str) -> bool:
     return best_match(norm, words["other_schemes"][lang], fuzzy=False) > 0
 
 
+def has_pension_word(text: str) -> bool:
+    return best_match(normalize(text), content.lines()["pension_words"], fuzzy=False) > 0
+
+
+def pension_problem(text: str) -> bool:
+    """ "...pension is not coming / stopped": a pension word and a not-coming word."""
+    return has_pension_word(text) and best_match(normalize(text), content.lines()["no_problem_unless"], fuzzy=False) > 0
+
+
 def small_talk(text: str, lang: str) -> str | None:
     """Everyday questions to the app ("what is your name?", "how are you?", "are you a person?"), recognised by
     exact word pieces in lines.yaml small_talk. Returns the key of its answer in social, or None."""
@@ -148,6 +159,8 @@ def small_talk(text: str, lang: str) -> str | None:
     for key, phrases in words["small_talk"].items():
         if key == "my_name" and best_match(norm, words["not_our_name"], fuzzy=False) > 0:
             continue  # "the pension is in your name", not "what is your name?"
+        if key in words["small_talk_alone"] and has_pension_word(text):
+            continue  # "hello, my pension stopped": a problem, not a greeting
         if key == "no_problem" and best_match(norm, words["no_problem_unless"], fuzzy=False) > 0:
             continue  # "no such problems, BUT my pension is not coming": that is a problem
         if best_match(norm, phrases[lang], fuzzy=False) > 0:
@@ -206,6 +219,9 @@ def extract(text: str, lang: str, asked: str | None = None) -> dict[str, str]:
             found[asked] = answer
         elif answer and fact.get(f"{answer}_means"):
             found[asked] = fact[f"{answer}_means"]
+    if found.get("other_pensioner") == "yes" and best_match(norm, content.lines()["no_problem_unless"], fuzzy=False) > 0 \
+            and best_match(norm, content.lines()["received_words"], fuzzy=False) == 0:
+        del found["other_pensioner"]  # "my mother's pension is NOT coming": not "someone else already gets one"
     return found
 
 

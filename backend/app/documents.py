@@ -42,7 +42,7 @@ def all_spoken_lines(lang: str) -> list[str]:
     texts = [v[lang] for v in l["greeting_again"]]
     texts += [l[k][lang] for k in ("greeting", "didnt_hear", "thinking_done", "likely", "documents_intro",
                                   "say_intro", "closing", "restart", "goodbye", "goodbye_done", "dont_know", "corrected",
-                                  "after_result_unclear", "back_short")]
+                                  "after_result_unclear", "back_short", "invite")]
     texts += [v[lang] for k, v in l["social"].items() if k != "name"]  # the name line is made live
     texts += [v[lang] for v in l["ok_variants"] + l["empathy_variants"]]
     texts += [v[lang] for values in l["acks"].values() for v in values.values()]

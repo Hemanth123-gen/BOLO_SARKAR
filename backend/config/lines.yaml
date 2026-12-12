@@ -50,6 +50,10 @@ back_short:   # after side-talk, when the question was JUST asked: don't say the
   te: "ఇప్పుడు నేను అడిగిన ప్రశ్నకు సమాధానం చెప్పండి. ప్రశ్న మళ్ళీ వినాలంటే, మళ్ళీ చెప్పు అనండి."
   hi: "अब मेरे पूछे सवाल का जवाब दीजिए। सवाल फिर से सुनना हो तो, फिर से बोलो कहिए।"
   en: "Now, please answer my question. To hear it again, say repeat."
+invite:   # at the start, something that is not a pension problem ("okay", "aaa"): don't jump into questions
+  te: "క్షమించండి, మీ పెన్షన్ సమస్య ఏమిటో అర్థం కాలేదు. ఉదాహరణకి, నా పెన్షన్ మూడు నెలలుగా రావడం లేదు, అని చెప్పండి."
+  hi: "माफ़ कीजिए, आपकी पेंशन की समस्या समझ नहीं आई। जैसे कहिए: मेरी पेंशन तीन महीने से नहीं आ रही।"
+  en: "Sorry, I didn't catch your pension problem. You can say, for example: my pension hasn't come for three months."
 after_result_unclear:   # after the answer, something we did not understand: don't end, invite her on
   te: "క్షమించండి, సరిగ్గా అర్థం కాలేదు. మీ సమాధానం తెర మీద ఉంది. ఇంకేమైనా అడగాలంటే అడగండి, లేకపోతే చాలు అని చెప్పండి."
   hi: "माफ़ कीजिए, ठीक से समझ नहीं आया। आपका जवाब स्क्रीन पर है। और कुछ पूछना हो तो पूछिए, नहीं तो बस कहिए।"
@@ -162,6 +166,38 @@ social:
     te: "ధన్యవాదాలు అండి."
     hi: "धन्यवाद जी।"
     en: "Thank you."
+  off_topic_done:   # same, after the answer was given
+    te: "దాని గురించి నాకు తెలియదండి. నేను పెన్షన్ విషయంలో మాత్రమే సహాయం చేస్తాను."
+    hi: "उसके बारे में मुझे नहीं पता। मैं सिर्फ़ पेंशन के मामले में मदद करता हूँ।"
+    en: "I don't know about that. I only help with pension problems."
+  other_scheme_done:
+    te: "అది వేరే పథకం అండి. దాని గురించి సచివాలయంలో అడగండి. నేను పెన్షన్ విషయంలో మాత్రమే సహాయం చేస్తాను."
+    hi: "वह अलग योजना है। उसके लिए सचिवालय में पूछिए। मैं सिर्फ़ पेंशन में मदद करता हूँ।"
+    en: "That is a different scheme. Please ask at the secretariat for that. I only help with pensions."
+  money_short:   # got less / someone kept the money / the person who brings it didn't give it
+    te: "పెన్షన్ నుంచి ఎవరూ ఒక్క రూపాయి కూడా తీసుకోకూడదు. తక్కువ ఇచ్చినా, ఇవ్వకపోయినా సచివాలయంలో ఫిర్యాదు ఇవ్వండి. జవాబు రాకపోతే మండల ఆఫీసులో ఎంపీడీవో గారికి చెప్పండి."
+    hi: "पेंशन में से कोई एक रुपया भी नहीं ले सकता। कम दी या नहीं दी, तो सचिवालय में शिकायत दीजिए। जवाब न मिले तो मंडल दफ़्तर में एमपीडीओ को बताइए।"
+    en: "No one is allowed to take even one rupee from your pension. If you got less or nothing, complain at the secretariat. If there is no reply, tell the MPDO at the mandal office."
+  officer:
+    te: "నేను ఆఫీసర్‌ని కలపలేను. కానీ ఆఫీసర్‌కి ఏం చెప్పాలో, ఏ కాగితాలు ఇవ్వాలో చెప్పి, మీ ఉత్తరం తయారు చేస్తాను. అది సచివాలయంలో ఇవ్వండి."
+    hi: "मैं अफ़सर से नहीं जोड़ सकता। पर अफ़सर से क्या कहना है और कौन से कागज़ देने हैं, यह बताकर आपका पत्र बना दूँगा। वह सचिवालय में दीजिए।"
+    en: "I can't connect you to an officer. But I'll tell you what to say to the officer and which papers to give, and make your letter to hand in at the secretariat."
+  documents:   # before the answer: the papers depend on the reason
+    te: "మీ పెన్షన్ ఎందుకు ఆగిందో తెలిశాక, ఏ కాగితాలు తీసుకెళ్ళాలో ఖచ్చితంగా చెప్తాను."
+    hi: "पेंशन क्यों रुकी है, यह पता चलते ही बताऊँगा कि कौन से कागज़ ले जाने हैं।"
+    en: "Once I know why your pension stopped, I'll tell you exactly which papers to take."
+  how_works:
+    te: "మీ పెన్షన్ సమస్య మీ మాటల్లో చెప్పండి. నేను రెండు మూడు చిన్న ప్రశ్నలు అడిగి, పెన్షన్ ఎందుకు ఆగిందో, ఏం చేయాలో చెప్పి, మీ ఉత్తరం తయారు చేస్తాను."
+    hi: "अपनी पेंशन की समस्या अपने शब्दों में बताइए। मैं दो-तीन छोटे सवाल पूछकर बताऊँगा कि पेंशन क्यों रुकी, क्या करना है, और आपका पत्र बना दूँगा।"
+    en: "Tell me your pension problem in your own words. I'll ask two or three short questions, tell you why the pension stopped and what to do, and make your letter."
+  rude:
+    te: "క్షమించండి, నేను సరిగ్గా సహాయం చేయలేకపోతే. మీ పెన్షన్ సమస్య చిన్న మాటల్లో మళ్ళీ చెప్పండి, మళ్ళీ ప్రయత్నిస్తాను."
+    hi: "माफ़ कीजिए, अगर मैं ठीक से मदद नहीं कर पाया। अपनी पेंशन की समस्या छोटे शब्दों में फिर से बताइए, मैं फिर कोशिश करूँगा।"
+    en: "I'm sorry if I haven't been helpful. Tell me your pension problem again in a few words, and I'll try again."
+  fine:   # "I'm fine"
+    te: "మంచిది అండి."
+    hi: "अच्छी बात है जी।"
+    en: "Good."
   skip:   # a question could not be answered twice: move on kindly instead of silently
     te: "పర్వాలేదు, ఆ విషయం వదిలేద్దాం."
     hi: "कोई बात नहीं, उसे छोड़ देते हैं।"
@@ -238,6 +274,54 @@ pension_words: [పెన్షన్, పింఛన్, పింఛను, �
 # sentence don't matter: "పేరేంటి" is often heard as "పేరెంట్", "ఏంటి" as "ఏంట"). Answered with social.<key>, then the
 # app comes back to its question. Add more here during testing. Only used when the sentence has no pension fact.
 small_talk:
+  money_short:   # before no_problem: "I got less pension" / "someone took my pension money"
+    te: [తక్కువ వచ్చింది, తక్కువ ఇచ్చారు, తక్కువ డబ్బులు, తక్కువ పెన్షన్, ఎవరో తీసుకున్నారు, డబ్బులు తీసుకున్నారు, కోత పెట్టారు, కట్ చేశారు,
+         వాలంటీర్ ఇవ్వడం లేదు, వాలంటీర్ పెన్షన్ ఇవ్వడం లేదు, పెన్షన్ ఇవ్వడానికి డబ్బులు అడిగారు]
+    hi: [कम आई, कम मिली, कम पैसे, कम पेंशन, किसी ने ले लिए, पैसे ले लिए, काट लिए, कटौती, वॉलंटियर नहीं दे, वालंटियर नहीं दे,
+         वॉलंटियर पेंशन नहीं दे, वालंटियर पेंशन नहीं दे]
+    en: [less pension, got less, less money, took my pension money, took my money, someone took, cut from my pension, deducted,
+         volunteer is not giving, not giving my pension]
+  officer:
+    te: [ఆఫీసర్ తో మాట్లాడ, ఆఫీసర్‌తో మాట్లాడ, ఆఫీసర్ తో మాట్లాడాలి, అధికారితో మాట్లాడ, అధికారి తో మాట్లాడ, ఆఫీసర్ కి కనెక్ట్, మనిషితో మాట్లాడాలి]
+    hi: [अफ़सर से बात, अफसर से बात, अधिकारी से बात, ऑफिसर से बात, किसी इंसान से बात]
+    en: [talk to an officer, speak to an officer, talk to the officer, talk to a human, speak to a human, talk to a real person,
+         connect me to an officer, connect me to someone]
+  documents:
+    te: [డాక్యుమెంట్లు, డాక్యుమెంట్స్, డాక్యుమెంట్, కాగితాలు, పత్రాలు, ఏ పేపర్లు]
+    hi: [कागज़, कागज, कागज़ात, दस्तावेज़, दस्तावेज, डॉक्यूमेंट]
+    en: [documents, document, papers, what papers]
+  how_works:
+    te: [ఎలా పని చేస్తుంది, ఎలా పనిచేస్తుంది, ఎలా పని చేస్తావు, ఎలా వాడాలి, ఇది ఏం చేస్తుంది]
+    hi: [कैसे काम करता, कैसे काम करती, कैसे काम करते, कैसे इस्तेमाल, यह क्या करता]
+    en: [how does this work, how does it work, how do you work, how do i use, how to use, what does this do]
+  is_govt:
+    te: [ప్రభుత్వ యాప్, ప్రభుత్వం యాప్, గవర్నమెంట్ యాప్, ప్రభుత్వానిదా, సర్కారు యాప్, ప్రభుత్వం నుంచి వచ్చారా]
+    hi: [सरकारी ऐप, सरकारी एप, सरकार का ऐप, सरकार से हो, सरकारी हो]
+    en: [government app, government application, from the government, are you government, is this government, is this official]
+  faq_amount:
+    te: [ఎంత పెన్షన్, ఎంత వస్తుంది, ఎన్ని రూపాయలు, ఎంత డబ్బు]
+    hi: [कितनी पेंशन, कितने पैसे, कितना पैसा, कितना मिलता, कितनी मिलती]
+    en: [how much pension, how much money, how much will i get, how much do i get]
+  faq_payment_day:
+    te: [ఎప్పుడు వస్తుంది, ఏ తేదీన, ఎప్పుడు ఇస్తారు, ఏ రోజు ఇస్తారు]
+    hi: [कब आएगी, कब मिलेगी, कब आती, कब मिलती, किस तारीख]
+    en: [when will the pension come, when will i get, when does the pension come, which date, what date]
+  rude:   # (also wins over a pension fact misread from these words: see conversation.hear)
+    te: [పనికిరావు, పనికిరాని, పనికిమాలిన, వేస్ట్, బుద్ధి లేదు, పిచ్చిదానివా, పిచ్చివాడివా]
+    hi: [बेकार, फालतू, फ़ालतू, बकवास, बेवकूफ]
+    en: [useless, stupid, rubbish, nonsense, idiot, you are bad, waste of time]
+  off_topic:
+    te: [జోక్, పాట పాడు, సినిమా, క్రికెట్, వాతావరణం]
+    hi: [चुटकुला, जोक, गाना सुनाओ, फिल्म, क्रिकेट, मौसम]
+    en: [joke, sing a song, movie, cricket, weather]
+  fine:
+    te: [బాగున్నాను, బాగానే ఉన్నాను, నేను బాగున్నా]
+    hi: [मैं ठीक हूँ, मैं ठीक हूं, मैं अच्छी हूँ, मैं अच्छा हूँ]
+    en: [i am fine, "i'm fine", i am good, "i'm good", i am doing well]
+  greeting:
+    te: [నమస్కారం, నమస్తే, హలో, హాయ్]
+    hi: [नमस्ते, नमस्कार, हेलो, हैलो, प्रणाम, राम राम]
+    en: [hello, hi, good morning, good afternoon, good evening, namaste]
   no_problem:  # unless she goes on to a problem (see no_problem_unless)
     te: [ఏం సమస్య లేదు, ఏ సమస్య లేదు, సమస్య ఏమీ లేదు, సమస్యలు ఏమీ లేవు, నాకు సమస్య లేదు, నాకేం సమస్య లేదు, సమస్య లేదని, సమస్య లేదు,
          ఏం ప్రాబ్లం లేదు, ప్రాబ్లం లేదు, ప్రాబ్లమ్ లేదు, ఏ ఇబ్బంది లేదు, ఇబ్బంది లేదు, పెన్షన్ బాగానే వస్తుంది]
@@ -287,9 +371,16 @@ small_talk:
     hi: [कितनी बार, कितनी बार पूछोगे, बार बार पूछ, बताया तो, बता दिया ना, अभी तो बताया]
     en: [how many times, asking again and again, i already told you, already told you, i told you already]
   language:
-    te: [తెలుగు వచ్చా, తెలుగు మాట్లాడతావా, తెలుగు తెలుసా, హిందీ వచ్చా, ఇంగ్లీష్ వచ్చా]
-    hi: [हिंदी आती, हिन्दी आती, तेलुगु आती, हिंदी बोलते, अंग्रेज़ी आती, इंग्लिश आती]
-    en: [speak telugu, speak hindi, speak english, know telugu, know hindi, understand telugu, understand hindi]
+    te: [తెలుగు వచ్చా, తెలుగు మాట్లాడతావా, తెలుగు తెలుసా, హిందీ వచ్చా, ఇంగ్లీష్ వచ్చా, ఇంగ్లీష్ లో, ఇంగ్లీషులో, హిందీ లో, హిందీలో]
+    hi: [हिंदी आती, हिन्दी आती, तेलुगु आती, हिंदी बोलते, अंग्रेज़ी आती, इंग्लिश आती, इंग्लिश में, अंग्रेज़ी में, तेलुगु में]
+    en: [speak telugu, speak hindi, speak english, know telugu, know hindi, understand telugu, understand hindi,
+         in hindi, in telugu, in english]
+small_talk_alone: [greeting, fine, rude, off_topic]   # only when she says no pension word ("hello, my pension stopped" is a problem)
+what_words:   # the WHOLE sentence is just "what?": say the last thing again
+  te: [ఏమిటి, ఏంటి, ఏమన్నారు, ఏమిటండి, ఏంటండి, ఏమన్నావ్, ఏమన్నావు]
+  hi: [क्या, क्या कहा, क्या बोले, जी क्या, क्या बोला, क्या कहा आपने]
+  en: [what, what was that, sorry, huh, come again, what did you say]
+received_words: [వస్తుంది, వస్తోంది, వస్తున్నది, తీసుకుంటుంది, తీసుకుంటారు, मिलती, मिलता, आती, gets, getting, receives, has a pension]
 no_problem_unless: [కానీ, బట్, రావడం లేదు, రావట్లేదు, రాలేదు, ఆగిపోయింది, ఆగింది, లేకుండా, लेकिन, मगर, पर मेरी, नहीं आ, नहीं मिल, रुक गई,
                     बंद, but, not coming, stopped, not getting, never came]
 not_our_name: [పేరు మీద, పేరుమీద, పేరు లో, పేరులో, नाम पर, नाम से, नाम में, in your name, on your name]
@@ -299,7 +390,7 @@ commands:
   repeat:
     te: [మళ్ళీ చెప్పండి, మళ్ళీ చెప్పు, ఇంకోసారి చెప్పండి, అర్థం కాలేదు, నెమ్మదిగా చెప్పండి, నెమ్మదిగా చెప్పు, నెమ్మదిగా మాట్లాడు,
          గట్టిగా చెప్పండి, గట్టిగా మాట్లాడు]
-    hi: [फिर से बोलिए, फिर से बोलो, दोबारा बोलिए, समझ नहीं आया, धीरे बोलिए, धीरे बोलो, ज़ोर से बोलिए, जोर से बोलो]
+    hi: [फिर से बोलिए, फिर से बोलो, दोबारा बोलिए, फिर से बताइए, फिर से बताओ, दोबारा बताइए, समझ नहीं आया, धीरे बोलिए, धीरे बोलो, ज़ोर से बोलिए, जोर से बोलो]
     en: [say again, say that again, repeat, repeat please, "didn't understand", did not understand, pardon,
          speak slowly, slowly please, speak louder, louder please, "can't hear you"]
   restart:

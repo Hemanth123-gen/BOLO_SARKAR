@@ -347,7 +347,9 @@ def test_office_said_not_eligible_asks_the_eligibility_question_first():
 def test_pension_type_gets_a_third_one_word_try_before_giving_up():
     convo = Conversation("te")
     convo.greet()
-    assert convo.hear("చాల చాలలే కానీ").asking == "pension_type"      # 01:08 live test, exactly as heard
+    first = convo.hear("చాల చాలలే కానీ")      # 01:08 live test, exactly as heard
+    assert first.asking is None and first.lines[-1]["en"] == content.lines()["invite"]["en"]  # no problem said yet
+    assert convo.hear("నా పెన్షన్ రావడం లేదు").asking == "pension_type"
     assert convo.hear("ఇంకా ఎట్ చందండి").asking == "pension_type"
     third = convo.hear("హాపీ హ్యాపీ హ్యాపీ")
     assert third.asking == "pension_type" and "pension_type" not in convo.facts
@@ -510,3 +512,115 @@ def test_no_problem_is_accepted_not_asked_again(lang, turns):
 def test_no_problem_but_pension_not_coming_is_a_problem(lang, text):
     reply = Conversation(lang).hear(text)
     assert all(l["en"] != content.lines()["social"]["no_problem"]["en"] for l in reply.lines)
+
+
+# ---- Off-script things judges try (13 Dec probe of ~320 lines): never the cold "which pension?" -------------------
+OFFSCRIPT = [  # (lang, what she says, social / lines key of the expected reply)
+    ("te", "నువ్వు పనికిరావు", "rude"), ("hi", "तुम बेकार हो", "rude"), ("en", "you are useless", "rude"),
+    ("te", "ఆఫీసర్ తో మాట్లాడాలి", "officer"), ("hi", "अफ़सर से बात करनी है", "officer"),
+    ("en", "I want to talk to an officer", "officer"),
+    ("te", "ఈ నెల పెన్షన్ తక్కువ వచ్చింది", "money_short"), ("hi", "पेंशन के पैसे किसी ने ले लिए", "money_short"),
+    ("en", "the volunteer is not giving my pension", "money_short"),
+    ("te", "ఇది ఎలా పని చేస్తుంది", "how_works"), ("hi", "यह कैसे काम करता है", "how_works"), ("en", "how does this work", "how_works"),
+    ("te", "ఇది ప్రభుత్వ యాప్ ఆ", "is_govt"), ("en", "is this a government app", "is_govt"),
+    ("te", "ఒక జోక్ చెప్పు", "off_topic"), ("hi", "एक चुटकुला सुनाओ", "off_topic"),
+    ("te", "ఇంగ్లీష్ లో మాట్లాడు", "language"), ("hi", "इंग्लिश में बोलो", "language"), ("en", "speak in Hindi", "language"),
+    ("hi", "मुझे कितनी पेंशन मिलेगी", "faq_amount"), ("hi", "पेंशन कब आएगी", "faq_payment_day"),
+    ("en", "when will the pension come", "faq_payment_day"),
+    ("te", "బాగున్నాను", "fine"), ("hi", "नमस्ते जी", "greeting"),
+]
+
+
+def _done(lang):
+    """A finished case in any language (the household-mapping reason)."""
+    convo = Conversation(lang)
+    for t in {"te": ["నా భర్త చనిపోయారు. ఆఫీసులో మీ ఇంట్లో ఇప్పటికే పెన్షన్ ఉంది అన్నారు", "లేదు, ఆమె మా మరిది దగ్గర ఉంటుంది"],
+              "hi": ["मेरे पति गुज़र गए, दफ़्तर में कहते हैं घर में पहले से पेंशन है", "नहीं, वह मेरे देवर के साथ रहती हैं"],
+              "en": ["My husband passed away. At the secretariat they say our house already has a pension.",
+                     "Yes, my mother-in-law gets a pension.", "No, she lives with my brother-in-law."]}[lang]:
+        convo.hear(t)
+    assert convo.result
+    return convo
+
+
+def _expected(key):
+    return (content.lines()["social"].get(key) or content.answers()[key])["en"]
+
+
+@pytest.mark.parametrize("lang,text,key", OFFSCRIPT)
+def test_offscript_at_the_start_is_answered(lang, text, key):
+    convo = Conversation(lang)
+    convo.greet()
+    reply = convo.hear(text)
+    assert reply.lines[0]["en"] == _expected(key) and reply.asking is None and not convo.facts
+
+
+@pytest.mark.parametrize("lang,text,key", OFFSCRIPT)
+def test_offscript_mid_question_is_answered_and_the_question_kept(lang, text, key):
+    convo = Conversation(lang)
+    convo.hear({"te": "నా పెన్షన్ రావడం లేదు", "hi": "मेरी पेंशन नहीं आ रही", "en": "my pension is not coming"}[lang])
+    reply = convo.hear(text)
+    assert reply.lines[0]["en"] == _expected(key) and reply.asking == "pension_type"
+
+
+@pytest.mark.parametrize("lang,text,key", OFFSCRIPT)
+def test_offscript_after_the_answer_is_answered_not_ended(lang, text, key):
+    convo = _done(lang)
+    reply = convo.hear(text)
+    expected = _expected(key + "_done" if key == "off_topic" else key)
+    assert reply.lines[0]["en"] == expected and reply.command != "end" and convo.result is not None
+
+
+@pytest.mark.parametrize("lang,text", [("te", "సరే"), ("hi", "हाँ"), ("en", "okay"), ("te", "నాకు తెలియదు"), ("en", "I don't know")])
+def test_a_non_problem_at_the_start_invites_the_problem(lang, text):
+    convo = Conversation(lang)
+    convo.greet()
+    reply = convo.hear(text)
+    assert reply.lines[-1]["en"] == content.lines()["invite"]["en"] and reply.asking is None
+
+
+@pytest.mark.parametrize("lang,text", [("te", "ఏమిటి?"), ("hi", "क्या?"), ("hi", "फिर से बताइए"), ("en", "what?")])
+def test_what_repeats_the_last_thing(lang, text):
+    convo = Conversation(lang)
+    asked = convo.hear({"te": "నా పెన్షన్ రావడం లేదు", "hi": "मेरी पेंशन नहीं आ रही", "en": "my pension is not coming"}[lang])
+    assert convo.hear(text).lines == asked.lines
+
+
+@pytest.mark.parametrize("lang,text", [("te", "ఆఆఆ"), ("en", "aaa")])
+def test_long_vowel_noise_is_ignored(lang, text):
+    assert Conversation(lang).hear(text).command == "ignore"
+
+
+@pytest.mark.parametrize("lang,text", [("te", "మా అమ్మకి పెన్షన్ రావడం లేదు"), ("en", "my mother's pension is not coming")])
+def test_relatives_pension_not_coming_is_not_someone_else_gets_one(lang, text):
+    convo = Conversation(lang)
+    reply = convo.hear(text)
+    assert "other_pensioner" not in convo.facts and reply.asking == "pension_type"
+
+
+def test_relatives_pension_still_counts_when_she_says_it_comes():
+    convo = Conversation("te")
+    convo.hear("మా అత్తగారికి పెన్షన్ వస్తుంది కానీ నాకు రావడం లేదు")
+    assert convo.facts.get("other_pensioner") == "yes"
+
+
+@pytest.mark.parametrize("lang", ["te", "hi", "en"])
+def test_documents_after_the_answer_repeats_her_list(lang):
+    convo = _done(lang)
+    reply = convo.hear({"te": "ఏ డాక్యుమెంట్లు కావాలి", "hi": "कौन से कागज़ चाहिए", "en": "what documents do I need"}[lang])
+    assert reply.lines[0]["en"].startswith(content.lines()["documents_intro"]["en"])
+
+
+@pytest.mark.parametrize("lang,text", [("te", "నాకు తెలియదు"), ("hi", "मुझे नहीं पता"), ("en", "I don't know")])
+def test_i_dont_know_after_the_answer_does_not_redo_it(lang, text):
+    convo = _done(lang)
+    before = dict(convo.facts)
+    convo.hear(text)
+    assert convo.facts == before and convo.result is not None
+
+
+@pytest.mark.parametrize("lang,text", [("te", "మా అమ్మకి కూడా పెన్షన్ రావడం లేదు"), ("en", "my mother's pension is also not coming")])
+def test_a_new_pension_problem_after_the_answer_starts_a_new_case(lang, text):
+    convo = _done(lang)
+    reply = convo.hear(text)
+    assert convo.result is None and reply.asking == "pension_type"

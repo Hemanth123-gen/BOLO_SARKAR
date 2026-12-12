@@ -65,6 +65,13 @@ class Conversation:
 
         pre = self._name_line(text)
         found = understand.extract(text, self.lang, self.asking)
+        small = understand.small_talk(text, self.lang)
+        if small == "rude":
+            found = {}  # "तुम बेकार हो" is about the app, not "the office said ineligible"
+        if not self.asking and not self.facts and set(found) <= {"office_said"} and understand.said_unknown(text, self.lang):
+            found = {}  # "I don't know" before any question: not "the office gave no reason"
+        if self.result and understand.said_unknown(text, self.lang):
+            found = {k: v for k, v in found.items() if v not in ("unknown", "none")}  # not a correction
         asked_us = understand.is_question(text, self.lang)
         talk = understand.social_intent(text) if (not found or asked_us) else None
         if thanked and not found:  # "thank you" before the answer: politeness, not goodbye
@@ -73,9 +80,10 @@ class Conversation:
             # "I need a ration card": not a pension fact; say so kindly. (But "my son has a government job" is an
             # eligibility-check answer, not another scheme.)
             found, talk = {}, "other_scheme"
-        elif not found and (small := understand.small_talk(text, self.lang)):  # "what is your name?", "how are you?"
+        elif not found and small:  # "what is your name?", "how are you?"
             if small != "annoyed" or self.asking:  # "how many times?" is about OUR questions only when we asked one
-                talk = small
+                if not (talk and small in ("greeting", "fine")):  # "hello, can you hear me?": answer the question
+                    talk = small
             if small == "no_problem" and not self.facts and not self.result:
                 # "I have no problem": nothing to diagnose. Say so kindly and stop asking; she may still go on.
                 self.asking = None
@@ -87,9 +95,18 @@ class Conversation:
             self.guessed.add(self.asking)
 
         if self.result:  # already answered: a new problem starts a new case; side-talk is answered; else goodbye
+            if talk == "documents":  # "which papers?" again: her own list
+                return self._say(pre + [documents.documents_line(self._reason(), self.lang, self.facts)], result=self.result)
+            if talk in ("off_topic", "other_scheme"):
+                talk += "_done"  # not "first, let's finish your pension problem": it is finished
             if talk or pre:
                 return self._say(pre + self._social_lines(talk), result=self.result)
-            if not found:
+            if not found and understand.pension_problem(text):
+                # "my mother's pension is not coming either": a new problem, a new case (keep her name)
+                name = self.name
+                self.__init__(self.lang)
+                self.name = name
+            elif not found:
                 short = len(understand.normalize(text).split()) <= 3
                 if short and understand._generic_answer(understand.normalize(text), self.lang) in ("yes", "no"):
                     return self._goodbye()  # "సరే" / "ठीक है" / "no": she is done
@@ -144,6 +161,10 @@ class Conversation:
                 return self._again(pre)
         pre += self._acks(new)
 
+        if not found and not talk and not self.asking and not self.facts and not understand.has_pension_word(text):
+            # "okay" / "yes" / "aaa" before she said any problem: ask for the problem, not "which pension?" out of nowhere
+            return self._say(pre + [line(content.lines()["invite"], self.lang)])
+
         if self.asking and self.asking not in found and not new:
             # (If she told us something else useful instead, use it: the rules may already have the answer, and if
             # this fact is still needed it will be asked again.)
@@ -192,6 +213,10 @@ class Conversation:
         entry = content.lines()["social"]["name"]
         return [{"text": entry[self.lang].replace("{name}", name), "en": entry["en"].replace("{name}", name)}]
 
+    def _reason(self) -> dict:
+        rules = content.rules()
+        return next((r for r in rules["reasons"] if r["id"] == self.result["reason_id"]), rules["fallback"])
+
     def _social_lines(self, talk: str | None) -> list[dict]:
         social = content.lines()["social"]
         if talk in social:
@@ -206,7 +231,7 @@ class Conversation:
         if force:
             return said[:MAX_ACKS]
         out = []
-        if said and not self.comforted and ("pension_type" in new or "problem" in new or len(said) > 1):
+        if said and not self.comforted and set(new.values()) - {"unknown", "none"} and ("pension_type" in new or "problem" in new or len(said) > 1):
             self.comforted = True
             out.append(line(random.choice(content.lines()["empathy_variants"]), self.lang))
         if len(said) > 1 or (said and self.asking not in new):
