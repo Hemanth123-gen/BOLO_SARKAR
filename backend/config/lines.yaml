@@ -142,6 +142,10 @@ social:
     te: "మీ ఆధార్, బ్యాంక్ నంబర్లు నాకు అవసరం లేదు. మీరు చెప్పేది ఈ కంప్యూటర్‌లోనే ఉంటుంది, ఇంటర్నెట్‌కి వెళ్ళదు. మీరు చెప్పే నంబర్లు దాచేస్తాను."
     hi: "मुझे आपका आधार या बैंक नंबर नहीं चाहिए। आप जो कहते हैं वह इसी कंप्यूटर पर रहता है, इंटरनेट पर नहीं जाता। आपके बोले नंबर मैं छिपा देता हूँ।"
     en: "I don't need your Aadhaar or bank numbers. What you say stays on this computer and never goes to the internet. Any numbers you say are hidden."
+  no_problem:  # "I have no problem": accept it; don't keep asking which pension
+    te: "అయితే చాలా సంతోషం. మీ పెన్షన్ బాగానే వస్తుంటే నేను చేయాల్సింది ఏమీ లేదు. ఇంట్లో ఇంకెవరికైనా పెన్షన్ సమస్య ఉంటే చెప్పండి, లేకపోతే చాలు అనండి."
+    hi: "यह तो बहुत अच्छी बात है। अगर आपकी पेंशन ठीक से आ रही है, तो मुझे कुछ करने की ज़रूरत नहीं। घर में किसी और की पेंशन में समस्या हो तो बताइए, नहीं तो बस कहिए।"
+    en: "That's good to hear. If your pension is coming fine, there is nothing I need to do. If someone else at home has a pension problem, tell me; otherwise just say that's all."
   cant_do:     # "can you approve / release / guarantee my pension?": be clear about what the app can't do
     te: "లేదండి, పెన్షన్ మంజూరు చేయడం, డబ్బులు విడుదల చేయడం, హామీ ఇవ్వడం నేను చేయలేను. అది ఆఫీసు మాత్రమే చేయగలదు. పెన్షన్ ఎందుకు ఆగిందో, అక్కడ ఏం అడగాలో చెప్పి, మీ ఉత్తరం తయారు చేస్తాను."
     hi: "जी नहीं, पेंशन मंज़ूर करना, पैसे जारी करना या गारंटी देना मैं नहीं कर सकता। यह सिर्फ़ दफ़्तर कर सकता है। मैं बताता हूँ कि पेंशन क्यों रुकी, वहाँ क्या माँगना है, और आपका पत्र बनाता हूँ।"
@@ -234,6 +238,13 @@ pension_words: [పెన్షన్, పింఛన్, పింఛను, �
 # sentence don't matter: "పేరేంటి" is often heard as "పేరెంట్", "ఏంటి" as "ఏంట"). Answered with social.<key>, then the
 # app comes back to its question. Add more here during testing. Only used when the sentence has no pension fact.
 small_talk:
+  no_problem:  # unless she goes on to a problem (see no_problem_unless)
+    te: [ఏం సమస్య లేదు, ఏ సమస్య లేదు, సమస్య ఏమీ లేదు, సమస్యలు ఏమీ లేవు, నాకు సమస్య లేదు, నాకేం సమస్య లేదు, సమస్య లేదని, సమస్య లేదు,
+         ఏం ప్రాబ్లం లేదు, ప్రాబ్లం లేదు, ప్రాబ్లమ్ లేదు, ఏ ఇబ్బంది లేదు, ఇబ్బంది లేదు, పెన్షన్ బాగానే వస్తుంది]
+    hi: [कोई समस्या नहीं, समस्या नहीं है, कोई दिक्कत नहीं, दिक्कत नहीं है, कोई परेशानी नहीं, परेशानी नहीं है, कोई प्रॉब्लम नहीं,
+         पेंशन ठीक आ रही, पेंशन ठीक से आ रही]
+    en: [i have no problem, i don't have any problem, i do not have any problem, there is no problem, no problem at all,
+         nothing is wrong, my pension is coming fine, i get my pension fine, i am getting my pension]
   cant_do:     # before the others: "can you approve my pension?"
     te: [మంజూరు చేస్తావా, మంజూరు చేయగలవా, మంజూరు చేస్తారా, మంజూరు చేయగలరా, ఆమోదిస్తావా, ఆమోదిస్తారా, డబ్బులు విడుదల, పెన్షన్ ఇప్పిస్తావా,
          పెన్షన్ ఇప్పిస్తారా, గ్యారంటీ, హామీ ఇస్తావా, హామీ ఇస్తారా, నువ్వే సరిచేస్తావా, మీరే సరిచేస్తారా, నువ్వే చేయగలవా]
@@ -279,6 +290,8 @@ small_talk:
     te: [తెలుగు వచ్చా, తెలుగు మాట్లాడతావా, తెలుగు తెలుసా, హిందీ వచ్చా, ఇంగ్లీష్ వచ్చా]
     hi: [हिंदी आती, हिन्दी आती, तेलुगु आती, हिंदी बोलते, अंग्रेज़ी आती, इंग्लिश आती]
     en: [speak telugu, speak hindi, speak english, know telugu, know hindi, understand telugu, understand hindi]
+no_problem_unless: [కానీ, బట్, రావడం లేదు, రావట్లేదు, రాలేదు, ఆగిపోయింది, ఆగింది, లేకుండా, लेकिन, मगर, पर मेरी, नहीं आ, नहीं मिल, रुक गई,
+                    बंद, but, not coming, stopped, not getting, never came]
 not_our_name: [పేరు మీద, పేరుమీద, పేరు లో, పేరులో, नाम पर, नाम से, नाम में, in your name, on your name]
 
 # Voice commands work at any moment.

@@ -486,3 +486,27 @@ def test_a_not_about_another_topic_is_no_answer_to_our_question():  # QA TE-05, 
     reply = convo.hear("నా ఆధార్ బ్యాంక్ ఖాతాతో లింక్ కాలేదేమో.")
     assert "other_pensioner" not in convo.facts and convo.facts.get("aadhaar_linked") != "yes"
     assert reply.asking == "other_pensioner"
+
+
+@pytest.mark.parametrize("lang,turns", [
+    ("te", ["ఆబాబబ నాకు ఏం సమస్య లేదు"]),                        # live test, exactly as heard
+    ("te", ["నాకేం సమస్య లేదని చెప్దాను లేదా"]),
+    ("hi", ["मुझे कोई समस्या नहीं है"]),
+    ("en", ["I have no problem"]),
+])
+def test_no_problem_is_accepted_not_asked_again(lang, turns):
+    convo = Conversation(lang)
+    convo.greet()
+    for t in turns:
+        reply = convo.hear(t)
+    assert reply.lines[-1]["en"] == content.lines()["social"]["no_problem"]["en"] and reply.asking is None
+
+
+@pytest.mark.parametrize("lang,text", [
+    ("te", "మాకు అలాంటి సమస్యలు ఏమీ లేవు బట్ నాకు పెన్షన్ రావడం లేదు"),   # 01:24 live test: a real problem
+    ("hi", "कोई समस्या नहीं थी लेकिन अब पेंशन नहीं आ रही"),
+    ("en", "there is no problem with my bank but my pension is not coming"),
+])
+def test_no_problem_but_pension_not_coming_is_a_problem(lang, text):
+    reply = Conversation(lang).hear(text)
+    assert all(l["en"] != content.lines()["social"]["no_problem"]["en"] for l in reply.lines)

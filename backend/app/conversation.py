@@ -76,6 +76,10 @@ class Conversation:
         elif not found and (small := understand.small_talk(text, self.lang)):  # "what is your name?", "how are you?"
             if small != "annoyed" or self.asking:  # "how many times?" is about OUR questions only when we asked one
                 talk = small
+            if small == "no_problem" and not self.facts and not self.result:
+                # "I have no problem": nothing to diagnose. Say so kindly and stop asking; she may still go on.
+                self.asking = None
+                return self._say(pre + self._social_lines("no_problem"))
         if found and talk and talk.startswith("faq_"):  # "how much is the widow pension?": answer, and keep the fact
             pre += self._social_lines(talk)
             talk = None

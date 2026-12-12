@@ -148,6 +148,8 @@ def small_talk(text: str, lang: str) -> str | None:
     for key, phrases in words["small_talk"].items():
         if key == "my_name" and best_match(norm, words["not_our_name"], fuzzy=False) > 0:
             continue  # "the pension is in your name", not "what is your name?"
+        if key == "no_problem" and best_match(norm, words["no_problem_unless"], fuzzy=False) > 0:
+            continue  # "no such problems, BUT my pension is not coming": that is a problem
         if best_match(norm, phrases[lang], fuzzy=False) > 0:
             return key
     return None
