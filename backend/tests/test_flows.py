@@ -24,12 +24,12 @@ def run(lang: str, opening: str, answers: dict[str, str]) -> tuple[str, int, Con
 TE_DEFAULT = {
     "pension_type": "వితంతు పెన్షన్", "office_said": "ఏమీ చెప్పలేదు", "problem": "ఎప్పుడూ రాలేదు",
     "other_pensioner": "లేదు", "other_lives_with_you": "లేదు", "death_certificate": "అవును ఉంది",
-    "aadhaar_linked": "అవును", "fingerprint_ok": "అవును", "moved": "లేదు", "sadarem_ok": "అవును ఉంది", "age_ok": "అవును",
+    "aadhaar_linked": "అవును", "fingerprint_ok": "అవును", "moved": "లేదు", "sadarem_ok": "అవును ఉంది", "age_ok": "అవును", "eligibility_flag": "లేదు",
 }
 HI_DEFAULT = {
     "pension_type": "विधवा पेंशन", "office_said": "कुछ नहीं बताया", "problem": "कभी नहीं मिली",
     "other_pensioner": "नहीं", "other_lives_with_you": "नहीं", "death_certificate": "हाँ है",
-    "aadhaar_linked": "हाँ", "fingerprint_ok": "हाँ", "moved": "नहीं", "sadarem_ok": "हाँ है", "age_ok": "हाँ",
+    "aadhaar_linked": "हाँ", "fingerprint_ok": "हाँ", "moved": "नहीं", "sadarem_ok": "हाँ है", "age_ok": "हाँ", "eligibility_flag": "नहीं",
 }
 
 
@@ -318,3 +318,47 @@ def test_voice_commands():
     assert again.command == "repeat" and again.lines == convo.last_lines
     assert convo.hear("ఆపండి").command == "stop"
     assert convo.hear("మొదటి నుంచి").command == "restart" and convo.facts == {}
+
+
+# ---- Reason 9 (eligibility check) and the two bugs seen in the 01:08 live test -----------------------------------
+
+@pytest.mark.parametrize("lang,text,flag", [
+    ("te", "నా వృద్ధాప్య పెన్షన్ ఆగిపోయింది, కరెంట్ బిల్లు మూడు వందల యూనిట్లు దాటిందని చెప్పారు", "electricity"),
+    ("te", "నాకు వృద్ధాప్య పెన్షన్ రావడం లేదు, మా అబ్బాయికి ప్రభుత్వ ఉద్యోగం ఉంది", "govt_job"),
+    ("en", "I am a widow, they rejected my pension saying I have too much land, but we sold it", "land"),
+    ("en", "my old age pension stopped because they say we have a four wheeler", "vehicle"),
+])
+def test_eligibility_check_reason_at_once(lang, text, flag):
+    convo = Conversation(lang)
+    convo.hear(text)
+    assert convo.result["reason_id"] == "eligibility_check" and convo.facts["eligibility_flag"] == flag
+    flag_line = content.rules()["letter_details"]["eligibility_flag"][flag]["en"]
+    assert flag_line in convo.result["letter"]["details"]["en"]  # the letter names the exact record that is wrong
+
+
+def test_office_said_not_eligible_asks_the_eligibility_question_first():
+    convo = Conversation("hi")
+    reply = convo.hear("मेरी वृद्धावस्था पेंशन नहीं मिल रही, कहते हैं आप पात्र नहीं हो")
+    assert reply.asking == "eligibility_flag"
+    convo.hear("मेरे बेटे की सरकारी नौकरी है पर वो अलग रहता है")
+    assert convo.result["reason_id"] == "eligibility_check"
+
+
+def test_pension_type_gets_a_third_one_word_try_before_giving_up():
+    convo = Conversation("te")
+    convo.greet()
+    assert convo.hear("చాల చాలలే కానీ").asking == "pension_type"      # 01:08 live test, exactly as heard
+    assert convo.hear("ఇంకా ఎట్ చందండి").asking == "pension_type"
+    third = convo.hear("హాపీ హ్యాపీ హ్యాపీ")
+    assert third.asking == "pension_type" and "pension_type" not in convo.facts
+    assert third.lines[-1]["en"] == content.facts()["pension_type"]["last_try"]["en"]
+    convo.hear("వృద్ధాప్య")
+    assert convo.facts["pension_type"] == "old_age"
+
+
+def test_unclear_speech_after_the_answer_does_not_hang_up():
+    convo = _finished("te")
+    reply = convo.hear("సరేప్పు న న ఏజమంటవ అయితే")  # 01:08 live test: this used to end the conversation
+    assert reply.command != "end" and convo.result is not None
+    assert reply.lines[-1]["en"] == content.lines()["after_result_unclear"]["en"]
+    assert convo.hear("సరే").command == "end"

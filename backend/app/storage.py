@@ -142,7 +142,7 @@ def all_cases() -> list[dict]:
 SAMPLE_AREAS = ["Sample mandal A", "Sample mandal B", "Sample mandal C"]
 SAMPLE_REASONS = {"mapping_correction": 30, "aadhaar_seeding": 20, "ekyc_failure": 16, "death_certificate": 10,
                   "stopped_after_verification": 9, "transfer_after_move": 6, "sadarem_certificate": 5,
-                  "age_not_reached": 4, "household_rule": 3, "ask_written_reason": 7}
+                  "age_not_reached": 4, "household_rule": 3, "eligibility_check": 12, "ask_written_reason": 7}
 TYPE_FOR = {"death_certificate": "widow", "sadarem_certificate": "disability", "age_not_reached": "old_age"}
 
 

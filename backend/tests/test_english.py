@@ -8,7 +8,7 @@ from test_flows import run
 EN_DEFAULT = {
     "pension_type": "widow pension", "office_said": "they said nothing", "problem": "I never got it",
     "other_pensioner": "no", "other_lives_with_you": "no", "death_certificate": "yes I have it",
-    "aadhaar_linked": "yes", "fingerprint_ok": "yes", "moved": "no", "sadarem_ok": "yes", "age_ok": "yes",
+    "aadhaar_linked": "yes", "fingerprint_ok": "yes", "moved": "no", "sadarem_ok": "yes", "age_ok": "yes", "eligibility_flag": "no",
 }
 
 

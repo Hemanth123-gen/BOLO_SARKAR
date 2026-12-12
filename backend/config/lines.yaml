@@ -46,6 +46,10 @@ goodbye_done:   # after the answer was given
   te: "సరే. మీకు సహాయం చేయడం ఆనందంగా ఉంది. మీ లేఖ తెర మీద ఉంది. ఎప్పుడైనా మళ్ళీ రండి."
   hi: "ठीक है। आपकी मदद करके अच्छा लगा। आपका पत्र स्क्रीन पर है। कभी भी फिर आइए।"
   en: "Okay. Glad I could help. Your letter is on screen. Come back any time."
+after_result_unclear:   # after the answer, something we did not understand: don't end, invite her on
+  te: "క్షమించండి, సరిగ్గా అర్థం కాలేదు. మీ సమాధానం తెర మీద ఉంది. ఇంకేమైనా అడగాలంటే అడగండి, లేకపోతే చాలు అని చెప్పండి."
+  hi: "माफ़ कीजिए, ठीक से समझ नहीं आया। आपका जवाब स्क्रीन पर है। और कुछ पूछना हो तो पूछिए, नहीं तो बस कहिए।"
+  en: "Sorry, I didn't quite understand. Your answer is on screen. Ask me anything else, or say that's all."
 goodbye:        # she stopped before the answer
   te: "సరే, ఆపేస్తున్నాను. ఎప్పుడైనా మైక్ నొక్కి మళ్ళీ మొదలుపెట్టవచ్చు."
   hi: "ठीक है, रुक रहा हूँ। कभी भी माइक दबाकर फिर शुरू कर सकते हैं।"
@@ -206,12 +210,12 @@ thanks_phrases:
 other_schemes:
   te: [రేషన్ కార్డు, రేషన్ కార్డ్, రైస్ కార్డు, బియ్యం కార్డు, ఇంటి స్థలం, ఇల్లు స్థలం, ఇళ్ల పట్టా, ఇళ్ళ పట్టా, హౌసింగ్, అమ్మ ఒడి,
        తల్లికి వందనం, రైతు భరోసా, అన్నదాత సుఖీభవ, ఆరోగ్యశ్రీ, హెల్త్ కార్డు, గ్యాస్ సిలిండర్, దీపం పథకం, స్కాలర్‌షిప్,
-       స్కాలర్షిప్, ఫీజు రీయింబర్స్‌మెంట్, ఉద్యోగం, లోన్, రుణం, కుల ధృవీకరణ, కరెంట్ బిల్లు, ఉపాధి హామీ]
+       స్కాలర్షిప్, ఫీజు రీయింబర్స్‌మెంట్, లోన్, రుణం, కుల ధృవీకరణ, ఉపాధి హామీ]
   hi: [राशन कार्ड, आवास योजना, घर योजना, किसान सम्मान निधि, किसान निधि, आयुष्मान, गैस सिलेंडर, उज्ज्वला, छात्रवृत्ति,
-       स्कॉलरशिप, नौकरी, लोन, कर्ज़, कर्ज, जाति प्रमाण पत्र, बिजली बिल, मनरेगा]
+       स्कॉलरशिप, लोन, कर्ज़, कर्ज, जाति प्रमाण पत्र, मनरेगा]
   en: [ration card, rice card, housing scheme, house scheme, house site, amma vodi, thalliki vandanam, rythu bharosa,
        farmer money, pm kisan, kisan, aarogyasri, ayushman, health card, gas cylinder, scholarship, fee reimbursement,
-       job, loan, caste certificate, electricity bill, nrega]
+       loan, caste certificate, nrega]
 pension_words: [పెన్షన్, పింఛన్, పింఛను, पेंशन, पेन्शन, pension]
 
 # Everyday questions to the app, recognised by these word pieces (exact, so speech-to-text slips in the rest of the
@@ -364,6 +368,12 @@ acks:
   fingerprint_ok:
     "yes": {te: "వేలిముద్ర పడుతుంది.", hi: "अंगूठा लग जाता है।", en: "The fingerprint works."}
     "no": {te: "వేలిముద్ర పడటం లేదు.", hi: "अंगूठा नहीं लगता।", en: "The fingerprint does not work."}
+  eligibility_flag:
+    electricity: {te: "కరెంట్ వాడకం ఎక్కువ అని చెప్పారు.", hi: "बिजली खपत ज़्यादा बताई गई।", en: "They said the electricity use is too high."}
+    land: {te: "భూమి ఎక్కువ అని చెప్పారు.", hi: "ज़मीन ज़्यादा बताई गई।", en: "They said there is too much land."}
+    vehicle: {te: "కారు ఉందని చెప్పారు.", hi: "कार होना बताया गया।", en: "They said the family owns a car."}
+    govt_job: {te: "కుటుంబంలో ప్రభుత్వ ఉద్యోగం ఉందని చెప్పారు.", hi: "परिवार में सरकारी नौकरी बताई गई।", en: "They said someone in the family has a government job."}
+    income_tax: {te: "ఇన్కమ్ ట్యాక్స్ కడతారని చెప్పారు.", hi: "इनकम टैक्स भरना बताया गया।", en: "They said someone in the family pays income tax."}
   moved:
     "yes": {te: "ఊరు లేదా ఇల్లు మారారు.", hi: "जगह बदली है।", en: "Moved to another place."}
     "no": {te: "ఊరు మారలేదు.", hi: "जगह नहीं बदली।", en: "Did not move."}

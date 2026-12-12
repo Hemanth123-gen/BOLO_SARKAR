@@ -13,6 +13,10 @@ pension_type:
     te: "పెన్షన్ ఎవరి కోసం? భర్త చనిపోయిన ఆడవాళ్ళకా, అరవై ఏళ్ళు దాటిన వాళ్ళకా, లేక వైకల్యం ఉన్నవాళ్ళకా?"
     hi: "पेंशन किसके लिए है? जिस महिला के पति नहीं रहे, साठ साल से ऊपर के व्यक्ति के लिए, या विकलांग व्यक्ति के लिए?"
     en: "Who is the pension for? A woman whose husband has died, someone over sixty, or someone with a disability?"
+  last_try:   # still unclear after asking twice: one more time, one word only (easier for speech-to-text too)
+    te: "క్షమించండి, సరిగ్గా వినపడలేదు. ఒక్క మాటలో చెప్పండి: వితంతు, వృద్ధాప్య, లేదా వికలాంగ."
+    hi: "माफ़ कीजिए, ठीक से सुनाई नहीं दिया। एक शब्द में बताइए: विधवा, वृद्धावस्था, या विकलांग।"
+    en: "Sorry, I didn't catch that. Just say one word: widow, old age, or disability."
   values:
     widow:
       te: [వితంతు, వితంతువు, విధవ, విధవరాలు, విడో, భర్త చనిపోయారు, భర్త చనిపోయాడు, భర్త పోయారు, భర్త లేరు, ఆయన చనిపోయారు, ఆయన పోయారు, భర్త మరణించారు, భర్త చనిపోయి]
@@ -263,3 +267,49 @@ age_ok:
       te: [అరవై కాలేదు, ఇంకా అరవై రాలేదు, యాభై, తక్కువ]
       hi: [साठ नहीं, पचास, पचपन, कम है]
       en: [not sixty, below sixty, under sixty, less than sixty, fifty, fifty five]
+
+# Reason 9: the household failed one of the eligibility checks the department runs on its records (commonly listed:
+# electricity over 300 units a month, land above the limit, a four-wheeler, a government employee or pensioner in
+# the family, an income-tax payer). Records are often wrong (shared meter, land or car already sold, relative living
+# separately), so the answer is: ask for a re-check and bring proof. Asked only after the usual reasons are ruled out,
+# or first if the office said "not eligible".
+eligibility_flag:
+  asked_only:   # too general on their own: count only as an answer to this question
+    te: [ఉద్యోగం, బండి, కారు, మీటర్, యూనిట్లు, పొలం, కరెంట్]
+    hi: [नौकरी, गाड़ी, कार, मीटर, यूनिट, खेत, बिजली, टैक्स]
+    en: [job, car, meter, units, field, tax, none]
+  kind: choice
+  no_means: none
+  question:
+    te: "ఆఫీసులో వీటిలో ఏదైనా చెప్పారా: కరెంట్ బిల్లు ఎక్కువ, భూమి ఎక్కువ, కారు ఉంది, ఇంట్లో ఎవరికైనా ప్రభుత్వ ఉద్యోగం, లేదా ఇన్కమ్ ట్యాక్స్?"
+    hi: "क्या दफ़्तर में इनमें से कुछ बताया: बिजली बिल ज़्यादा, ज़मीन ज़्यादा, कार है, परिवार में किसी की सरकारी नौकरी, या इनकम टैक्स?"
+    en: "Did the office mention any of these: a high electricity bill, too much land, a car, a government job in the family, or income tax?"
+  simple:
+    te: "కరెంట్, భూమి, కారు, ప్రభుత్వ ఉద్యోగం, ట్యాక్స్. వీటిలో ఏదైనా చెప్పారా? లేకపోతే లేదు అని చెప్పండి."
+    hi: "बिजली, ज़मीन, कार, सरकारी नौकरी, टैक्स। इनमें से कुछ बताया? नहीं तो नहीं बोलिए।"
+    en: "Electricity, land, car, government job, or tax: did they mention any of these? If not, say no."
+  values:
+    electricity:
+      te: [కరెంట్ బిల్లు, కరెంటు బిల్లు, కరెంట్ బిల్, కరెంట్ ఎక్కువ, విద్యుత్, మూడు వందల యూనిట్లు, యూనిట్లు, మీటర్, కరెంట్]
+      hi: [बिजली बिल, बिजली का बिल, बिजली ज़्यादा, तीन सौ यूनिट, यूनिट, मीटर, बिजली]
+      en: [electricity, electricity bill, current bill, power bill, 300 units, units, meter]
+    land:
+      te: [భూమి, భూమి ఎక్కువ, పొలం, ఎకరాలు, ఎకరం, అడంగల్, వన్ బి]
+      hi: [ज़मीन, जमीन, खेत, एकड़, एकर]
+      en: [land, too much land, acres, acre, farm land, field]
+    vehicle:
+      te: [కారు, ఫోర్ వీలర్, నాలుగు చక్రాల, కారు ఉంది, బండి]
+      hi: [कार, गाड़ी, फोर व्हीलर, चार पहिया, चारपहिया]
+      en: [car, four wheeler, vehicle, a car]
+    govt_job:
+      te: [ప్రభుత్వ ఉద్యోగం, గవర్నమెంట్ ఉద్యోగం, గవర్నమెంట్ జాబ్, సర్కారు ఉద్యోగం, ప్రభుత్వ ఉద్యోగి, రిటైర్డ్ ఉద్యోగి, ఉద్యోగం]
+      hi: [सरकारी नौकरी, सरकारी कर्मचारी, सरकारी नौकर, रिटायर्ड कर्मचारी, नौकरी]
+      en: [government job, govt job, government employee, government servant, retired employee, job]
+    income_tax:
+      te: [ఇన్కమ్ ట్యాక్స్, ఇన్‌కమ్ ట్యాక్స్, ఆదాయపు పన్ను, ట్యాక్స్ కడతారు, ట్యాక్స్, ఐటీ రిటర్న్]
+      hi: [इनकम टैक्स, आयकर, टैक्स भरते, टैक्स]
+      en: [income tax, tax payer, taxpayer, pays tax, tax]
+    none:
+      te: [అలాంటిది ఏమీ లేదు, అవేమీ లేవు, ఏదీ లేదు, అవేమీ చెప్పలేదు]
+      hi: [ऐसा कुछ नहीं, इनमें से कुछ नहीं, कुछ भी नहीं]
+      en: [none of these, nothing like that, none of them, none]

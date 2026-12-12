@@ -69,7 +69,9 @@ class Conversation:
         talk = understand.social_intent(text) if (not found or asked_us) else None
         if thanked and not found:  # "thank you" before the answer: politeness, not goodbye
             talk = "thanks"
-        if understand.other_scheme(text, self.lang):  # "I need a ration card": not a pension fact; say so kindly
+        if not found.get("eligibility_flag") and understand.other_scheme(text, self.lang):
+            # "I need a ration card": not a pension fact; say so kindly. (But "my son has a government job" is an
+            # eligibility-check answer, not another scheme.)
             found, talk = {}, "other_scheme"
         elif not found and (small := understand.small_talk(text, self.lang)):  # "what is your name?", "how are you?"
             talk = small
@@ -83,7 +85,11 @@ class Conversation:
             if talk or pre:
                 return self._say(pre + self._social_lines(talk), result=self.result)
             if not found:
-                return self._goodbye()
+                short = len(understand.normalize(text).split()) <= 3
+                if short and understand._generic_answer(understand.normalize(text), self.lang) in ("yes", "no"):
+                    return self._goodbye()  # "సరే" / "ठीक है" / "no": she is done
+                # Something we did not understand (often a speech-to-text slip): don't hang up on her.
+                return self._say(pre + [line(content.lines()["after_result_unclear"], self.lang)], result=self.result)
             if found.get("pension_type", self.facts.get("pension_type")) == self.facts.get("pension_type"):
                 # A correction ("no, she lives with my brother-in-law"): update the facts and answer again.
                 self.facts.update(found)
@@ -139,6 +145,11 @@ class Conversation:
             if self.asking not in self.reprompted:
                 self.reprompted.add(self.asking)
                 return self._say(pre + [line(content.facts()[self.asking]["simple"], self.lang)], keep_asking=True)
+            last_try = content.facts()[self.asking].get("last_try")
+            if last_try and f"{self.asking}:last" not in self.reprompted:
+                # The pension type decides everything: never drop it after two tries. Ask once more, one word only.
+                self.reprompted.add(f"{self.asking}:last")
+                return self._say(pre + [line(last_try, self.lang)], keep_asking=True)
             self.facts[self.asking] = "unknown"  # asked twice: move on kindly rather than ask a third time
             self.guessed.add(self.asking)
             pre.append(line(content.lines()["social"]["skip"], self.lang))

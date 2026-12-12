@@ -32,13 +32,14 @@ def all_spoken_lines(lang: str) -> list[str]:
     l = content.lines()
     texts = [v[lang] for v in l["greeting_again"]]
     texts += [l[k][lang] for k in ("greeting", "didnt_hear", "thinking_done", "likely", "documents_intro",
-                                  "say_intro", "closing", "restart", "goodbye", "goodbye_done", "dont_know", "corrected")]
+                                  "say_intro", "closing", "restart", "goodbye", "goodbye_done", "dont_know", "corrected",
+                                  "after_result_unclear")]
     texts += [v[lang] for k, v in l["social"].items() if k != "name"]  # the name line is made live
     texts += [v[lang] for v in l["ok_variants"] + l["empathy_variants"]]
     texts += [v[lang] for values in l["acks"].values() for v in values.values()]
     texts += [v[lang] for v in content.answers().values() if isinstance(v, dict) and lang in v]
     for fact in content.facts().values():
-        texts += [fact["question"][lang], fact["simple"][lang]]
+        texts += [fact["question"][lang], fact["simple"][lang]] + ([fact["last_try"][lang]] if "last_try" in fact else [])
     for reason in rules["reasons"] + [rules["fallback"]]:
         texts += [x["text"] for x in spoken_answer(reason, lang)]
     texts += form.fixed_lines(lang)

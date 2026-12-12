@@ -239,6 +239,10 @@ CASES = [
     ("X52-offtopic-mid-en", "en", ["my husband died", "what is the cricket score"],
      dict(says="finish your pension problem", asking="same")),
     ("X53-pension-faq-mid-te", "te", ["నా భర్త చనిపోయారు", "పెన్షన్ ఏ తేదీన వస్తుంది"], dict(says="1st", asking="same")),
+    ("X54-your-name-misheard-te", "te", ["నేనా నీ పేరెంట్ చెప్పు మొదట"], dict(says="my name is bolo-sarkar")),
+    ("X55-your-name-en", "en", ["what is your name"], dict(says="my name is bolo-sarkar", not_says="don't know")),
+    ("X56-your-name-hi-mid", "hi", ["मेरे पति नहीं रहे", "आपका नाम क्या है"], dict(says="bolo-sarkar", asking="same")),
+    ("X57-both-names-te", "te", ["నా పేరు సరోజ, మీ పేరు ఏమిటి"], dict(says=["hello సరోజ", "my name is bolo-sarkar"])),
     ("X47-hi-hold-on-then-story", "hi", ["रुको", "मेरे पति गुज़र गए, दफ़्तर में कहते हैं घर में पहले से पेंशन है"],
      dict(end=False)),
 ]

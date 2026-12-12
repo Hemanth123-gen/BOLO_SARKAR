@@ -1,4 +1,4 @@
-# The 8 reasons an NTR Bharosa pension gets stuck, and what to do about each.
+# The 9 reasons an NTR Bharosa pension gets stuck, and what to do about each.
 # Rules are checked in order. `when` lists facts that must ALL be true; a list means "any of these values".
 # `hint`: if the office already said this, the rule is checked first.
 # Instructions stay general and safe: who to ask, what to ask for, which papers to carry.
@@ -241,6 +241,34 @@ reasons:
         hi: "हमारे घर में एक और व्यक्ति को पेंशन मिलती है। अगर मेरी पेंशन के प्रकार को इस नियम से छूट है, तो कृपया मेरी पात्रता जांचकर पेंशन मंज़ूर करें। अन्यथा कारण लिखित में बताएँ।"
         en: "Another person in my household receives a pension. If my pension type is exempt from this rule, please review my eligibility and sanction my pension. Otherwise, please give me the reason in writing."
 
+  - id: eligibility_check
+    number: 9
+    hint: ineligible
+    when: {eligibility_flag: [electricity, land, vehicle, govt_job, income_tax]}
+    title:
+      te: "అర్హత తనిఖీలో తిరస్కరించారు"
+      hi: "पात्रता जांच में अस्वीकार"
+      en: "Rejected by an eligibility check"
+    explain:
+      te: ["ప్రతి ఇంటి రికార్డుని కరెంట్ వాడకం, భూమి, కారు, ప్రభుత్వ ఉద్యోగం, ట్యాక్స్ లాంటి నియమాలతో సరిచూస్తారు.", "ఈ రికార్డులు చాలాసార్లు తప్పుగా ఉంటాయి. ఉదాహరణకు, ఉమ్మడి మీటర్, ఎప్పుడో అమ్మేసిన భూమి లేదా కారు, వేరుగా ఉండే బంధువు.", "రికార్డు తప్పు అయితే, రుజువు చూపించి మళ్ళీ పరిశీలించమని అడగండి."]
+      hi: ["हर घर के रिकॉर्ड को बिजली खपत, ज़मीन, कार, सरकारी नौकरी और टैक्स जैसे नियमों से जांचा जाता है।", "ये रिकॉर्ड अक्सर गलत होते हैं। जैसे साझा मीटर, पहले ही बिक चुकी ज़मीन या कार, या अलग रहने वाला रिश्तेदार।", "रिकॉर्ड गलत है तो सबूत दिखाकर दोबारा जांच करने को कहिए।"]
+      en: ["Every household record is checked against rules like electricity use, land, a car, a government job or income tax.", "These records are often wrong. For example a shared meter, land or a car sold long ago, or a relative who lives separately.", "If the record is wrong, show proof and ask them to check again."]
+    say:
+      te: "నా పెన్షన్ అర్హత తనిఖీలో ఆగింది. నా రికార్డు తప్పు. రుజువు తెచ్చాను, మళ్ళీ పరిశీలించండి."
+      hi: "मेरी पेंशन पात्रता जांच में रुकी है। मेरा रिकॉर्ड गलत है। सबूत लाई हूँ, दोबारा जांच कीजिए।"
+      en: "My pension was stopped by an eligibility check. My record is wrong. I have brought proof; please check again."
+    documents:
+      - {te: "ఆధార్ కార్డు, రేషన్ కార్డు", hi: "आधार कार्ड, राशन कार्ड", en: "Aadhaar card, ration card"}
+      - {te: "కరెంట్ అయితే: మీ పేరు మీద ఉన్న కరెంట్ బిల్లులు", hi: "बिजली हो तो: आपके नाम के बिजली बिल", en: "If electricity: your own electricity bills"}
+      - {te: "భూమి లేదా కారు అయితే: అమ్మిన పత్రాలు లేదా భూమి రికార్డులు", hi: "ज़मीन या कार हो तो: बिक्री के कागज़ या ज़मीन के रिकॉर्ड", en: "If land or a car: sale papers or land records"}
+      - {te: "ఉద్యోగి వేరుగా ఉంటే: వాళ్ళ వేరే రేషన్ కార్డు", hi: "नौकरी वाला अलग रहता हो तो: उनका अलग राशन कार्ड", en: "If the employee lives separately: their own ration card"}
+    letter:
+      subject: {te: "నా పెన్షన్ అర్హతను సరైన రికార్డులతో మళ్ళీ పరిశీలించమని విన్నపం", hi: "सही रिकॉर्ड के साथ मेरी पेंशन पात्रता की दोबारा जांच हेतु निवेदन", en: "Request to re-check my pension eligibility with correct records"}
+      body:
+        te: "నా పెన్షన్ అర్హత తనిఖీలో తిరస్కరించబడింది. కానీ ఆ తనిఖీకి వాడిన నా రికార్డు తప్పుగా ఉంది. దానికి రుజువు పత్రాలు జతచేస్తున్నాను. దయచేసి సరైన రికార్డులతో నా అర్హతను మళ్ళీ పరిశీలించి, పెన్షన్ మంజూరు చేయగలరు. లేకపోతే కారణాన్ని రాతపూర్వకంగా తెలియజేయండి."
+        hi: "मेरी पेंशन पात्रता जांच में अस्वीकार कर दी गई। लेकिन इस जांच में इस्तेमाल हुआ मेरा रिकॉर्ड गलत है। इसके सबूत के कागज़ साथ लगा रही/रहा हूँ। कृपया सही रिकॉर्ड के साथ मेरी पात्रता की दोबारा जांच करके पेंशन मंज़ूर करें। अन्यथा कारण लिखित में बताएँ।"
+        en: "My pension was rejected by an eligibility check. However, the record used for that check is wrong, and I attach proof. Please re-check my eligibility with the correct records and sanction my pension. Otherwise, please give me the reason in writing."
+
 # When no rule matches: ask for the written reason. Never guess.
 fallback:
   id: ask_written_reason
@@ -295,3 +323,9 @@ letter_details:
     never_started: {te: "నాకు ఇప్పటివరకు ఒక్కసారి కూడా పెన్షన్ అందలేదు.", hi: "मुझे अब तक एक बार भी पेंशन नहीं मिली है।", en: "I have not received the pension even once so far."}
     stopped: {te: "ముందు నాకు పెన్షన్ వచ్చేది, ఇప్పుడు ఆగిపోయింది.", hi: "पहले मुझे पेंशन मिलती थी, अब रुक गई है।", en: "I used to receive the pension, but it has now stopped."}
     not_credited: {te: "పెన్షన్ మంజూరైనా, డబ్బులు నా ఖాతాలో పడటం లేదు.", hi: "पेंशन मंज़ूर होने पर भी पैसे मेरे खाते में नहीं आ रहे हैं।", en: "Although the pension is sanctioned, the money is not reaching my account."}
+  eligibility_flag:
+    electricity: {te: "నా ఇంటి కరెంట్ వాడకం ఎక్కువగా ఉందని చెప్పారు. ఆ రికార్డు తప్పు.", hi: "बताया गया कि मेरे घर की बिजली खपत ज़्यादा है। वह रिकॉर्ड गलत है।", en: "I was told my household's electricity use is too high. That record is wrong."}
+    land: {te: "నాకు భూమి ఎక్కువగా ఉందని చెప్పారు. ఆ రికార్డు తప్పు.", hi: "बताया गया कि मेरे पास ज़्यादा ज़मीन है। वह रिकॉर्ड गलत है।", en: "I was told I own too much land. That record is wrong."}
+    vehicle: {te: "మా ఇంట్లో కారు ఉందని చెప్పారు. ఆ రికార్డు తప్పు.", hi: "बताया गया कि हमारे घर में कार है। वह रिकॉर्ड गलत है।", en: "I was told my household owns a car. That record is wrong."}
+    govt_job: {te: "మా కుటుంబంలో ప్రభుత్వ ఉద్యోగి ఉన్నారని చెప్పారు. ఆ రికార్డు తప్పు.", hi: "बताया गया कि मेरे परिवार में सरकारी कर्मचारी है। वह रिकॉर्ड गलत है।", en: "I was told someone in my family is a government employee. That record is wrong."}
+    income_tax: {te: "మా కుటుంబంలో ఇన్కమ్ ట్యాక్స్ కట్టేవాళ్ళు ఉన్నారని చెప్పారు. ఆ రికార్డు తప్పు.", hi: "बताया गया कि मेरे परिवार में कोई इनकम टैक्स भरता है। वह रिकॉर्ड गलत है।", en: "I was told someone in my family pays income tax. That record is wrong."}
