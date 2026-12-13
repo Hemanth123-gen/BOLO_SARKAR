@@ -18,6 +18,22 @@ greeting_again:   # after side-talk, before any pension question was asked (one 
   - te: "మీ పెన్షన్ ఎందుకు ఆగిందో కలిసి చూద్దాం. ఏం జరిగిందో చెప్పండి."
     hi: "आपकी पेंशन क्यों रुकी, मिलकर देखते हैं। क्या हुआ, बताइए।"
     en: "Let's see together why your pension stopped. Tell me what happened."
+# She said nothing for 8 seconds (conversation.silence): first the question again in simpler words...
+silence_again:
+  te: "పర్వాలేదు, నెమ్మదిగా చెప్పండి."
+  hi: "कोई बात नहीं, आराम से बताइए।"
+  en: "No hurry. Take your time."
+# ...or, before any question, an easy way in.
+silence_invite:
+  te: "పర్వాలేదు. మీ పెన్షన్ ఆగిపోయిందా? ఏం జరిగిందో చెప్పండి."
+  hi: "कोई बात नहीं। क्या आपकी पेंशन रुक गई है? बताइए क्या हुआ।"
+  en: "No hurry. Has your pension stopped? Tell me what happened."
+# Second silence in a row: the app stops listening; what she said so far is kept.
+silence_pause:
+  te: "సరే, నేను ఆగుతాను. మీరు సిద్ధమైనప్పుడు మైక్ నొక్కండి. మీరు చెప్పింది అంతా గుర్తుంది."
+  hi: "ठीक है, मैं रुकता हूँ। जब तैयार हों, माइक दबाइए। आपने जो बताया, सब याद है।"
+  en: "Okay, I'll wait. Tap the mic when you are ready. I remember everything you told me."
+
 didnt_hear:
   te: "క్షమించండి, నాకు వినిపించలేదు. ఇంకొక్కసారి చెప్పండి."
   hi: "माफ़ कीजिए, मुझे सुनाई नहीं दिया। एक बार फिर बोलिए।"

@@ -4,13 +4,18 @@ import type { Lang } from "./i18n";
 import { Player, clipTo16k, floatToBase64Pcm16 } from "./voice/audio";
 import { setStrict, startMic } from "./voice/mic";
 
-export type Status = "idle" | "connecting" | "listening" | "hearing" | "thinking" | "speaking" | "typing";
+export type Status = "idle" | "connecting" | "listening" | "hearing" | "thinking" | "speaking" | "typing" | "paused";
 export type Line = { text: string; en: string; audio?: string };
 export type Bubble = { who: "app" | "user"; text: string; en?: string; demo?: boolean; heard?: string };
 export type Result = {
   reason_id: string; number: number; of?: number;
   title: Line; explain: Line[]; say: Line; documents: Line[]; facts: Record<string, string>;
   likely?: boolean; also?: { number: number; title: Line }[];
+  why?: {
+    matched: { fact: string; value: string }[];
+    ruled_out: { number: number; id: string; title: Line; fact: string; value: string }[];
+    not_needed: { number: number; id: string; title: Line }[];
+  };
   case?: { id: string; follow_up: string };
   her_name?: string; // her name if she said it in the conversation: the letter starts with it filled in
   letter: { to: Line; subject: Line; details?: Line; body: Line };
@@ -24,6 +29,7 @@ type Reply = {
 type Demo = { opening: { text: string; audio: string }; answers: Record<string, { text: string; audio: string }> };
 
 const SILENCE_WAIT_MS = 600; // the VAD waits this long to be sure she finished; counted in the reply time we show
+const NO_ANSWER_MS = 8000;   // listening this long with no speech at all: the server asks again, simpler (then pauses)
 
 export function useVoice(lang: Lang, onSwitchLang?: (l: Lang) => void) {
   const switchLang = useRef(onSwitchLang);
@@ -47,6 +53,8 @@ export function useVoice(lang: Lang, onSwitchLang?: (l: Lang) => void) {
   const [demoRunning, setDemoRunning] = useState(false);
   const [session, setSession] = useState("");
   const [questionNo, setQuestionNo] = useState(0);
+  const sttTimes = useRef<number[]>([]);
+  const [sttAvg, setSttAvg] = useState<number | null>(null); // average speech-to-text time, shown in "How I decided"
   const lastAsking = useRef<string | null>(null);
   const textMode = useRef(false); // typing instead of speaking (no microphone)
 
@@ -73,6 +81,11 @@ export function useVoice(lang: Lang, onSwitchLang?: (l: Lang) => void) {
     setStrict(vad.current, false);
     if (reply.command?.startsWith("lang:")) { // "speak in English": the page switches and starts afresh in it
       switchLang.current?.(reply.command.slice(5) as Lang);
+      return;
+    }
+    if (reply.command === "pause") { // silent twice: stop listening, keep the conversation; the mic button resumes
+      await vad.current?.pause();
+      setS("paused");
       return;
     }
     if (reply.command === "end") { // she said thanks / "I'll handle it": stop listening, keep the result on screen
@@ -111,6 +124,10 @@ export function useVoice(lang: Lang, onSwitchLang?: (l: Lang) => void) {
     if (reply.command === "ignore" || reply.command === "resume") { setS(waiting()); return; } // only humming
     setSession(reply.session);
     setFacts(reply.facts);
+    if (reply.timing?.stt_ms != null && !demo.current) {
+      sttTimes.current.push(reply.timing.stt_ms);
+      setSttAvg(sttTimes.current.reduce((a, b) => a + b, 0) / sttTimes.current.length / 1000);
+    }
     if (reply.asking && reply.asking !== lastAsking.current) setQuestionNo((n) => n + 1);
     lastAsking.current = reply.asking;
     if (reply.heard) {
@@ -209,6 +226,35 @@ export function useVoice(lang: Lang, onSwitchLang?: (l: Lang) => void) {
     setStrict(vad.current, player.current.playing);
   }
 
+  // Silence: listening with no speech for 8 s while the conversation is open (not after the answer, not in the
+  // demo, not while typing). The timer restarts every time the status changes (she spoke, the app spoke...).
+  useEffect(() => {
+    if (status !== "listening" || result || demo.current || textMode.current) return;
+    const id = window.setTimeout(() => {
+      if (statusRef.current !== "listening" || ws.current?.readyState !== WebSocket.OPEN) return;
+      const t = ++turn.current;
+      pending.current = t;
+      speechEndedAt.current = 0;
+      setS("thinking");
+      send({ type: "silence", turn: t });
+    }, NO_ANSWER_MS);
+    return () => clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [status, result]);
+
+  /** After a pause: listen again, same conversation. */
+  const resume = useCallback(async () => {
+    if (ws.current?.readyState !== WebSocket.OPEN) return start();
+    try {
+      await vad.current?.start();
+    } catch {
+      setError("mic");
+      return;
+    }
+    setS("listening");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // A headset was plugged in or removed while talking: switch to the new microphone without losing the conversation.
   useEffect(() => {
     const onChange = () => {
@@ -221,6 +267,7 @@ export function useVoice(lang: Lang, onSwitchLang?: (l: Lang) => void) {
 
   const resetView = () => {
     setBubbles([]); setResult(null); setFacts({}); setCurrent(null); setReplySeconds(null); setQuestionNo(0); lastAsking.current = null;
+    sttTimes.current = []; setSttAvg(null);
   };
 
   const start = useCallback(async () => {
@@ -315,7 +362,7 @@ export function useVoice(lang: Lang, onSwitchLang?: (l: Lang) => void) {
   useEffect(() => () => { player.current.stop(); vad.current?.destroy(); ws.current?.close(); }, []);
 
   return {
-    status, bubbles, current, facts, result, replySeconds, error, demoRunning, session, questionNo,
-    start, startDemo, stop, repeat, sendText, enableMic,
+    status, bubbles, current, facts, result, replySeconds, error, demoRunning, session, questionNo, sttAvg,
+    start, startDemo, stop, repeat, sendText, enableMic, resume,
   };
 }

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { type Lang, en, factLabels, t, yesNoLabels } from "../i18n";
+import { type Lang, en, factLabel, t } from "../i18n";
 import type { useVoice } from "../useVoice";
 import ResultCard from "./ResultCard";
 
@@ -7,7 +7,7 @@ type Voice = ReturnType<typeof useVoice>;
 
 const statusKey = {
   idle: "start", connecting: "connecting", listening: "listening", hearing: "hearing", thinking: "thinking",
-  speaking: "speaking", typing: "typing",
+  speaking: "speaking", typing: "typing", paused: "paused",
 } as const;
 
 const StatusIcon = ({ status }: { status: Voice["status"] }) => {
@@ -19,6 +19,7 @@ const StatusIcon = ({ status }: { status: Voice["status"] }) => {
     thinking: "M6 12h.01M12 12h.01M18 12h.01",
     speaking: "M4 10v4h4l5 4V6L8 10H4Zm12-1a4 4 0 0 1 0 6",
     typing: "M3 7h18v10H3zM7 11h.01M11 11h.01M15 11h.01M7 14h10",
+    paused: "M9 6v12M15 6v12",
   }[status];
   return (
     <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
@@ -40,13 +41,13 @@ export default function Talk({ lang, voice }: { lang: Lang; voice: Voice }) {
   useEffect(() => { if (status === "typing") setTyping(true); }, [status]);
 
   const chips = Object.entries(facts).flatMap(([name, value]) => {
-    if (factLabels[name]?.[value]) return [{ name, label: factLabels[name][value] }];
-    if (yesNoLabels[name] && (value === "yes" || value === "no")) return [{ name, label: yesNoLabels[name][value] }];
-    return [];
+    const label = factLabel(name, value);
+    return label ? [{ name, label }] : [];
   });
 
   const onMic = () => {
     if (status === "typing") return voice.enableMic();
+    if (status === "paused") return voice.resume();
     return active && !demoRunning ? voice.stop() : voice.start();
   };
   const submit = (e: React.FormEvent) => { e.preventDefault(); voice.sendText(text); setText(""); };
@@ -99,12 +100,12 @@ export default function Talk({ lang, voice }: { lang: Lang; voice: Voice }) {
           className={`mic mic-${status} ${demoRunning ? "mic-demo" : ""}`}
           onClick={onMic}
           disabled={demoRunning || status === "connecting"}
-          aria-label={status === "typing" ? en("speakField") : active ? en("stop") : en("start")}
+          aria-label={status === "typing" || status === "paused" ? en("speakField") : active ? en("stop") : en("start")}
         >
           <span className="mic-ring" aria-hidden="true" />
           <span className="mic-ring two" aria-hidden="true" />
           <svg viewBox="0 0 24 24" width="56" height="56" aria-hidden="true">
-            {active && !demoRunning && status !== "typing" ? (
+            {active && !demoRunning && status !== "typing" && status !== "paused" ? (
               <rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor" />
             ) : (
               <>
@@ -178,7 +179,7 @@ export default function Talk({ lang, voice }: { lang: Lang; voice: Voice }) {
 
       {result ? (
         <>
-          <ResultCard lang={lang} result={result} onNew={voice.start} />
+          <ResultCard lang={lang} result={result} onNew={voice.start} sttAvg={voice.sttAvg} />
           {(chips.length > 0 || bubbles.length > 0) && (
             <details className="more">
               <summary>{t("showConversation", lang)}<span className="en">{en("showConversation")}</span></summary>

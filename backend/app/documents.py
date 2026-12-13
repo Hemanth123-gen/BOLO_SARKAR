@@ -1,5 +1,5 @@
 """Builds what she takes home: the spoken answer, the checklist, the request letter and the complaint."""
-from . import content, form
+from . import content, diagnose, form
 
 
 def _pick(entry: dict, lang: str) -> dict:
@@ -66,6 +66,17 @@ def letter_details(facts: dict, lang: str) -> dict:
     return {"text": " ".join(p[lang] for p in picked), "en": " ".join(p["en"] for p in picked)}
 
 
+def _why(reason: dict, facts: dict, lang: str) -> dict:
+    """The decision, made visible: which facts matched which rule, and why every other reason was ruled out."""
+    w = diagnose.why(facts, reason)
+    short = lambda r: {"number": r["number"], "id": r["id"], "title": _pick(r["title"], lang)}  # noqa: E731
+    return {
+        "matched": w["matched"],
+        "ruled_out": [{**short(x["reason"]), "fact": x["fact"], "value": x["value"]} for x in w["ruled_out"]],
+        "not_needed": [short(r) for r in w["not_needed"]],
+    }
+
+
 def build_result(reason: dict, facts: dict, lang: str, likely: bool = False, also: list | None = None) -> dict:
     rules = content.rules()
     letter = reason["letter"]
@@ -81,6 +92,7 @@ def build_result(reason: dict, facts: dict, lang: str, likely: bool = False, als
         "facts": facts,
         "likely": likely,
         "also": [{"number": r["number"], "title": _pick(r["title"], lang)} for r in (also or [])],
+        "why": _why(reason, facts, lang),
         "letter": {
             "to": _pick(rules["letter_to"], lang),
             "subject": _pick(letter["subject"], lang),

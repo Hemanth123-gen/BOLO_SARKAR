@@ -127,6 +127,7 @@ a { color: inherit; }
 .pill-thinking, .pill-connecting { border-color: var(--brand); }
 .pill-speaking { background: var(--brand); border-color: var(--brand); color: var(--brand-ink); }
 .pill-typing { border-color: var(--focus); }
+.pill-paused { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
 .status .en { margin-top: 6px; }
 .progress { display: inline-block; margin-bottom: 14px; padding: 4px 14px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line);
   font-weight: 700; font-size: 0.95rem; }
@@ -322,3 +323,19 @@ a { color: inherit; }
 }
 .officer-table code { white-space: nowrap; }
 .officer-table .btn { min-height: 34px; padding: 4px 10px; font-size: 0.85rem; white-space: nowrap; }
+
+/* "How I decided": the rule logic made visible */
+.how-decided { margin-top: 18px; border: 2px solid var(--brand); border-radius: 14px; padding: 4px 14px; background: var(--surface-2); }
+.how-decided summary { cursor: pointer; min-height: 48px; display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; font-weight: 700; }
+.how-decided summary .en { flex-basis: 100%; font-weight: 400; }
+.how-decided[open] { padding-bottom: 14px; }
+.how-decided .hd-block { margin-top: 12px; }
+.how-decided .hd-chips { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 6px 0 0; }
+.how-decided .hd-chips small { margin-left: 4px; opacity: 0.75; }
+.how-decided .hd-match p { margin: 4px 0; }
+.how-decided .hd-out { margin: 6px 0 0; padding-left: 18px; }
+.how-decided .hd-out li { margin: 3px 0; }
+.how-decided .hd-out s { opacity: 0.7; }
+.how-decided .hd-out .en { display: block; }
+.how-decided .hd-note { margin-top: 12px; font-size: 0.9rem; color: var(--muted); }
+.how-decided .hd-note .en { display: block; }

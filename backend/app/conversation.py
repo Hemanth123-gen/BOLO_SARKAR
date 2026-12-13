@@ -42,11 +42,28 @@ class Conversation:
     name: str | None = None
     social: int = 0                            # side-talk answered since the last question
     comforted: bool = False
+    silences: int = 0                          # silences in a row while waiting for her (see silence())
 
     def greet(self) -> Reply:
         return self._say([line(content.lines()["greeting"], self.lang)])
 
+    def silence(self) -> Reply:
+        """She said nothing for a while (the page waits 8 s). First time: the question again, in simpler words.
+        Second time in a row: tell her to tap the mic when ready, and the page stops listening (command "pause").
+        Nothing she told us is lost."""
+        lines = content.lines()
+        self.silences += 1
+        if self.silences >= 2:
+            self.silences = 0
+            return self._say([line(lines["silence_pause"], self.lang)], keep_asking=True, command="pause")
+        if self.asking:
+            fact = content.facts()[self.asking]
+            return self._say([line(lines["silence_again"], self.lang), line(fact.get("simple") or fact["question"], self.lang)],
+                             keep_asking=True)
+        return self._say([line(lines["silence_invite"], self.lang)])
+
     def hear(self, text: str, interrupted: bool = False) -> Reply:
+        self.silences = 0
         if interrupted and understand.is_backchannel(text, self.lang):
             # "hmm" / "okay" while the app was still explaining: she is listening along. Carry on where it stopped.
             return Reply([], self.asking, self.result, "resume")

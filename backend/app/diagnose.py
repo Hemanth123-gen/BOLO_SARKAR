@@ -46,6 +46,31 @@ def decide(facts: dict) -> tuple[str, object]:
     return "diagnose", content.rules()["fallback"]
 
 
+def excluded_by(reason: dict, facts: dict) -> str | None:
+    """The fact that rules this reason out ("pension_type" for the death certificate when she is old-age), or None."""
+    for name, expected in reason["when"].items():
+        allowed = expected if isinstance(expected, list) else [expected]
+        if name in facts and facts[name] not in allowed:
+            return name
+    return None
+
+
+def why(facts: dict, chosen: dict) -> dict:
+    """For the "How I decided" panel: the facts that made the chosen rule match, each other reason with the fact
+    that ruled it out, and the reasons that were not needed (a rule already matched before their question)."""
+    matched = [{"fact": k, "value": facts[k]} for k in chosen.get("when", {}) if k in facts]
+    ruled_out, not_needed = [], []
+    for r in ordered_reasons(facts):
+        if r["id"] == chosen["id"]:
+            continue
+        fact = excluded_by(r, facts)
+        if fact:
+            ruled_out.append({"reason": r, "fact": fact, "value": facts[fact]})
+        elif evaluate(r, facts)[0] is None:
+            not_needed.append(r)
+    return {"matched": matched, "ruled_out": ruled_out, "not_needed": not_needed}
+
+
 def also_check(facts: dict, chosen: dict) -> list[dict]:
     """Other reasons that also fully match: real cases can have two problems at once (e.g. mapping + fingerprint)."""
     return [r for r in ordered_reasons(facts) if r["id"] != chosen["id"] and evaluate(r, facts)[0]]

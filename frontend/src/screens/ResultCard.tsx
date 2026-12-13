@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { type Lang, en, t } from "../i18n";
 import type { Result } from "../useVoice";
+import WhyPanel from "./WhyPanel";
 
 // Order matters for someone who reads slowly: why → what to say → what to carry → the letter. The longer
 // explanation is still one tap away (and was already spoken aloud).
-export default function ResultCard({ lang, result, onNew }: { lang: Lang; result: Result; onNew: () => void }) {
+export default function ResultCard({ lang, result, onNew, sttAvg }: { lang: Lang; result: Result; onNew: () => void; sttAvg?: number | null }) {
   const [ticked, setTicked] = useState<boolean[]>(() => result.documents.map(() => false));
   return (
     <section className="result" id="result" aria-labelledby="result-title">
@@ -61,6 +62,8 @@ export default function ResultCard({ lang, result, onNew }: { lang: Lang; result
         </a>
         <a className="btn btn-big" href="#/complaint"><span>{t("complaint", lang)}</span><small>{en("complaint")}</small></a>
       </div>
+
+      {result.why && <WhyPanel lang={lang} result={result} sttAvg={sttAvg ?? null} />}
 
       <details className="why">
         <summary>{t("whyLong", lang)}<span className="en">{en("whyLong")}</span></summary>

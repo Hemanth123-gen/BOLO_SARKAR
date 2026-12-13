@@ -241,6 +241,8 @@ async def voice(ws: WebSocket) -> None:
                 await send(convo.greet(), turn)
             elif kind == "cancel":
                 cancelled.add(turn)
+            elif convo and kind == "silence":  # 8 s with no speech while waiting for her
+                await send(convo.silence(), turn)
             elif convo and kind in ("audio", "text"):
                 started = time.perf_counter()
                 stt_ms = None

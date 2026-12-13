@@ -114,6 +114,16 @@ const ui = {
   detailsPrivate: { te: "ఈ వివరాలు ఈ బ్రౌజర్‌లోనే ఉంటాయి. ఎక్కడా సేవ్ కావు.", hi: "ये जानकारी इसी ब्राउज़र में रहती है। कहीं सेव नहीं होती।", en: "These details stay in this browser. They are not saved anywhere." },
   englishShort: { te: "English", hi: "English", en: "English" },
   backHome: { te: "హోమ్ పేజీకి వెనక్కి", hi: "होम पेज पर वापस", en: "Back to home" },
+  howDecided: { te: "ఈ జవాబు ఎలా వచ్చింది", hi: "यह जवाब कैसे तय हुआ", en: "How I decided" },
+  youSaid: { te: "మీరు చెప్పింది", hi: "आपने बताया", en: "What you told me" },
+  ruleMatched: { te: "సరిపోయిన నియమం", hi: "जो नियम मिला", en: "Rule that matched" },
+  because: { te: "ఎందుకంటే", hi: "क्योंकि", en: "because" },
+  ruledOut: { te: "తోసిపుచ్చిన కారణాలు", hi: "जो कारण हटाए गए", en: "Reasons ruled out" },
+  notNeeded: { te: "అడగాల్సిన అవసరం రాలేదు", hi: "पूछने की ज़रूरत नहीं पड़ी", en: "Not needed (a rule already matched)" },
+  noRuleMatched: { te: "ఏ నియమమూ సరిపోలేదు: రాతపూర్వక కారణం అడగండి", hi: "कोई नियम नहीं मिला: लिखित कारण माँगिए", en: "No rule matched: ask for the reason in writing" },
+  rulesNote: { te: "ఈ నిర్ణయం స్థిర నియమాలతో (rules.yaml) తీసుకోబడింది, AI ఊహతో కాదు.", hi: "यह फ़ैसला तय नियमों (rules.yaml) से हुआ, AI के अंदाज़े से नहीं।", en: "Decided by fixed rules (rules.yaml), not guessed by AI." },
+  heardIn: { te: "మాట అర్థం చేసుకున్న సగటు సమయం", hi: "आवाज़ समझने का औसत समय", en: "Average speech-to-text time" },
+  paused: { te: "ఆగాను. సిద్ధమైనప్పుడు మైక్ నొక్కండి", hi: "रुका हूँ। तैयार हों तो माइक दबाइए", en: "Paused. Tap the mic when you are ready" },
 } as const;
 
 export type Key = keyof typeof ui;
@@ -133,6 +143,13 @@ export const factLabels: Record<string, Record<string, { te: string; hi: string;
     ineligible: { te: "ఆఫీసు: అర్హత లేదు", hi: "दफ़्तर: पात्र नहीं", en: "Office: not eligible" },
     none: { te: "ఆఫీసు ఏమీ చెప్పలేదు", hi: "दफ़्तर ने कुछ नहीं बताया", en: "Office gave no reason" },
   },
+  eligibility_flag: {
+    electricity: { te: "ఆఫీసు: కరెంట్ వాడకం", hi: "दफ़्तर: बिजली खपत", en: "Office: electricity use" },
+    land: { te: "ఆఫీసు: భూమి", hi: "दफ़्तर: ज़मीन", en: "Office: land" },
+    vehicle: { te: "ఆఫీసు: కారు", hi: "दफ़्तर: कार", en: "Office: car" },
+    govt_job: { te: "ఆఫీసు: ప్రభుత్వ ఉద్యోగం", hi: "दफ़्तर: सरकारी नौकरी", en: "Office: government job" },
+    income_tax: { te: "ఆఫీసు: ఇన్కమ్ ట్యాక్స్", hi: "दफ़्तर: इनकम टैक्स", en: "Office: income tax" },
+  },
   problem: {
     stopped: { te: "ఆగిపోయింది", hi: "रुक गई", en: "Stopped" },
     never_started: { te: "ఎప్పుడూ రాలేదు", hi: "कभी नहीं मिली", en: "Never started" },
@@ -141,6 +158,13 @@ export const factLabels: Record<string, Record<string, { te: string; hi: string;
 };
 
 type L3 = { te: string; hi: string; en: string };
+
+/** The label for one understood fact ("Widow pension", "Fingerprint fails"), or null if there is none. */
+export function factLabel(name: string, value: string): L3 | null {
+  if (factLabels[name]?.[value]) return factLabels[name][value];
+  if (yesNoLabels[name] && (value === "yes" || value === "no")) return yesNoLabels[name][value];
+  return null;
+}
 // Each yes/no fact has its own wording for both answers, so a chip never reads as a double negative.
 export const yesNoLabels: Record<string, { yes: L3; no: L3 }> = {
   other_pensioner: {
