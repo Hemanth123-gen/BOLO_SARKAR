@@ -104,3 +104,30 @@ def test_no_problem_misheard_is_not_asked_which_pension():
     # live: "నాకు పెన్షన్ సమస్య ఏమీ లేదు, ఏ విధంగా సాయం చేయగలవు" heard like this
     c, reply = first("నప్పు పెన్షన్ సమస్య ఏ లేదు ఏ విధంగా స్థాయి చేయగలదు", "te")
     assert c.asking is None and reply.lines
+
+
+FRIEND_EN = [
+    "Hey, what is your name?",
+    "So before knowing that I need to know about yourself, what you actually do",
+    "See I am not asking about the pension here, I am asking you yourself but suppose what you actually do, how do you help to the people?",
+    "I am not asking about of that what is your work?",
+    "I don't want to know about that, I just need to know about you, what you actually do, that's it.",
+]
+
+
+@pytest.mark.parametrize("text", FRIEND_EN)
+def test_questions_about_the_app_get_answered_not_pension_questions(text):
+    from app import content
+    social = content.lines()["social"]
+    c, reply = first(text, "en")
+    assert reply.lines[0]["text"] in (social["who"]["en"], social["my_name"]["en"])
+    assert c.facts == {}
+
+
+@pytest.mark.parametrize("text", FRIEND_EN[1:])
+def test_questions_about_the_app_mid_question_keep_the_question(text):
+    from app import content
+    c, _ = first("my pension is not coming", "en")
+    reply = c.hear(text)
+    assert reply.lines[0]["text"] == content.lines()["social"]["who"]["en"]
+    assert c.asking == "pension_type" and "pension_type" not in c.facts

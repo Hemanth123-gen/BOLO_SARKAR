@@ -283,6 +283,11 @@ denial:
 
 # Common ways speech recognition mis-writes key words (found by testing). Replaced before matching.
 heard_as:
+  # 13 Dec live test: "I don't WANT TO know about that, I need to know about you" was read as "I don't know"
+  # ("the office gave no reason"). Wanting to know is not "I don't know".
+  "want to know": "want to learn"
+  "need to know": "need to learn"
+  "like to know": "like to learn"
   "పెంచం": "పెన్షన్"
   "పెన్షం": "పెన్షన్"
   "పెన్ంచం": "పెన్షన్"
@@ -465,7 +470,9 @@ small_talk:
          अपने बारे में बताइए]
     en: [who are you, what do you do, what do you actually do, what does this app do, what can you do, what is your work,
          "what's your work", what is your job, "what's your job", what is this app, how can you help, how do you help,
-         what help can you give, tell me about yourself, asking about you, what is your purpose, what are you for]
+         what help can you give, tell me about yourself, asking about you, what is your purpose, what are you for,
+         what you actually do, what you do, what you can do, how you help, know about you, about yourself, asking you yourself,
+         who you are, what this app does, what is this application]
   how_are_you:
     te: [ఎలా ఉన్నారు, ఎలా ఉన్నావు, ఎలా ఉన్నావ్, బాగున్నారా, బాగున్నావా, బాగున్నావ, బాగానే ఉన్నావా]
     hi: [आप कैसे हो, आप कैसी हो, आप कैसे हैं, तुम कैसे हो, कैसे हो आप, कैसी हो आप]
