@@ -98,3 +98,9 @@ def test_what_do_you_do_mid_question_answers_then_asks_again():
     reply = c.hear("What do you actually do?")
     assert reply.lines[0]["text"] == content.lines()["social"]["who"]["en"]
     assert c.asking == "pension_type"
+
+
+def test_no_problem_misheard_is_not_asked_which_pension():
+    # live: "నాకు పెన్షన్ సమస్య ఏమీ లేదు, ఏ విధంగా సాయం చేయగలవు" heard like this
+    c, reply = first("నప్పు పెన్షన్ సమస్య ఏ లేదు ఏ విధంగా స్థాయి చేయగలదు", "te")
+    assert c.asking is None and reply.lines
