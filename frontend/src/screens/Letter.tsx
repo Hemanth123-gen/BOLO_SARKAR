@@ -16,7 +16,7 @@ const DIGITS: Partial<Record<Field, number>> = { aadhaar4: 4, phone: 10 };
 type Values = Record<Field, string>;
 type Phase = "asking" | "listening" | "hearing" | "checking" | "confirm";
 type FormLines = { questions: Record<Field, Line>; fill_intro: Line; fill_retry: Line; fill_done: Line };
-type Heard = { heard: string; value: string; ok: boolean; skip: boolean; confirm: Line | null };
+type Heard = { heard: string; value: string; ok: boolean; skip: boolean; confirm: Line | null; answer?: string | null };
 type Outcome = "done" | "skip" | "failed" | "stopped" | "noMic";
 
 const EMPTY: Values = { name: "", village: "", aadhaar4: "", phone: "" };
@@ -70,16 +70,37 @@ export default function Letter({ lang, result, kind }: { lang: Lang; result: Res
     return player.current.playAll([line.audio!]);
   }
 
-  async function listen(id: number, joinMs: number, timeoutMs = 9000) {
-    setPhase("listening");
-    const rec = recordOnce({ joinMs, timeoutMs, onHearing: () => { if (id === run.current) setPhase("hearing"); } });
+  /**
+   * Say a line and listen for her answer. The microphone opens while the line is still playing, so she can answer
+   * over it (barge-in): the app stops talking at once and her first words are kept. Resolves with her speech, null
+   * (nothing said, or she tapped "Correct"), "noMic", or "stopped" (Stop pressed / another field started).
+   */
+  async function sayThenListen(line: Line, id: number, opts: { joinMs: number; timeoutMs: number; ask: boolean; keep: Phase }) {
+    const live = () => id === run.current;
+    let barged = false;
+    const rec = recordOnce({
+      joinMs: opts.joinMs, timeoutMs: opts.timeoutMs, early: true,
+      onMaybe: (maybe) => player.current.duck(maybe), // speak softly while it may be her, full volume if it was noise
+      onHearing: () => {
+        if (!live()) return;
+        barged = true;
+        player.current.stop();
+        if (opts.keep !== "confirm") setPhase("hearing");
+      },
+    });
     cancelRec.current = rec.cancel;
+    if (opts.ask) setQuestion(line);
+    setPhase(opts.keep);
+    await player.current.playAll([line.audio!]);
+    if (!live()) { rec.cancel(); return "stopped" as const; }
+    rec.relax();
+    if (!barged && opts.keep !== "confirm") setPhase("listening");
     const samples = await rec.done;
     if (cancelRec.current === rec.cancel) cancelRec.current = null;
-    return samples;
+    return live() ? samples : ("stopped" as const);
   }
 
-  async function hear(field: Field, samples: Float32Array, confirm = false) {
+  async function hear(field: Field, samples: Float32Array, confirm = false): Promise<Heard> {
     const res = await fetch("/api/form/hear", {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ lang, field, pcm: floatToBase64Pcm16(samples), confirm }),
@@ -87,37 +108,51 @@ export default function Letter({ lang, result, kind }: { lang: Lang; result: Res
     return res.json();
   }
 
-  /** Ask for one field, hear it, read it back and wait for yes / no. Two tries, then leave it for typing. */
+  /**
+   * Ask for one field, hear it, read it back and wait for yes / no. She can answer over the question, say "yes"
+   * over the read-back, or correct it in one go ("No, it's Kavali"): the new value is read back again.
+   * Two misses (nothing heard, or "no" without a new value), then it is left for typing.
+   */
   async function fillOne(field: Field, id: number, lines: FormLines): Promise<Outcome> {
     const live = () => id === run.current;
+    const joinMs = DIGITS[field] ? 1500 : 0;
     setActive(field);
     setNote(field, null);
-    for (let attempt = 0; attempt < 2; attempt++) {
-      setPhase("asking");
-      if (!(await say(attempt ? lines.fill_retry : lines.questions[field], true)) || !live()) return "stopped";
-      const samples = await listen(id, DIGITS[field] ? 1500 : 0);
-      if (!live()) return "stopped";
-      if (samples === "noMic") { setNote(field, "micBlocked"); return "noMic"; }
-      if (!samples) { setNote(field, "notHeardField"); continue; }
-      setPhase("checking");
-      const res: Heard = await hear(field, samples);
-      if (!live()) return "stopped";
-      if (res.skip) return "skip";
-      if (!res.value) { setNote(field, "notHeardField"); continue; }
-      setValue(field, res.value);
-      setNote(field, !res.ok && DIGITS[field] ? "checkDigits" : null);
-      setPhase("confirm");
-      if (res.confirm && !(await say(res.confirm))) return live() ? "done" : "stopped";
-      if (!live()) return "stopped";
-      const answer = await listen(id, 0, 7000);
-      if (!live()) return "stopped";
+    let misses = 0;
+    let prompt = lines.questions[field];
+    let pending: Heard | null = null; // a value waiting for her yes / no
+    for (let round = 0; round < 6 && misses < 2; round++) {
+      if (!pending) {
+        const samples = await sayThenListen(prompt, id, { joinMs, timeoutMs: 9000, ask: true, keep: "asking" });
+        if (samples === "stopped" || !live()) return "stopped";
+        if (samples === "noMic") { setNote(field, "micBlocked"); return "noMic"; }
+        prompt = lines.fill_retry;
+        if (!samples) { setNote(field, "notHeardField"); misses++; continue; }
+        setPhase("checking");
+        const res = await hear(field, samples);
+        if (!live()) return "stopped";
+        if (res.skip) { setPhase(null); return "skip"; }
+        if (!res.value) { setNote(field, "notHeardField"); misses++; continue; }
+        pending = res;
+      }
+      const value = pending.value;
+      setValue(field, value);
+      setNote(field, !pending.ok && DIGITS[field] ? "checkDigits" : null);
+      const confirmLine = pending.confirm;
+      pending = null;
+      if (!confirmLine) { setPhase(null); return "done"; }
+      const answer = await sayThenListen(confirmLine, id, { joinMs, timeoutMs: 7000, ask: false, keep: "confirm" });
+      if (answer === "stopped" || !live()) return "stopped";
       if (!answer || answer === "noMic") { setPhase(null); return "done"; } // no answer or she tapped "Correct": keep it
       setPhase("checking");
-      const yn: { answer: string | null } = await hear(field, answer, true);
+      const yn = await hear(field, answer, true);
       if (!live()) return "stopped";
-      if (yn.answer !== "no") return "done";
+      if (yn.value && yn.value !== value) { pending = yn; continue; } // "No, it's Kavali": read the new value back
+      if (yn.answer !== "no") { setPhase(null); return "done"; }       // yes, or the same value said again
       setValue(field, "");
+      misses++;
     }
+    setPhase(null);
     return "failed";
   }
 
@@ -246,7 +281,7 @@ export default function Letter({ lang, result, kind }: { lang: Lang; result: Res
 
         <p className="to">{pick(doc.to)}</p>
         <p className="subject"><b>{L("subject")}:</b> {pick(doc.subject)}</p>
-        <p>{english ? en("respected") : `${t("respected", lang)},`}</p>
+        <p>{english || lang === "en" ? en("respected") : `${t("respected", lang)},`}</p>
         {details?.text && <p className="body">{pick(details)}</p>}
         <p className="body">{pick(doc.body)}</p>
 

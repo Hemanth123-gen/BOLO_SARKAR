@@ -101,3 +101,67 @@ def test_every_fixed_form_line_is_pregenerated():
     for lang in ("te", "hi"):
         lines = documents.all_spoken_lines(lang)
         assert all(text in lines for text in form.fixed_lines(lang))
+
+
+# ---- 13 Dec: "my village is Nellore" went into the box as the whole sentence in other wordings ----------------
+@pytest.mark.parametrize("lang,field,text,expected", [
+    ("en", "village", "my village is nellore", "Nellore"),
+    ("en", "village", "My village name is Nellore.", "Nellore"),
+    ("en", "village", "I am from Nellore village.", "Nellore"),
+    ("en", "village", "We live in Nellore.", "Nellore"),
+    ("en", "village", "It's Nellore", "Nellore"),
+    ("en", "village", "Village name Nellore", "Nellore"),
+    ("en", "village", "Okay, my village is Nellore, sir.", "Nellore"),
+    ("en", "village", "umm my village is nellore", "Nellore"),
+    ("en", "village", "Nellore district", "Nellore"),
+    ("en", "village", "My village is Nellore, Andhra Pradesh.", "Nellore Andhra Pradesh"),
+    ("te", "village", "మా ఊరు పేరు నెల్లూరు", "నెల్లూరు"),
+    ("te", "village", "నేను నెల్లూరులో ఉంటాను", "నెల్లూరు"),
+    ("te", "village", "మాది నెల్లూరు", "నెల్లూరు"),
+    ("te", "village", "మా గ్రామం పేరు నెల్లూరు", "నెల్లూరు"),
+    ("te", "village", "మై విలేజ్ ఈజ్ నెల్లూరు", "నెల్లూరు"),       # English said in Telugu mode
+    ("hi", "village", "मेरे गांव का नाम नेल्लोर है", "नेल्लोर"),
+    ("hi", "village", "मैं नेल्लोर से हूँ", "नेल्लोर"),
+    ("hi", "village", "हम नेल्लोर में रहते हैं", "नेल्लोर"),
+    ("hi", "village", "माई विलेज इज नेल्लोर", "नेल्लोर"),
+    ("hi", "village", "मेरे गाव का नाम मेलोर है", "मेलोर"),          # real: गाव without the nasal mark
+    ("te", "village", "కావలిి", "కావలి"),                            # real: vowel sign written twice
+    ("te", "name", "పేరు లక్ష్మిీ", "లక్ష్మి"),                       # real: two different vowel signs
+    ("en", "name", "I am Lakshmi.", "Lakshmi"),
+    ("en", "name", "This is Lakshmi speaking", "Lakshmi"),
+    ("en", "name", "my name is rani okay", "Rani"),
+    ("en", "name", "My name is K Lakshmi", "K Lakshmi"),            # an initial is not a hum
+    ("te", "name", "నేను లక్ష్మి", "లక్ష్మి"),
+    ("te", "name", "మై నేమ్ ఈజ్ లక్ష్మి", "లక్ష్మి"),
+    ("hi", "name", "मैं लक्ष्मी हूँ", "लक्ष्मी"),
+    ("en", "name", "Hmm.", ""),
+    ("te", "name", "హ్మ్", ""),
+])
+def test_value_without_the_words_around_it(lang, field, text, expected):
+    assert form.read_field(field, text, lang)["value"] == expected
+
+
+@pytest.mark.parametrize("lang,text", [("en", "I don't know"), ("te", "తెలియదు"), ("hi", "पता नहीं"), ("te", "గుర్తు లేదు")])
+def test_dont_know_skips_the_field(lang, text):
+    assert form.read_field("village", text, lang)["skip"] is True
+
+
+@pytest.mark.parametrize("lang,field,text,expected", [
+    ("en", "village", "No, it is Kavali", "Kavali"),
+    ("en", "village", "Kavali", "Kavali"),
+    ("en", "village", "Kavali, not Nellore", "Kavali"),
+    ("en", "village", "It is Kavali", "Kavali"),
+    ("en", "name", "No, my name is Sita", "Sita"),
+    ("te", "village", "కాదు, కావలి", "కావలి"),
+    ("hi", "village", "नहीं, कावली", "कावली"),
+    ("hi", "village", "न ही कागदी", "कागदी"),                       # real: "नहीं" heard as "न ही"
+    ("hi", "village", "नहीं ही कावली", "कावली"),                     # real
+    ("en", "phone", "no, nine eight four eight zero one two three four five", "9848012345"),
+    # Not a new value:
+    ("en", "village", "No, that's wrong", ""), ("en", "village", "what?", ""), ("en", "village", "Yes", ""),
+    ("en", "village", "Yes, go ahead", ""), ("en", "village", "hmm", ""), ("en", "village", "say again", ""),
+    ("te", "village", "కాదు తప్పు", ""), ("te", "village", "అవును సరైనది", ""),
+    ("hi", "village", "नहीं गलत है", ""), ("hi", "phone", "हाँ एक दम सही", ""),
+])
+def test_correction_in_the_yes_no_answer(lang, field, text, expected):
+    assert form.correction(field, text, lang)["value"] == expected

@@ -97,13 +97,20 @@ async def form_hear(req: FieldSpeech) -> dict:
         raise HTTPException(400)
     audio = speech_to_text.pcm16_to_float(base64.b64decode(req.pcm))
     heard = await asyncio.to_thread(speech_to_text.transcribe, audio, req.lang)
+    answer = None
     if req.confirm:
-        return {"heard": heard, "answer": form.confirm_answer(heard, req.lang)}
-    out = form.read_field(req.field, heard, req.lang)
+        answer = form.confirm_answer(heard, req.lang)
+        # "No, it's Kavali" / just "Kavali": take the new value and read it back, instead of asking all over again.
+        # Checked after a "yes" too: "It is Kavali" counts as yes by its first words, but it carries a new value.
+        out = form.correction(req.field, heard, req.lang)
+        if not out["value"]:
+            return {"heard": heard, "answer": answer, "value": ""}
+    else:
+        out = form.read_field(req.field, heard, req.lang)
     confirm = None
     if out["value"]:
         confirm = await asyncio.to_thread(_clip, form.confirm_line(req.field, out["value"], req.lang), req.lang)
-    return {"heard": heard, **out, "confirm": confirm}
+    return {"heard": heard, **out, "confirm": confirm, "answer": answer}
 
 
 def with_audio(lines: list[dict], lang: str) -> list[dict]:

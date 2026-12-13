@@ -4,6 +4,7 @@ Speech recognition gets names and numbers wrong more often than ordinary answers
 silently: the page always shows the value, reads it back and lets her confirm, re-record or type it.
 Values are never stored on the server or written to the log.
 """
+import re
 import unicodedata
 
 from . import content, understand
@@ -72,22 +73,78 @@ def spoken_digits(text: str, lang: str) -> str:
     return "".join(out)
 
 
-def _whole_words(text: str) -> str:
-    """Drop broken pieces the recogniser sometimes leaves, like 'ూరు' (a vowel sign with its letter cut off)."""
-    words = text.replace("।", " ").replace(".", " ").replace(",", " ").split()
-    return " ".join(w for w in words if not unicodedata.category(w[0]).startswith("M"))
+def _tokens(text: str) -> list[str]:
+    """Words of what she said, without punctuation or broken pieces the recogniser sometimes leaves, like 'ూరు'
+    (a vowel sign with its letter cut off)."""
+    text = re.sub(r"[.,!?;:।|\"“”()]", " ", text.replace("’", "'"))
+    return [_clean(w) for w in text.split() if not unicodedata.category(w[0]).startswith("M")]
+
+
+def _hum(word: str, lang: str) -> bool:
+    """'umm', 'హ్మ్', 'aaa'. A one-letter word is NOT a hum by itself: 'I am ...', the initial in 'K. Lakshmi'."""
+    fillers = {understand.normalize(f) for f in content.lines()["fillers"][lang]}
+    w = understand.normalize(word)
+    return w in fillers or (len(w) > 2 and len(set(w)) == 1)
+
+
+def _key(word: str) -> str:
+    """For comparing words: the recogniser writes गांव / गाँव / गाव and ज़िला / जिला interchangeably."""
+    return "".join(c for c in word.lower() if c not in "ँं़")
+
+
+def _vowel_sign(c: str) -> bool:
+    return "ా" <= c <= "ౌ" or "ा" <= c <= "ौ"  # Telugu / Devanagari vowel signs (not the virama)
+
+
+def _clean(word: str) -> str:
+    """'కావలిి' -> 'కావలి', 'లక్ష్మిీ' -> 'లక్ష్మి': the recogniser sometimes writes two vowel signs in a row, which
+    no word has. The first one is kept."""
+    out = []
+    for c in word:
+        if out and _vowel_sign(c) and _vowel_sign(out[-1]):
+            continue
+        out.append(c)
+    return "".join(out)
+
+
+def _phrases(items) -> list[tuple[str, ...]]:
+    return sorted({tuple(_key(w) for w in str(p).split()) for p in items}, key=len, reverse=True)
 
 
 def _strip_phrases(text: str, field: str, lang: str) -> str:
-    """Drop 'my name is' / 'my village is' and polite endings, keep the rest as she said it."""
-    words = content.lines()["field_strip"]
-    norm = _whole_words(text)
-    for phrase in sorted(words.get(field, {}).get(lang, []) + words["any"][lang], key=len, reverse=True):
-        if norm.lower().startswith(phrase + " "):  # English: "My name is ..." starts with a capital
-            norm = norm[len(phrase) + 1:]
-        if norm.lower().endswith(" " + phrase):
-            norm = norm[: -len(phrase) - 1]
-    return norm.strip()
+    """'My village name is Nellore' / 'నేను నెల్లూరులో ఉంటాను' / 'मैं नेल्लोर से हूँ' -> the value alone.
+    Lead-in and closing words are removed again and again, but the last word is always kept."""
+    cfg = content.lines()["field_strip"]
+    lead = _phrases(cfg["lead"].get(field, {}).get(lang, []) + cfg["lead"]["any"][lang])
+    tail = _phrases(cfg["tail"].get(field, {}).get(lang, []) + cfg["tail"]["any"][lang])
+    locative = {w.lower() for w in cfg["locative"].get(lang, [])} if field == "village" else set()
+    words = _tokens(text)
+    low = lambda ws: tuple(_key(w) for w in ws)
+    changed = True
+    while changed and len(words) > 1:
+        changed = False
+        for p in lead:  # before the hum check: "I am ..." starts with a one-letter word that is not a hum
+            if len(words) > len(p) and low(words[:len(p)]) == p:
+                words, changed = words[len(p):], True
+                break
+        if changed:
+            continue
+        for p in tail:
+            if len(words) > len(p) and low(words[-len(p):]) == p:
+                words, changed = words[:-len(p)], True
+                if p[-1] in locative and words[-1].endswith("లో") and len(words[-1]) > 3:
+                    words[-1] = words[-1][:-2]  # "నెల్లూరులో ఉంటాను" -> "నెల్లూరు"
+                break
+        if changed:
+            continue
+        if _hum(words[0], lang):
+            words, changed = words[1:], True
+        elif _hum(words[-1], lang):
+            words, changed = words[:-1], True
+    value = " ".join(words).strip()
+    if lang == "en" and value.islower():
+        value = value.title()  # "nellore" -> "Nellore"
+    return value
 
 
 def read_field(field: str, text: str, lang: str) -> dict:
@@ -99,8 +156,44 @@ def read_field(field: str, text: str, lang: str) -> dict:
         if field == "aadhaar4":
             digits = digits[-4:]  # only the last 4 digits are ever kept, even if she says the whole number
         return {"value": digits, "ok": len(digits) == DIGIT_FIELDS[field], "skip": False}
+    if understand.is_filler(text, lang):
+        return {"value": "", "ok": False, "skip": False}
     value = _strip_phrases(text, field, lang)
     return {"value": value, "ok": bool(value), "skip": False}
+
+
+def correction(field: str, text: str, lang: str) -> dict:
+    """Her answer to 'Is this right?' may carry the right value: 'No, it's Kavali' / 'కాదు, కావలి' / just 'Kavali'.
+    Returns read_field's result, or an empty value when there is no new value in it ('No, that's wrong', 'what?')."""
+    none = {"value": "", "ok": False, "skip": False}
+    l = content.lines()
+    lead = _phrases(l["confirm_lead"][lang] + l["yes_words"][lang] + l["no_words"][lang])
+    words = _tokens(text)
+    if words and understand.normalize(words[0]) in {understand.normalize(w) for w in l["strong_yes"][lang]}:
+        return none  # "Yes, go ahead" is a yes, not the village "Go Ahead"
+    changed = True
+    while changed and words:
+        changed = False
+        if _hum(words[0], lang):
+            words, changed = words[1:], True
+            continue
+        for p in lead:
+            if len(words) >= len(p) and tuple(_key(w) for w in words[:len(p)]) == p:
+                words, changed = words[len(p):], True
+                break
+    if lang == "en" and "not" in (low := [w.lower() for w in words]) and low.index("not") > 0:
+        words = words[:low.index("not")]  # "Kavali, not Nellore" -> "Kavali"
+    if not words:
+        return none
+    out = read_field(field, " ".join(words), lang)
+    if out["skip"] or not out["value"]:
+        return none
+    if field in DIGIT_FIELDS:
+        return out if len(out["value"]) >= 3 else none  # "हाँ एक दम सही" is not the number 1
+    junk = {_key(str(w)) for w in l["not_a_value"][lang]}
+    if all(_key(w) in junk for w in _tokens(out["value"])):
+        return none
+    return out
 
 
 def spoken_value(field: str, value: str, lang: str) -> str:

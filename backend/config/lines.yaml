@@ -476,23 +476,67 @@ fill_done:
   hi: "ठीक है, आपका पत्र तैयार है। प्रिंट बटन दबाइए।"
   en: "Okay, your letter is ready. Press the Print button."
 skip_words:
-  te: [వద్దు, వద్దండి, వదిలేయండి, వదిలేయి, స్కిప్]
-  hi: [छोड़ो, छोड़िए, छोड़ दो, रहने दो, स्किप]
-  en: [skip, skip it, leave it, next one, not now]
-# Said around the value ("my name is ...", "... ji"): removed so only the value goes in the box.
+  te: [వద్దు, వద్దండి, వదిలేయండి, వదిలేయి, స్కిప్, తెలియదు, తెలీదు, గుర్తులేదు, గుర్తు లేదు]
+  hi: [छोड़ो, छोड़िए, छोड़ दो, रहने दो, स्किप, पता नहीं, मालूम नहीं, याद नहीं]
+  en: [skip, skip it, leave it, next one, not now, "i don't know", "don't know", "dont know", no idea, "i don't remember"]
+# Said around the value ("my name is ...", "... ji"): removed so only the value goes in the box. Whole words,
+# removed again and again from the start (lead) and the end (tail), but never the last word. Spoken English inside
+# Telugu / Hindi is written in that script by the recogniser ("మై విలేజ్ ఈజ్"), so those are listed too.
 field_strip:
-  any:
-    te: [అండి, అమ్మా, గారు]
-    hi: [जी, है, हैं, हूँ, हूं]
-    en: [ji, please, sir, madam]
-  name:
-    te: [నా పేరు, నాపేరు, పేరు]
-    hi: [मेरा नाम, नाम]
-    en: [my name is, name is, i am, "i'm", this is, it is, "it's"]
-  village:
-    te: [మా ఊరు, మా గ్రామం, నా ఊరు, మా వార్డు, ఊరు, గ్రామం]
-    hi: [मेरा गांव, मेरा गाँव, हमारा गांव, हमारा गाँव, गांव, गाँव, वार्ड]
-    en: [my village is, village is, i live in, i am from, "i'm from", my ward is, ward, village, from]
+  lead:
+    any:
+      te: [అండి, అమ్మా, సరే, ఆ, అ]
+      hi: [जी, अच्छा, ठीक है]
+      en: [okay, ok, so, well, "yes", yeah, sure, "it's", it is, its]
+    name:
+      te: [నా పేరు, నాపేరు, నా పేరు ఏంటంటే, మా అమ్మ పేరు, పేరు, నేను, నా నేమ్, మై నేమ్ ఈజ్, మై నేమ్ ఇస్, మై నేమ్, నేమ్]
+      hi: [मेरा नाम, मेरा नाम है, नाम, मैं, माई नेम इज, माई नेम इज़, माय नेम इज, माय नेम इज़, माई नेम, माय नेम, नेम]
+      en: [my name is, "my name's", my name, the name is, name is, name, i am, "i'm", im, this is, myself, call me, me]
+    village:
+      te: [మా ఊరి పేరు, మా ఊరు పేరు, నా ఊరి పేరు, నా ఊరు పేరు, ఊరి పేరు, ఊరు పేరు, మా గ్రామం పేరు, నా గ్రామం పేరు,
+           గ్రామం పేరు, మా ఊరు, నా ఊరు, మా గ్రామం, నా గ్రామం, మా వార్డు, మా విలేజ్, నా విలేజ్, మాది, మేము, నేను,
+           ఊరు, గ్రామం, మై విలేజ్ ఈజ్, మై విలేజ్ ఇస్, మై విలేజ్, విలేజ్, పేరు]
+      hi: [मेरे गांव का नाम, मेरे गाँव का नाम, हमारे गांव का नाम, हमारे गाँव का नाम, गांव का नाम, गाँव का नाम, मेरा गांव,
+           मेरा गाँव, हमारा गांव, हमारा गाँव, मैं, हम, गांव, गाँव, वार्ड, माई विलेज इज, माई विलेज इज़, माय विलेज इज,
+           माई विलेज, माय विलेज, विलेज, नाम, है]
+      en: [my village name is, "my village's name is", the village name is, village name is, name of my village is,
+           my village is, "my village's", my village, the village is, village is, village name, i live in, we live in,
+           i stay in, we stay in, i am from, "i'm from", im from, we are from, "we're from", i come from, my town is,
+           my place is, my ward is, ward, village, town, from, in, is]
+  tail:
+    any:
+      te: [అండి, అమ్మా, గారు, సార్, అండీ]
+      hi: [जी, है, हैं, हूँ, हूं, है जी]
+      en: [ji, please, sir, madam, thank you, thanks, okay, ok]
+    name:
+      te: [అని, అంటారు, అని అంటారు, అని పిలుస్తారు, ని]
+      hi: [बोलते हैं, कहते हैं, नाम है, है मेरा नाम]
+      en: [speaking, here, is my name, "that's my name", is the name]
+    village:
+      te: [లో ఉంటాను, లో ఉంటాం, లో ఉంటున్నాను, లో ఉంటున్నాం, ఉంటాను, ఉంటాం, ఉంటున్నాను, ఉంటున్నాం, ఉంటాము,
+           మా ఊరు, గ్రామం, ఊరు, విలేజ్, జిల్లా]
+      hi: [में रहती हूँ, में रहती हूं, में रहता हूँ, में रहता हूं, में रहते हैं, रहती हूँ, रहती हूं, रहता हूँ, रहता हूं,
+           रहते हैं, से हूँ, से हूं, से हैं, से, गांव, गाँव, विलेज, जिला, ज़िला]
+      en: [village, town, district, is my village, is the village, "that's my village"]
+  # "నెల్లూరులో ఉంటాను": after a "live" word is removed, "లో" (in) is cut off the place name too.
+  locative:
+    te: [ఉంటాను, ఉంటాం, ఉంటున్నాను, ఉంటున్నాం, ఉంటాము]
+# Before a new value in "Is this right?" ("No, it's Kavali" / "కాదు, కావలి"): these are not the value.
+confirm_lead:
+  te: [తప్పు, సరి కాదు, సరికాదు, కాదండి, కాదు కాదు, లేదు లేదు, అది కాదు]
+  hi: [गलत, ग़लत, गलत है, सही नहीं, नहीं नहीं, वो नहीं, यह नहीं, न ही, ना ही, नहीं जी, नहीं ही, ही]
+  en: [wrong, "that's wrong", "it's wrong", "that's not right", not right, incorrect, no no, not that, "it's not"]
+# A clear yes first: whatever follows is not a new value ("Yes, go ahead").
+strong_yes:
+  te: [అవును, ఔను, అవునండి, అవునమ్మా, సరే, హా, హాఁ, కరెక్ట్, సరైనది, ఓకే]
+  hi: [हाँ, हां, हा, जी, ठीक, सही, बिल्कुल, ओके]
+  en: ["yes", yeah, yep, yup, correct, right, okay, ok, sure, exactly, perfect, fine, good]
+# Never a correction by itself ("No, that's wrong", "what?").
+not_a_value:
+  te: [అది, ఇది, తప్పు, సరి, సరైనది, కాదు, లేదు, ఏంటి, ఏమిటి, ఏంటండి, పేరు, ఊరు, అని, నంబర్, అవును, సరే, మళ్ళీ]
+  hi: [यह, ये, वह, वो, गलत, ग़लत, सही, नहीं, है, क्या, नाम, गांव, गाँव, नंबर, हाँ, हां, फिर, दोबारा]
+  en: [that, "that's", thats, is, it, "it's", its, wrong, not, right, correct, incorrect, "no", "yes", what, the, name,
+       village, number, this, sorry, again, okay, ok, one, more, time, please, say, repeat]
 # "Is this right?" answers: one short word, often mis-written by speech recognition (found with our voice tests).
 confirm_heard_as:
   te: {"ఏదు": "no", "లేదూ": "no", "అవునూ": "yes", "ఔనూ": "yes"}
