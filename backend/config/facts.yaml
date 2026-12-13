@@ -197,9 +197,10 @@ fingerprint_ok:
     en: "Does your fingerprint work? Say yes or no."
   values:
     "yes":
-      te: [వేలిముద్ర పడుతుంది, సరిగ్గా పడుతుంది, పడుతుంది]
-      hi: [अंगूठा लगता है, ठीक से लगता, लग जाता है]
-      en: [fingerprint works, it works, thumb works, works fine]
+      te: [వేలిముద్ర పడుతుంది, సరిగ్గా పడుతుంది, పడుతుంది, వేలిముద్ర పడుతోంది, వేలిముద్ర సరిగ్గానే పడుతోంది]
+      hi: [अंगूठा लगता है, ठीक से लगता, लग जाता है, अंगूठा लग रहा है, अंगूठा ठीक लगता है]
+      en: [fingerprint works, it works, thumb works, works fine, fingerprint is working, fingerprint is fine,
+           fingerprint is working fine]
     "no":
       te: [వేలిముద్ర పడటం లేదు, పడటం లేదు, వేలిముద్రలు పడవు, పడదు, బయోమెట్రిక్ పడటం లేదు, రావడం లేదు వేలిముద్ర, అరిగిపోయాయి]
       hi: [अंगूठा नहीं लगता, नहीं लगता, नहीं लग रहा, निशान नहीं आता, घिस गए]

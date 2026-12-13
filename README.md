@@ -90,6 +90,11 @@ Browser (React)                              One Docker container (Python, FastA
   her to get it checked first. If a second reason also fits, the result lists it under "Also check".
 - **English subtitles** (top bar, or `?subs=1`) under every Telugu / Hindi line, for judges, helpers and officials.
 - **Officer view** (`#/officer`): why pensions are stuck at this centre, by reason and area, follow-ups due, CSV export.
+- **Privacy**: her name and numbers of 4+ digits are hidden in the conversation log; conversations are deleted after
+  `KEEP_DAYS` (default 30), cases stay (they hold no personal data). The log and officer view are open only on this
+  laptop by default (`BIND=127.0.0.1`); set `OFFICER_PIN` before opening them to other devices. The PIN is a simple
+  shared PIN, not user accounts. The case number is for this help centre only and is **not** sent to the government.
+- **Audit**: `docs/AUDIT.md` lists the weaknesses we found in our own app, what we fixed, and what we could not.
   No names, Aadhaar, bank or phone numbers are stored. "Show sample data" fills it with clearly labelled sample cases.
   Set the centre's name with `AREA=...`.
 
@@ -128,7 +133,7 @@ Every fixed reply is turned into audio at build time, so it plays instantly. Eac
 | Choice | Measured | Rejected alternatives (measured) |
 |---|---|---|
 | IndicConformer te/hi ONNX int8 | 6% characters wrong; 0.3-0.5 s per short answer | Whisper small: wrong script, 44 s · Whisper large-v3-turbo: 11 s, 33% wrong · Vosk Telugu: 81% wrong |
-| Keywords + semantic layer for understanding | On 20 fresh held-out sentences: facts found 70% → 87% (keywords alone → with the semantic layer); about 20 ms per sentence. 452 automated tests pass; all 166 cases in `scripts/run_test_cases.py` pass | Local LLMs (Qwen 2.5 1.5B / 3B): 7-14 s, 1-4 of 10 facts right |
+| Keywords + semantic layer for understanding | On 20 fresh held-out sentences: facts found 70% → 87% (keywords alone → with the semantic layer) with 0 wrong facts (was 3 before the 13 Dec audit, see docs/AUDIT.md); about 20 ms per sentence. 494 automated tests pass; all 166 cases in `scripts/run_test_cases.py` pass | Local LLMs (Qwen 2.5 1.5B / 3B): 7-14 s, 1-4 of 10 facts right |
 | Piper voices | 0.1-0.3 s per sentence; 97-98% heard back correctly | Indic Parler-TTS / AI4Bharat originals need a Hugging Face login |
 
 ## Tests

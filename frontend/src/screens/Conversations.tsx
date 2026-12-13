@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { type Lang, en, t } from "../i18n";
 import { LANG_NAME, locale } from "../i18n";
+import { askPinAgain, staffFetch } from "../staff";
 
 type Title = { te: string; hi: string; en: string } | null;
 type Session = { id: string; lang: string; started_at: number; demo: number; title: Title; turns: number; avg_reply_ms: number | null };
@@ -11,9 +12,14 @@ export default function Conversations({ lang }: { lang: Lang }) {
   const [open, setOpen] = useState<string | null>(() => new URLSearchParams(location.hash.split("?")[1] ?? "").get("open"));
   const [turns, setTurns] = useState<Turn[]>([]);
 
-  useEffect(() => { fetch("/api/conversations").then((r) => r.json()).then(setSessions).catch(() => setSessions([])); }, []);
+  const [locked, setLocked] = useState(false);
+  const loadList = () => staffFetch("/api/conversations").then((r) => {
+    setLocked(r.status === 401);
+    return r.ok ? r.json().then(setSessions) : setSessions([]);
+  }).catch(() => setSessions([]));
+  useEffect(() => { loadList(); }, []);
   useEffect(() => {
-    if (open) fetch(`/api/conversations/${open}`).then((r) => r.json()).then(setTurns);
+    if (open) staffFetch(`/api/conversations/${open}`).then((r) => (r.ok ? r.json() : [])).then(setTurns);
   }, [open]);
 
   return (
@@ -21,6 +27,8 @@ export default function Conversations({ lang }: { lang: Lang }) {
       <a className="btn back-home" href="#/">← {t("backHome", lang)}<small>{en("backHome")}</small></a>
       <h1>{t("conversations", lang)}<span className="en">{en("conversations")}</span></h1>
       <p className="muted">{t("storedNote", lang)}<span className="en">{en("storedNote")}</span></p>
+      {locked && <p>{t("pinNeeded", lang)}<span className="en">{en("pinNeeded")}</span>{" "}
+        <button className="btn" onClick={() => { askPinAgain(); loadList(); }}>{t("enterPin", lang)}<small>{en("enterPin")}</small></button></p>}
       {sessions === null && <p className="muted">…</p>}
       {sessions?.length === 0 && <p className="empty">{t("noConversations", lang)}<span className="en">{en("noConversations")}</span></p>}
       <ul className="convo-list">

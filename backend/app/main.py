@@ -6,18 +6,19 @@ understanding -> rules -> reply lines with pre-made audio. Every turn is logged 
 import asyncio
 import base64
 import csv
+import hmac
 import io
 import logging
 import time
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, HTTPException, Response, WebSocket, WebSocketDisconnect
+from fastapi import Depends, FastAPI, Header, HTTPException, Response, WebSocket, WebSocketDisconnect
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from . import content, form, semantic, speech_to_text, storage, text_to_speech
 from .conversation import Conversation, Reply
-from .settings import APP_VOICE, AUDIO_CACHE_DIR, DEMO_VOICE, LANGUAGES, MODEL_THREADS, STATIC_DIR
+from .settings import APP_VOICE, AUDIO_CACHE_DIR, DEMO_VOICE, LANGUAGES, MODEL_THREADS, OFFICER_PIN, STATIC_DIR
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("bolo-sarkar")
@@ -31,9 +32,26 @@ async def lifespan(_: FastAPI):
     for lang in LANGUAGES:  # load the voices now so the first live sentence is fast
         await asyncio.to_thread(text_to_speech.ensure_clip, content.lines()["greeting"][lang], APP_VOICE[lang])
     storage.db()
+    forget = asyncio.create_task(_forget_old_daily())
     state["ready"] = True
     log.info("ready on http://localhost:8000 (model threads: %d)", MODEL_THREADS)
     yield
+    forget.cancel()
+
+
+async def _forget_old_daily() -> None:
+    """Delete old conversations at start-up and then once a day (KEEP_DAYS)."""
+    while True:
+        n = await asyncio.to_thread(storage.forget_old)
+        if n:
+            log.info("deleted %d conversations older than the keep period", n)
+        await asyncio.sleep(86400)
+
+
+def staff_only(x_officer_pin: str = Header(default="")) -> None:
+    """The conversation log and the officer view need the staff PIN when OFFICER_PIN is set."""
+    if OFFICER_PIN and not hmac.compare_digest(x_officer_pin.encode(), OFFICER_PIN.encode()):
+        raise HTTPException(401, "staff PIN needed")
 
 
 app = FastAPI(title="Bolo-Sarkar", lifespan=lifespan)
@@ -41,7 +59,7 @@ app = FastAPI(title="Bolo-Sarkar", lifespan=lifespan)
 
 @app.get("/api/health")
 def health() -> dict:
-    return {"ready": state["ready"], "languages": LANGUAGES, "model_threads": MODEL_THREADS}
+    return {"ready": state["ready"], "languages": LANGUAGES, "model_threads": MODEL_THREADS, "staff_pin": bool(OFFICER_PIN)}
 
 
 @app.get("/api/demo/{lang}")
@@ -54,7 +72,7 @@ def demo(lang: str) -> dict:
     return {"opening": clip(case["opening"]), "answers": {k: clip(v) for k, v in case["answers"].items()}}
 
 
-@app.get("/api/conversations")
+@app.get("/api/conversations", dependencies=[Depends(staff_only)])
 def conversations() -> list[dict]:
     """Each session with its diagnosis title in Telugu, Hindi and English, so the page can show the chosen language."""
     rules = content.rules()
@@ -62,7 +80,7 @@ def conversations() -> list[dict]:
     return [{**s, "title": titles.get(s["reason_id"])} for s in storage.list_sessions()]
 
 
-@app.get("/api/conversations/{session_id}")
+@app.get("/api/conversations/{session_id}", dependencies=[Depends(staff_only)])
 def conversation_turns(session_id: str) -> list[dict]:
     return storage.get_turns(session_id)
 
@@ -139,7 +157,7 @@ def with_audio(lines: list[dict], lang: str) -> list[dict]:
     return [{**l, "audio": f"/audio/{text_to_speech.ensure_clip(l['text'], APP_VOICE[lang])}"} for l in lines]
 
 
-@app.get("/api/officer/summary")
+@app.get("/api/officer/summary", dependencies=[Depends(staff_only)])
 def officer_summary() -> dict:
     """Why pensions are stuck here: counts by reason, area and pension type, plus follow-ups due."""
     rules = content.rules()
@@ -151,14 +169,14 @@ class CaseStatus(BaseModel):
     status: str
 
 
-@app.post("/api/officer/cases/{case_id}")
+@app.post("/api/officer/cases/{case_id}", dependencies=[Depends(staff_only)])
 def officer_set_status(case_id: str, body: CaseStatus) -> dict:
     if body.status not in ("open", "resolved") or not storage.set_status(case_id, body.status):
         raise HTTPException(404)
     return {"ok": True}
 
 
-@app.get("/api/officer/cases.csv")
+@app.get("/api/officer/cases.csv", dependencies=[Depends(staff_only)])
 def officer_csv() -> Response:
     rows = storage.all_cases()
     cols = ["id", "created", "area", "lang", "pension_type", "reason_id", "likely", "follow_up", "status", "sample"]
@@ -173,12 +191,12 @@ def officer_csv() -> Response:
                     headers={"Content-Disposition": "attachment; filename=bolo-sarkar-cases.csv"})
 
 
-@app.post("/api/officer/sample")
+@app.post("/api/officer/sample", dependencies=[Depends(staff_only)])
 def officer_add_sample() -> dict:
     return {"added": storage.add_sample()}
 
 
-@app.delete("/api/officer/sample")
+@app.delete("/api/officer/sample", dependencies=[Depends(staff_only)])
 def officer_clear_sample() -> dict:
     storage.clear_sample()
     return {"ok": True}
@@ -198,7 +216,7 @@ async def voice(ws: WebSocket) -> None:
             return
         reply_ms = int((time.perf_counter() - started) * 1000) if started else None
         for l in reply.lines:
-            storage.add_turn(session, "app", l["text"], l["en"], convo.facts, None, None)
+            storage.add_turn(session, "app", l["text"], l["en"], convo.facts, None, None, name=convo.name)
         if reply.result:
             storage.finish(session, reply.result["reason_id"], reply.result["title"]["en"])
             if "case" not in reply.result:  # once per answer, even if she says "repeat" afterwards
@@ -237,7 +255,7 @@ async def voice(ws: WebSocket) -> None:
                 # interrupted: she spoke over the app before its last line (the app may carry on: see hear)
                 reply = await asyncio.to_thread(convo.hear, text, bool(msg.get("interrupted")))
                 storage.add_turn(session, "user", text, "", convo.facts, stt_ms,
-                                 int((time.perf_counter() - started) * 1000))
+                                 int((time.perf_counter() - started) * 1000), name=convo.name)
                 await send(reply, turn, heard=text, stt_ms=stt_ms, started=started)
     except WebSocketDisconnect:
         pass

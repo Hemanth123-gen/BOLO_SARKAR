@@ -32,6 +32,11 @@ NEEDS_WORD = {"problem": ("పెన్షన్", "పింఛన్", "డబ
               "moved": ("మార", "వచ్చా", "వచ్చేశా", "షిఫ్ట్", "కొత్త ఊర", "आ गय", "आ गई", "शिफ्ट", "बदल", "चले गए", "चली गई", "चला गया", "चली",
                         "mov", "shift", "came", "chang", "new village", "new town", "relocat")}
 
+# Some values need their own word. Audit 13 Dec: an age alone was read as the old-age pension, and in Telugu a
+# 58-year-old got the final answer "not sixty yet" without being asked which pension.
+VALUE_NEEDS_WORD = {"pension_type=old_age": ("వృద్ధ", "ముసలి", "పెద్దవాళ్ళ", "ఓల్డ్", "వృద్ధాప్య", "वृद्ध", "बुढ़ाप",
+                                             "बूढ़", "बुजुर्ग", "ओल्ड", "old", "aged", "elder", "senior")}
+
 _state: dict = {}
 
 
@@ -168,6 +173,8 @@ def find(text: str, skip: set[str] = frozenset()) -> dict[str, str]:
         fact, value = label.split("=", 1)
         if fact in NEEDS_WORD and not any(w in text for w in NEEDS_WORD[fact]):
             continue
+        if label in VALUE_NEEDS_WORD and not any(w in text for w in VALUE_NEEDS_WORD[label]):
+            continue  # "నా వయసు యాభై ఎనిమిది": an age alone is not the old-age pension (she may be a widow)
         if value == "yes" and _negated_around(text, piece):
             continue  # meaning models often miss a "not": "fingerprint is NOT captured" is never a yes
         if fact not in skip:

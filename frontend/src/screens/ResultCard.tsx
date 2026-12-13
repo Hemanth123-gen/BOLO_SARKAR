@@ -51,6 +51,7 @@ export default function ResultCard({ lang, result, onNew }: { lang: Lang; result
         <div className="case-id">
           <span>{t("caseId", lang)}: <b>{result.case.id}</b></span>
           <span>{t("followUp", lang)}: <b>{new Date(result.case.follow_up).toLocaleDateString(lang === "en" ? "en-IN" : `${lang}-IN`)}</b></span>
+          <small className="case-note">{t("caseNote", lang)}{lang !== "en" && <span className="en">{en("caseNote")}</span>}</small>
         </div>
       )}
 

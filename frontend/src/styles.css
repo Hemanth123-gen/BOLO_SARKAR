@@ -286,6 +286,8 @@ a { color: inherit; }
 .also ul { margin: 6px 0 0; padding-left: 20px; }
 .case-id { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 16px; padding: 10px 12px; border-radius: 12px; background: var(--brand-soft); font-size: 0.95rem; }
 .case-id b { font-family: "Noto Sans", sans-serif; }
+.case-id .case-note { flex-basis: 100%; color: var(--muted, #555); font-size: 0.88rem; line-height: 1.4; }
+.case-id .case-note .en { display: block; }
 
 .officer { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); }
 .officer h3 { margin: 22px 0 8px; font-size: 1.05rem; }

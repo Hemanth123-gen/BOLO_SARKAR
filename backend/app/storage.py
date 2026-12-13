@@ -1,7 +1,8 @@
 """SQLite storage: every conversation turn (Conversations page) and every finished case (officer dashboard).
 
 Privacy: no names, Aadhaar, bank or phone numbers are stored. A case keeps only the reason, the pension type,
-the language, the area of this centre, the follow-up date and its status.
+the language, the area of this centre, the follow-up date and its status. In the conversation log, numbers of 4+
+digits and her name are hidden, and conversations are deleted after KEEP_DAYS days.
 """
 import json
 import random
@@ -11,7 +12,7 @@ import threading
 import time
 import uuid
 
-from .settings import AREA, DATA_DIR
+from .settings import AREA, DATA_DIR, KEEP_DAYS
 
 FOLLOW_UP_DAYS = 15
 
@@ -76,10 +77,19 @@ def hide_numbers(text: str) -> str:
     return " ".join(out)
 
 
+def hide_name(text: str, name: str | None) -> str:
+    """Her name never goes into the log: "నా పేరు లక్ష్మి" -> "నా పేరు [name]" (also in the app's greeting back)."""
+    if not name or not text:
+        return text
+    import re
+    return re.sub(re.escape(name), "[name]", text, flags=re.IGNORECASE)
+
+
 def add_turn(session_id: str, speaker: str, text: str, en: str = "", facts: dict | None = None,
-             stt_ms: int | None = None, reply_ms: int | None = None) -> None:
+             stt_ms: int | None = None, reply_ms: int | None = None, name: str | None = None) -> None:
     if speaker == "user":
         text = hide_numbers(text)
+    text, en = hide_name(text, name), hide_name(en, name)
     with _lock:
         db().execute(
             "INSERT INTO turns (session_id, at, speaker, text, en, facts, stt_ms, reply_ms) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
@@ -104,6 +114,20 @@ def list_sessions(limit: int = 50) -> list[dict]:
     return [dict(r) for r in rows]
 
 
+def forget_old(days: int = KEEP_DAYS) -> int:
+    """Delete conversations older than `days` (what she said, and the app's replies). Cases stay: they hold no
+    personal data and the officer needs them for follow-ups. Returns how many conversations were deleted."""
+    if days <= 0:
+        return 0
+    cutoff = time.time() - days * 86400
+    with _lock:
+        old = [r[0] for r in db().execute("SELECT id FROM sessions WHERE started_at < ?", (cutoff,)).fetchall()]
+        db().executemany("DELETE FROM turns WHERE session_id = ?", [(s,) for s in old])
+        db().execute("DELETE FROM sessions WHERE started_at < ?", (cutoff,))
+        db().commit()
+    return len(old)
+
+
 def get_turns(session_id: str) -> list[dict]:
     rows = db().execute("SELECT * FROM turns WHERE session_id = ? ORDER BY id", (session_id,)).fetchall()
     return [{**dict(r), "facts": json.loads(r["facts"] or "{}")} for r in rows]
@@ -119,13 +143,18 @@ def new_case(session_id: str, lang: str, result: dict, demo: bool = False) -> di
     """A finished conversation becomes a case with a follow-up date. Returns {"id", "follow_up"} for the page."""
     now = time.time()
     follow_up = now + FOLLOW_UP_DAYS * 86400
-    cid = _case_id()
     with _lock:
-        db().execute(
-            "INSERT INTO cases (id, session_id, created_at, lang, area, pension_type, reason_id, likely, follow_up, demo)"
-            " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-            (cid, session_id, now, lang, AREA, result.get("facts", {}).get("pension_type", "unknown"),
-             result["reason_id"], int(bool(result.get("likely"))), follow_up, int(demo)))
+        for _ in range(5):  # a clash of two random ids is very rare: then simply take another one
+            cid = _case_id()
+            try:
+                db().execute(
+                    "INSERT INTO cases (id, session_id, created_at, lang, area, pension_type, reason_id, likely,"
+                    " follow_up, demo) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    (cid, session_id, now, lang, AREA, result.get("facts", {}).get("pension_type", "unknown"),
+                     result["reason_id"], int(bool(result.get("likely"))), follow_up, int(demo)))
+                break
+            except sqlite3.IntegrityError:
+                continue
         db().commit()
     return {"id": cid, "follow_up": time.strftime("%Y-%m-%d", time.localtime(follow_up))}
 

@@ -209,6 +209,57 @@ name_markers:
   hi: [मेरा नाम, मेरा नाम है]
   en: [my name is, "my name's", this is]
 name_trailers: [అని, అండి, గారు, గారి, है, हूँ, जी, here, speaking]
+# Never a name after "my name is" (audit: "my name is spelled wrong in the list" -> "Hello Spelled").
+not_a_name: [spelled, spelt, written, wrong, missing, not, also, in, "on", there, removed, deleted, changed, correct,
+             incorrect, listed, registered, mentioned, printed, different, same, the, a, తప్పు, తప్పుగా, లేదు, गलत, ग़लत,
+             नहीं, गायब, लिस्ट]
+
+# Said instead of social.privacy when the optional cloud reply is switched on (ANTHROPIC_API_KEY set): must stay TRUE.
+privacy_cloud:
+  te: "మీ ఆధార్, బ్యాంక్ నంబర్లు నాకు అవసరం లేదు. మీ పెన్షన్ వివరాలు ఈ కంప్యూటర్‌లోనే ఉంటాయి. కొన్ని మాటలకు జవాబు కోసం ఒక్క వాక్యం మాత్రమే, నంబర్లు మరియు పేరు తీసేసి, ఇంటర్నెట్‌కి వెళ్ళవచ్చు."
+  hi: "मुझे आपका आधार या बैंक नंबर नहीं चाहिए। आपकी पेंशन की बातें इसी कंप्यूटर पर रहती हैं। कुछ बातों के जवाब के लिए सिर्फ़ एक वाक्य, नंबर और नाम हटाकर, इंटरनेट पर जा सकता है।"
+  en: "I don't need your Aadhaar or bank numbers. Your pension details stay on this computer. For some small talk, one sentence may go to the internet, with numbers and your name removed."
+
+# ---- Audit 13 Dec (docs/AUDIT.md): checks on what was understood ----
+# She corrects something she told us earlier.
+correction_words:
+  te: [క్షమించండి, సారీ, అసలు, కాదు కాదు, తప్పు చెప్పాను, పొరపాటు]
+  hi: [माफ़, माफ, सॉरी, असल में, दरअसल, गलत बोला, ग़लत बोला, नहीं नहीं]
+  en: [sorry, actually, i mean, no wait, wait, correction, i made a mistake, i was wrong, not that]
+# Takes back "widow": her husband is alive.
+husband_alive:
+  te: [భర్త బతికే ఉన్నారు, భర్త బ్రతికే ఉన్నారు, ఆయన బతికే ఉన్నారు, భర్త ఉన్నారు, భర్త చనిపోలేదు]
+  hi: [पति ज़िंदा, पति जिंदा, पति जीवित, पति हैं, पति नहीं मरे, पति की मौत नहीं]
+  en: [husband is alive, husband is living, husband is not dead, "husband isn't dead", husband did not die,
+       "husband didn't die", husband is still alive]
+# Relatives (not her husband: "my husband died" is HER widow pension). A pension type in a part of the sentence
+# about one of them is that person's pension, when someone else gets a pension.
+relatives:
+  te: [అత్త, అత్తగారు, అత్తయ్య, అమ్మ, అమ్మకి, నాన్న, మామ, మామగారు, కొడుకు, కూతురు, అన్న, తమ్ముడు, అక్క, చెల్లి,
+       అవ్వ, నానమ్మ, అమ్మమ్మ, తాత, వదిన, మరిది, బావ, అల్లుడు, కోడలు]
+  hi: [सास, ससुर, माँ, मां, माता, पिता, पापा, बेटा, बेटी, भाई, बहन, दादी, नानी, दादा, नाना, देवर, जेठ, भाभी, बहू]
+  en: [mother, mother in law, "mother-in-law", father, "father-in-law", father in law, son, daughter, brother,
+       sister, grandmother, grandfather, aunt, uncle, "brother-in-law", "sister-in-law", "daughter-in-law", neighbour, neighbor]
+# Where one part of a sentence ends and the next begins (speech-to-text often has no commas: then it is one part).
+clause_split: '[,.;!?।]| and | but | और | लेकिन | पर | కానీ | మరియు '
+# "No one else gets a pension": the yes-phrase inside it is a no.
+nobody_words:
+  te: [ఎవరికీ లేదు, ఎవరికీ రాదు, ఇంకెవరికీ లేదు, ఇంకెవరికీ]
+  hi: [किसी को नहीं, किसी और को नहीं, कोई नहीं, किसी को भी नहीं]
+  en: [no one, nobody, noone, none of us, no other, not anyone, "doesn't anyone"]
+# "The office said nothing" (office_said=none) only counts with a word about the office or a reason.
+office_none_needs:
+  te: [చెప్పలేదు, చెప్పరు, తెలియదు, తెలీదు, వెళ్ళలేదు, కారణం, ఆఫీసు, సచివాలయ]
+  hi: [बताया, बताई, बताते, कहा, कहते, पता, मालूम, नहीं गई, नहीं गया, कारण, वजह, दफ़्तर, दफ्तर, सचिवालय]
+  en: [said, say, told, tell, reason, know, did not go, "didn't go", went, office, secretariat]
+# "I am NOT a widow": a negation just before the type word (en / hi), or a "not / am not" right after it (te / hi).
+denial:
+  skip: [a, an, any, the, have, has, had, am, is, was, really, actually, kind, of, एक, कोई]
+  before: [not, "no", never, "isn't", "wasn't", "don't", "doesn't", nahi, नहीं, नही, न]
+  after:
+    te: [కాదు, కాను, కాదండి, కాదమ్మా, కాదు కాదు]
+    hi: [नहीं, नही]
+  hi_copula: [हूँ, हूं, है, हैं, थी, था]
 
 # Common ways speech recognition mis-writes key words (found by testing). Replaced before matching.
 heard_as:
@@ -282,6 +333,16 @@ other_schemes:
        farmer money, pm kisan, kisan, aarogyasri, ayushman, health card, gas cylinder, scholarship, fee reimbursement,
        loan, caste certificate, nrega]
 pension_words: [పెన్షన్, పింఛన్, పింఛను, पेंशन, पेन्शन, pension]
+
+# Audit 1.9: "when will I get my SALARY", "how much is my electricity BILL", "బస్సు ఎప్పుడు వస్తుంది" got pension
+# answers. An amount / payment-day answer needs a pension word, or a short question with none of these other topics.
+other_topics:
+  te: [జీతం, జీతాలు, బస్సు, బస్, బిల్లు, కరెంట్ బిల్లు, బ్యాంక్ బ్యాలెన్స్, బ్యాలెన్స్, బియ్యం, గ్యాస్, స్కూల్, బడి, రైలు,
+       వాతావరణం, వర్షం, సినిమా, మ్యాచ్, ధర, రేటు, లోన్, అప్పు]
+  hi: [तनख्वाह, तनख़्वाह, सैलरी, वेतन, बस स्टैंड, बस स्टॉप, बिल, बिजली का बिल, बैलेंस, चावल, गैस, स्कूल, ट्रेन, मौसम, बारिश, फिल्म,
+       मैच, भाव, लोन, कर्ज़, कर्ज]
+  en: [salary, wage, wages, bus, bill, bills, balance, rice, gas, school, train, weather, rain, movie, cricket match, price,
+       loan, fees, ticket, rent, electricity bill, in the bank, my bank account]
 
 # Everyday questions to the app, recognised by these word pieces (exact, so speech-to-text slips in the rest of the
 # sentence don't matter: "పేరేంటి" is often heard as "పేరెంట్", "ఏంటి" as "ఏంట"). Answered with social.<key>, then the

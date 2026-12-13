@@ -10,6 +10,8 @@ services:
       # Optional. Leave empty: the app detects the CPU limit itself. See .env.example.
       MODEL_THREADS: ${MODEL_THREADS:-}
       SPEECH_LENGTH_SCALE: ${SPEECH_LENGTH_SCALE:-1.15}
+      KEEP_DAYS: ${KEEP_DAYS:-30}
+      OFFICER_PIN: ${OFFICER_PIN:-}
       AREA: ${AREA:-This centre}
       SEMANTIC: ${SEMANTIC:-on}
       # Optional cloud fallback for small talk. Empty key = fully offline (the default).

@@ -6,6 +6,7 @@
 A local LLM was tested and rejected: 7-14 s per answer and only 1-4 of 10 facts right. Short phrases (like "ఉంది", "है") only count as an answer to the
 question that was just asked, so they cannot set unrelated facts by accident.
 """
+import re
 import unicodedata
 
 from rapidfuzz import fuzz
@@ -173,6 +174,23 @@ def pension_fine(text: str) -> bool:
             and best_match(norm, words["pension_not_coming"], fuzzy=False) == 0)
 
 
+def other_topic(text: str, lang: str) -> bool:
+    """She talks about something else that has amounts or dates: a salary, a bill, a bus, her bank balance."""
+    return not has_pension_word(text) and best_match(normalize(text), content.lines()["other_topics"][lang], fuzzy=False) > 0
+
+
+def faq_fits(text: str, lang: str) -> bool:
+    """A pension answer (amount, payment day...) fits only a pension question: it names the pension, or it names
+    no other topic ("how much will I get?" in the middle of our talk). "When will I get my SALARY?" does not fit."""
+    return has_pension_word(text) or not other_topic(text, lang)
+
+
+def off_topic_question(text: str, lang: str) -> bool:
+    """ "How much is my electricity bill?": a question about another topic. Its words are not pension facts."""
+    return (is_question(text, lang) and other_topic(text, lang)
+            and best_match(normalize(text), content.lines()["office_none_needs"][lang], fuzzy=False) == 0)
+
+
 def small_talk(text: str, lang: str) -> str | None:
     """Everyday questions to the app ("what is your name?", "how are you?", "are you a person?"), recognised by
     exact word pieces in lines.yaml small_talk. Returns the key of its answer in social, or None."""
@@ -187,6 +205,8 @@ def small_talk(text: str, lang: str) -> str | None:
             continue  # "hello, my pension stopped": a problem, not a greeting
         if key == "no_problem" and best_match(norm, words["no_problem_unless"], fuzzy=False) > 0:
             continue  # "no such problems, BUT my pension is not coming": that is a problem
+        if key.startswith("faq_") and not faq_fits(text, lang):
+            continue  # "when will I get my SALARY" is not the pension payment day
         if best_match(norm, phrases[lang], fuzzy=False) > 0:
             return key
     return None
@@ -246,7 +266,80 @@ def extract(text: str, lang: str, asked: str | None = None) -> dict[str, str]:
     if found.get("other_pensioner") == "yes" and best_match(norm, content.lines()["no_problem_unless"], fuzzy=False) > 0 \
             and best_match(norm, content.lines()["received_words"], fuzzy=False) == 0:
         del found["other_pensioner"]  # "my mother's pension is NOT coming": not "someone else already gets one"
+    return _checked(found, text, norm, lang, asked)
+
+
+def _checked(found: dict, text: str, norm: str, lang: str, asked: str | None) -> dict:
+    """Last checks on what was found, for mistakes seen in the 13 Dec audit (docs/AUDIT.md)."""
+    lines = content.lines()
+    ptype = found.get("pension_type")
+    if ptype and asked != "pension_type" and _denied(norm, content.facts()["pension_type"]["values"][ptype].get(lang, []), lang):
+        del found["pension_type"]  # "I am not a widow", "I don't have any disability", "నేను వితంతువును కాదు"
+    if found.get("other_pensioner") == "yes" and "pension_type" in found and asked != "pension_type":
+        # "My mother-in-law gets the widow pension": that type is HERS, not ours. A type word within a few words after
+        # a relative word belongs to that relative; read our type from the rest (none left: ask).
+        words = norm.split()
+        spans = _relative_type_spans(words, found["pension_type"], lang)
+        if spans:
+            rest = " ".join(w for i, w in enumerate(words) if not any(x <= i < y for x, y in spans))
+            own_type = extract(rest, lang).get("pension_type") if rest.strip() else None
+            if own_type:
+                found["pension_type"] = own_type
+            else:
+                del found["pension_type"]
+    if found.get("other_pensioner") == "yes" and asked != "other_pensioner" \
+            and best_match(norm, lines["nobody_words"][lang], fuzzy=False) > 0:
+        found["other_pensioner"] = "no"  # "NO ONE else in my house gets a pension"
+    if found.get("fingerprint_ok") == "yes" and found.get("office_said") == "ekyc" and asked != "office_said":
+        del found["office_said"]  # "my fingerprint is working fine": not "they said the fingerprint fails"
+    if found.get("office_said") == "none" and asked != "office_said" \
+            and best_match(norm, lines["office_none_needs"][lang], fuzzy=False) == 0:
+        del found["office_said"]  # "किसी और को पेंशन नहीं मिलती" has a "नहीं" but says nothing about the office
     return found
+
+
+def _relative_type_spans(words: list[str], ptype: str, lang: str) -> list[tuple[int, int]]:
+    """Word ranges "relative ... type word" ("mother in law gets the WIDOW", "అత్తగారికి వితంతు"): at most 4 words apart."""
+    relatives = [normalize(r).split() for r in content.lines()["relatives"][lang]]
+    phrases = [normalize(x).split() for x in content.facts()["pension_type"]["values"][ptype].get(lang, [])]
+    rel_at = [(i, i + len(r)) for r in relatives if r for i in range(len(words) - len(r) + 1)
+              if all(words[i + k].startswith(r[k]) for k in range(len(r)))]
+    spans = []
+    for ph in phrases:
+        if not ph:
+            continue
+        for i in range(len(words) - len(ph) + 1):
+            if all(words[i + k].startswith(ph[k]) for k in range(len(ph))):
+                spans += [(x, i + len(ph)) for x, y in rel_at if x <= i and i - y <= 4]
+    return spans
+
+
+def _denied(norm: str, phrases: list[str], lang: str) -> bool:
+    """She says she is NOT this: "I am not a widow", "I don't have any disability", "मैं विधवा नहीं हूँ",
+    "నేను వితంతువును కాదు". Never when the words are about the pension itself: "no widow pension" is her problem."""
+    words = norm.split()
+    pension = {normalize(w) for w in content.lines()["pension_words"]}
+    d = content.lines()["denial"]
+    denial = {"skip": {normalize(str(w)) for w in d["skip"]}, "before": {normalize(str(w)) for w in d["before"]},
+              "after": {k: [normalize(str(w)) for w in v] for k, v in d["after"].items()},
+              "hi_copula": {normalize(str(w)) for w in d["hi_copula"]}}
+    for phrase in phrases:
+        p = normalize(phrase).split()
+        if not p:
+            continue
+        for i in range(len(words) - len(p) + 1):
+            if not all(words[i + k].startswith(p[k]) for k in range(len(p))):
+                continue
+            after = words[i + len(p):i + len(p) + 2]
+            if any(w in pension for w in p) or (after and any(after[0].startswith(w) for w in pension)):
+                continue  # "widow pension ... not": about the pension, not about who she is
+            before = [w for w in words[max(0, i - 3):i] if w not in denial["skip"]]
+            if lang in ("en", "hi") and before and (before[-1] in denial["before"] or before[-1] == "t"):  # "don t"
+                return True
+            if after and after[0] in denial["after"].get(lang, []) and (
+                    lang != "hi" or len(after) == 1 or after[1] in denial["hi_copula"]):
+                return True
+    return False
 
 
 def said_unknown(text: str, lang: str) -> bool:
@@ -305,6 +398,7 @@ def find_name(text: str, lang: str) -> str | None:
             return None
         name = rest[0]
         not_names = {normalize(w) for k in ("yes_words", "no_words", "unknown_words") for w in words[k][lang]}
+        not_names |= {normalize(w) for w in words["not_a_name"]}  # "my name is SPELLED wrong in the list"
         if len(name) < 2 or name in not_names:
             return None
         return name.capitalize() if name.isascii() else name

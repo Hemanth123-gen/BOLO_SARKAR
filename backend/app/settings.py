@@ -14,6 +14,13 @@ LANGUAGES = ("te", "hi", "en")
 # Name of the place this app runs (a village secretariat, a volunteer's tablet). Shown on the officer dashboard.
 AREA = os.getenv("AREA", "This centre")
 
+# Conversations (what she said) are deleted after this many days; cases (no personal data) stay. 0 = keep.
+KEEP_DAYS = int(os.getenv("KEEP_DAYS", "30") or 0)
+
+# Optional PIN for the staff pages (conversation log, officer view). Empty = no PIN: then keep BIND=127.0.0.1
+# so only this laptop can open them. Set it before opening the app to other devices (BIND=0.0.0.0).
+OFFICER_PIN = os.getenv("OFFICER_PIN", "").strip()
+
 # App voice (assistant) and demo voice (the person asking for help), per language.
 APP_VOICE = {"te": "te_IN-padmavathi-medium", "hi": "hi_IN-pratham-medium", "en": "en_GB-alba-medium"}
 DEMO_VOICE = {"te": "te_IN-maya-medium", "hi": "hi_IN-priyamvada-medium", "en": "en_US-hfc_female-medium"}

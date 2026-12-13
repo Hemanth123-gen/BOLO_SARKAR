@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { type Lang, en, t } from "../i18n";
+import { askPinAgain, staffDownload, staffFetch } from "../staff";
 
 type Count = { key: string; n: number };
 type Case = { id: string; created_at: number; area: string; pension_type: string; reason_id: string; likely: number; follow_up: number; status: string; sample: number };
@@ -16,19 +17,27 @@ const day = (ts: number, lang: Lang) => new Date(ts * 1000).toLocaleDateString(l
 /** For village secretariat staff and officials: why pensions are stuck here, and which cases need a follow-up. */
 export default function Officer({ lang }: { lang: Lang }) {
   const [data, setData] = useState<Summary | null>(null);
-  const load = useCallback(() => { fetch("/api/officer/summary").then((r) => r.json()).then(setData).catch(() => setData(null)); }, []);
+  const [locked, setLocked] = useState(false);
+  const load = useCallback(() => {
+    staffFetch("/api/officer/summary").then((r) => {
+      setLocked(r.status === 401);
+      return r.ok ? r.json().then(setData) : setData(null);
+    }).catch(() => setData(null));
+  }, []);
   useEffect(() => { load(); const id = setInterval(load, 5000); return () => clearInterval(id); }, [load]);
 
+  if (locked) return <section className="officer"><p>{t("pinNeeded", lang)}<span className="en">{en("pinNeeded")}</span></p>
+    <button className="btn" onClick={() => { askPinAgain(); load(); }}>{t("enterPin", lang)}<small>{en("enterPin")}</small></button></section>;
   if (!data) return <section className="officer"><p>…</p></section>;
   const title = (id: string) => data.reasons[id]?.title[lang] ?? id;
   const titleEn = (id: string) => data.reasons[id]?.title.en ?? id;
   const top = data.by_reason[0];
   const max = Math.max(1, ...data.by_reason.map((r) => r.n));
   const setStatus = async (id: string, status: string) => {
-    await fetch(`/api/officer/cases/${id}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status }) });
+    await staffFetch(`/api/officer/cases/${id}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status }) });
     load();
   };
-  const sample = async (add: boolean) => { await fetch("/api/officer/sample", { method: add ? "POST" : "DELETE" }); load(); };
+  const sample = async (add: boolean) => { await staffFetch("/api/officer/sample", { method: add ? "POST" : "DELETE" }); load(); };
   const topByArea = data.by_area.map((a) => ({ area: a.key, n: a.n, top: data.by_area_reason.find((x) => x.area === a.key) }));
 
   return (
@@ -110,7 +119,7 @@ export default function Officer({ lang }: { lang: Lang }) {
       </table>
 
       <div className="officer-actions">
-        <a className="btn" href="/api/officer/cases.csv" download><span>⬇ CSV</span><small>{en("downloadCsv")}</small></a>
+        <button className="btn" onClick={() => staffDownload("/api/officer/cases.csv", "bolo-sarkar-cases.csv")}><span>⬇ CSV</span><small>{en("downloadCsv")}</small></button>
         {data.has_sample
           ? <button className="btn btn-quiet" onClick={() => sample(false)}><span>{t("removeSample", lang)}</span><small>{en("removeSample")}</small></button>
           : <button className="btn btn-quiet" onClick={() => sample(true)}><span>{t("addSample", lang)}</span><small>{en("addSample")}</small></button>}

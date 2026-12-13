@@ -74,6 +74,8 @@ class Conversation:
         small = understand.small_talk(text, self.lang)
         if small == "rude":
             found = {}  # "तुम बेकार हो" is about the app, not "the office said ineligible"
+        if understand.off_topic_question(text, self.lang):
+            found, small = {}, "off_topic"  # "how much is my electricity bill?": not "rejected for electricity use"
         if not self.asking and not self.facts and set(found) <= {"office_said"} and understand.said_unknown(text, self.lang):
             found = {}  # "I don't know" before any question: not "the office gave no reason"
         if self.result and understand.said_unknown(text, self.lang):
@@ -88,6 +90,8 @@ class Conversation:
             return self._say(pre + other + self._social_lines("no_problem"))
         asked_us = understand.is_question(text, self.lang)
         talk = understand.social_intent(text) if (not found or asked_us) else None
+        if talk and talk.startswith("faq_") and not understand.faq_fits(text, self.lang):
+            talk = "off_topic"  # "how much money do I have in the bank?": not the pension amount
         if thanked and not found:  # "thank you" before the answer: politeness, not goodbye
             talk = "thanks"
         if not found.get("eligibility_flag") and understand.other_scheme(text, self.lang):
@@ -102,9 +106,11 @@ class Conversation:
                 # "I have no problem": nothing to diagnose. Say so kindly and stop asking; she may still go on.
                 self.asking = None
                 return self._say(pre + self._social_lines("no_problem"))
+        faq_question = False
         if found and talk and talk.startswith("faq_"):  # "how much is the widow pension?": answer, and keep the fact
             pre += self._social_lines(talk)
             talk = None
+            faq_question = True  # ...but don't say "the husband has passed away" back to a question
         if self.asking and self.asking in found and understand.said_unknown(text, self.lang):
             self.guessed.add(self.asking)
 
@@ -154,6 +160,22 @@ class Conversation:
             self.last_lines = reply.lines
             return reply
 
+        changed = self._changed(text, found)
+        if changed:
+            # "Sorry, I am 55" after "I am 65"; "no wait, my husband is alive": she corrected something she told us.
+            # Take the new value (or forget the type, to ask again) and work out the next step from the new facts.
+            self.facts.update({k: v for k, v in changed.items() if v is not None})
+            self.facts.update({k: v for k, v in found.items() if k not in self.facts and k not in changed})  # "..., I am 70"
+            for k in [k for k, v in changed.items() if v is None]:
+                self.facts.pop(k, None)
+                self.reprompted.discard(k)
+            self.asking = None
+            reply = self.next_step()
+            reply.lines = (pre + [line(content.lines()["corrected"], self.lang)]
+                           + self._acks({k: v for k, v in changed.items() if v is not None}, force=True) + reply.lines)
+            self.last_lines = reply.lines
+            return reply
+
         new = {k: v for k, v in found.items() if k == self.asking or k not in self.facts}
         self.facts.update(new)
 
@@ -174,7 +196,11 @@ class Conversation:
             elif pre:
                 self.social += 1
                 return self._again(pre)
-        pre += self._acks(new)
+        if faq_question:
+            self.comforted = True  # no "that is really hard" for a question
+            pre += self._acks({k: v for k, v in new.items() if k != "pension_type"})
+        else:
+            pre += self._acks(new)
 
         if not found and not talk and not self.asking and not self.facts and not understand.has_pension_word(text):
             # "okay" / "yes" / "aaa" before she said any problem: ask for the problem, not "which pension?" out of nowhere
@@ -219,6 +245,27 @@ class Conversation:
 
     # ---- natural conversation helpers ----------------------------------------------------------------------
 
+    def _changed(self, text: str, found: dict) -> dict:
+        """Facts she corrected: {fact: new value, or None to forget it and ask again}.
+        - A new age always counts (a number is explicit): "sorry, I am 55" after "I am 65".
+        - Another new value counts only with a correction word ("sorry", "actually", "no", "కాదు", "असल में").
+        - "My husband is alive" takes back a widow pension type."""
+        words = content.lines()
+        norm = understand.normalize(text)
+        corrects = understand.best_match(norm, words["correction_words"][self.lang], fuzzy=False) > 0 \
+            or understand._leading_answer(norm, self.lang) == "no"
+        out = {}
+        for k, v in found.items():
+            old = self.facts.get(k)
+            if k == self.asking or old in (None, "unknown", "none") or v in ("unknown", "none") or old == v:
+                continue
+            if k == "age_ok" or (corrects and k != "pension_type"):
+                out[k] = v
+        if self.facts.get("pension_type") == "widow" and found.get("pension_type") in (None, "widow") \
+                and understand.best_match(norm, words["husband_alive"][self.lang], fuzzy=False) > 0:
+            out["pension_type"] = None
+        return out
+
     def _name_line(self, text: str) -> list[dict]:
         """Greet her by name the first time she says it."""
         name = understand.find_name(text, self.lang)
@@ -234,6 +281,8 @@ class Conversation:
 
     def _social_lines(self, talk: str | None) -> list[dict]:
         social = content.lines()["social"]
+        if talk == "privacy" and chat.available():  # the cloud reply is on: don't say "never goes to the internet"
+            return [line(content.lines()["privacy_cloud"], self.lang)]
         if talk in social:
             return [line(social[talk], self.lang)]
         answer = content.answers().get(talk)  # a verified fact ("faq_amount"), with its source
