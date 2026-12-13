@@ -18,11 +18,37 @@ Then open **http://localhost:8000** in Chrome or Edge and allow the microphone.
 - No API keys, no `.env` file, no login, no GPU. Everything is open-source and runs on your machine.
 - The first run downloads about 750 MB of models at fixed versions (checksums verified) and takes 5-15 minutes.
   After that it starts in seconds. If a download fails because of the network, run the same command again.
-- **No microphone?** Press **Play demo case**, or *Type instead*. **Don't speak Telugu or Hindi?** Choose **English** at the top.
+- **No microphone?** Press **Watch a demo**, or *Type instead*. **Don't speak Telugu or Hindi?** Choose **English** on the home page.
   The demo: a second voice speaks our real case
   aloud, and it goes through the real pipeline (speech → text → understanding → rules). The demo answers whatever
   the app actually asks, so it is not a recording.
 - Works offline once built: nothing you say leaves the computer.
+
+## Two parts: one for the people, one for the secretariat
+
+**The people's screens** (`http://localhost:8000`) are made for users aged 60 to 90:
+- Light, warm colours, dark text, big letters and big buttons. Every icon has a word next to it, and each screen has one main action.
+- Each screen is in one language only (Telugu, Hindi or English). There are no English lines under the text and no technical numbers.
+- **Bolo Sarkar**, a friendly avatar of a young woman in a teal saree, replaces the microphone button. Tap her to talk.
+  Her face shows what is happening: smiling (*Tap me and talk*), a green glow (*I'm listening*), three dots (*Let me check*),
+  her mouth moving (*Bolo Sarkar is speaking*) and sleepy eyes (*Tap me when you're ready*).
+- **Home:** a picture of a grandfather and grandmother, *"Pension stopped? Just tell Bolo Sarkar"*, Bolo Sarkar, three big
+  language buttons, then *Watch a demo*, *Type instead* and a *Noisy place? Hold to talk* switch.
+- **Talking:** Bolo Sarkar at the top with what she is saying in a big speech bubble, *Question 2 of 5*, what the app
+  understood as tick-mark tags, and the chat flowing down the page. Three big buttons stay at the bottom: *Say again*, *Start over*, *Stop*.
+- **Answer:** one big card with a one-line answer and 3 numbered steps (documents to carry, where to go and what to say,
+  when to go again), *Get my letter*, *Hear it again*, *Why this answer?*, and the case number in large print.
+- The only link to the staff side is a small *For secretariat staff* link at the bottom of the home page.
+
+**The officer dashboard** (`#/officer`) is a work screen for a laptop, with its own header and a link back:
+- 4 boxes: total cases, open cases, cases due for follow-up (red when there are any) and fixed cases.
+- **Cases**: a table with case number, date, language, reason, days open and status, plus search and filters.
+  Click a case to see what the person said, the decision and why (from `rules.yaml`), the letter, a notes box and *Mark fixed*.
+- **Follow-ups**: cases still not fixed after 15 days. **Reports**: a chart of the most common reasons, and a CSV download.
+- Conversation log (`#/conversations`) is in the same staff header.
+
+The voice pipeline (listening, interruptions, replies) is unchanged by the redesign. Pictures are drawn in code and
+fonts are bundled, so everything works offline. Every word on screen exists in Telugu, Hindi and English.
 
 ## Why it exists
 
@@ -88,8 +114,7 @@ Browser (React)                              One Docker container (Python, FastA
   the app is fully offline** (the default).
 - **Honest when unsure.** If the answer rests on something she said she doesn't know, it says "most likely" and asks
   her to get it checked first. If a second reason also fits, the result lists it under "Also check".
-- **English subtitles** (top bar, or `?subs=1`) under every Telugu / Hindi line, for judges, helpers and officials.
-- **Officer view** (`#/officer`): why pensions are stuck at this centre, by reason and area, follow-ups due, CSV export.
+- **Officer dashboard** (`#/officer`): every case with search and filters, case details with notes and *Mark fixed*, follow-ups after 15 days, a reasons report and CSV export.
 - **Privacy**: her name and numbers of 4+ digits are hidden in the conversation log; conversations are deleted after
   `KEEP_DAYS` (default 30), cases stay (they hold no personal data). The log and officer view are open only on this
   laptop by default (`BIND=127.0.0.1`); set `OFFICER_PIN` before opening them to other devices. The PIN is a simple
@@ -137,7 +162,7 @@ Every fixed reply is turned into audio at build time, so it plays instantly. Eac
 | Choice | Measured | Rejected alternatives (measured) |
 |---|---|---|
 | IndicConformer te/hi ONNX int8 | 6% characters wrong; 0.3-0.5 s per short answer | Whisper small: wrong script, 44 s · Whisper large-v3-turbo: 11 s, 33% wrong · Vosk Telugu: 81% wrong |
-| Keywords + semantic layer for understanding | On 20 fresh held-out sentences: facts found 70% → 87% (keywords alone → with the semantic layer) with 0 wrong facts (was 3 before the 13 Dec audit, see docs/AUDIT.md); about 20 ms per sentence. 538 automated tests pass; all 166 cases in `scripts/run_test_cases.py` pass | Local LLMs (Qwen 2.5 1.5B / 3B): 7-14 s, 1-4 of 10 facts right |
+| Keywords + semantic layer for understanding | On 20 fresh held-out sentences: facts found 70% → 87% (keywords alone → with the semantic layer) with 0 wrong facts (was 3 before the 13 Dec audit, see docs/AUDIT.md); about 20 ms per sentence. 559 automated tests pass; all 166 cases in `scripts/run_test_cases.py` pass | Local LLMs (Qwen 2.5 1.5B / 3B): 7-14 s, 1-4 of 10 facts right |
 | Piper voices | 0.1-0.3 s per sentence; 97-98% heard back correctly | Indic Parler-TTS / AI4Bharat originals need a Hugging Face login |
 
 ## Tests
@@ -171,7 +196,7 @@ backend/
   config/        facts.yaml (questions + words) · knowledge.yaml (example sentences) · answers.yaml (verified answers) · rules.yaml (9 reasons, letters) · lines.yaml · demo.yaml
   scripts/       download_models.py (fixed versions + checksums) · pregenerate_audio.py
   tests/
-frontend/src/    App · useVoice (mic, turns, interruptions) · screens (Talk, Result, Letter, Conversations, Officer)
+frontend/src/    App · useVoice (mic, turns, interruptions) · screens (Talk, Avatar, Couple, ResultCard, Letter, Conversations, Officer) · redesign.css
 ```
 
 ## Models and licences

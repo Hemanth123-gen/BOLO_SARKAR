@@ -55,3 +55,22 @@ def test_sample_data_is_marked_and_removable(client):
 
 def test_unknown_status_is_refused(client):
     assert client.post("/api/officer/cases/BS-NOPE", json={"status": "deleted"}).status_code == 404
+
+
+def test_case_list_details_and_notes(client):
+    reply = talk(client, "en", ["My husband died", "they said nothing", "I never got it", "no", "No, I don't have it"])
+    cid = reply["result"]["case"]["id"]
+    cases = client.get("/api/officer/cases").json()
+    assert [c["id"] for c in cases] == [cid] and cases[0]["notes"] == ""
+    detail = client.get(f"/api/officer/case/{cid}").json()
+    assert detail["reason"]["title"]["en"] == reply["result"]["title"]["en"]
+    assert detail["reason"]["letter"]["body"]["en"]
+    assert any(t["speaker"] == "user" for t in detail["turns"])
+    assert client.post(f"/api/officer/cases/{cid}/notes", json={"notes": "Came back, phone 9876543210"}).json() == {"ok": True}
+    notes = client.get(f"/api/officer/case/{cid}").json()["case"]["notes"]
+    assert notes.startswith("Came back") and "9876543210" not in notes
+
+
+def test_unknown_case_is_404(client):
+    assert client.get("/api/officer/case/BS-NOPE").status_code == 404
+    assert client.post("/api/officer/cases/BS-NOPE/notes", json={"notes": "x"}).status_code == 404

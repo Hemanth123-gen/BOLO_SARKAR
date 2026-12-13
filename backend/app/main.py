@@ -176,6 +176,39 @@ def officer_set_status(case_id: str, body: CaseStatus) -> dict:
     return {"ok": True}
 
 
+@app.get("/api/officer/cases", dependencies=[Depends(staff_only)])
+def officer_cases() -> list[dict]:
+    """Every case for the officer's table (no names or numbers are stored with a case)."""
+    return storage.all_cases()
+
+
+class CaseNotes(BaseModel):
+    notes: str
+
+
+@app.post("/api/officer/cases/{case_id}/notes", dependencies=[Depends(staff_only)])
+def officer_set_notes(case_id: str, body: CaseNotes) -> dict:
+    if not storage.set_notes(case_id, body.notes):
+        raise HTTPException(404)
+    return {"ok": True}
+
+
+@app.get("/api/officer/case/{case_id}", dependencies=[Depends(staff_only)])
+def officer_case(case_id: str) -> dict:
+    """One case in full: what the person said, the rule that decided it (from rules.yaml) and the letter text."""
+    case = storage.get_case(case_id)
+    if not case:
+        raise HTTPException(404)
+    rules = content.rules()
+    reason = next((r for r in rules["reasons"] + [rules["fallback"]] if r["id"] == case["reason_id"]), None)
+    keep = ("number", "title", "explain", "say", "documents", "letter")
+    return {
+        "case": case,
+        "reason": {k: reason[k] for k in keep if k in reason} if reason else None,
+        "turns": storage.get_turns(case["session_id"]) if case["session_id"] else [],
+    }
+
+
 @app.get("/api/officer/cases.csv", dependencies=[Depends(staff_only)])
 def officer_csv() -> Response:
     rows = storage.all_cases()

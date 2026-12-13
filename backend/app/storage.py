@@ -37,9 +37,13 @@ def db() -> sqlite3.Connection:
             CREATE TABLE IF NOT EXISTS cases (
                 id TEXT PRIMARY KEY, session_id TEXT, created_at REAL, lang TEXT, area TEXT, pension_type TEXT,
                 reason_id TEXT, likely INTEGER DEFAULT 0, follow_up REAL, status TEXT DEFAULT 'open',
-                demo INTEGER DEFAULT 0, sample INTEGER DEFAULT 0);
+                demo INTEGER DEFAULT 0, sample INTEGER DEFAULT 0, notes TEXT DEFAULT '');
             """
         )
+        # Older databases (before the officer notes box): add the column, keep every case.
+        if "notes" not in [r[1] for r in _db.execute("PRAGMA table_info(cases)").fetchall()]:
+            _db.execute("ALTER TABLE cases ADD COLUMN notes TEXT DEFAULT ''")
+            _db.commit()
     return _db
 
 
@@ -187,6 +191,19 @@ def officer_summary() -> dict:
 def set_status(case_id: str, status: str) -> bool:
     with _lock:
         cur = db().execute("UPDATE cases SET status = ? WHERE id = ?", (status, case_id))
+        db().commit()
+    return cur.rowcount > 0
+
+
+def get_case(case_id: str) -> dict | None:
+    row = db().execute("SELECT * FROM cases WHERE id = ?", (case_id,)).fetchone()
+    return dict(row) if row else None
+
+
+def set_notes(case_id: str, notes: str) -> bool:
+    """The officer's own note on a case. Long numbers are hidden, like in the conversation log."""
+    with _lock:
+        cur = db().execute("UPDATE cases SET notes = ? WHERE id = ?", (hide_numbers(notes)[:2000], case_id))
         db().commit()
     return cur.rowcount > 0
 

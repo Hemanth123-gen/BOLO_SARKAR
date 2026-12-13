@@ -24,7 +24,6 @@ export default function Conversations({ lang }: { lang: Lang }) {
 
   return (
     <div className="convos">
-      <a className="btn back-home" href="#/">← {t("backHome", lang)}<small>{en("backHome")}</small></a>
       <h1>{t("conversations", lang)}<span className="en">{en("conversations")}</span></h1>
       <p className="muted">{t("storedNote", lang)}<span className="en">{en("storedNote")}</span></p>
       {locked && <p>{t("pinNeeded", lang)}<span className="en">{en("pinNeeded")}</span>{" "}

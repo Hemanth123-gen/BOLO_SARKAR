@@ -57,6 +57,11 @@ export function useVoice(lang: Lang, onSwitchLang?: (l: Lang) => void) {
   const [sttAvg, setSttAvg] = useState<number | null>(null); // average speech-to-text time, shown in "How I decided"
   const lastAsking = useRef<string | null>(null);
   const textMode = useRef(false); // typing instead of speaking (no microphone)
+  // "Noisy place? Hold to talk": the microphone only listens while she holds the avatar. Off by default; when off,
+  // listening works exactly as before.
+  const hold = useRef(false);
+  const [holdMode, setHoldModeState] = useState(false);
+  const holdTimer = useRef<number | undefined>(undefined);
 
   const ws = useRef<WebSocket | null>(null);
   const vad = useRef<MicVAD | null>(null);
@@ -227,12 +232,13 @@ export function useVoice(lang: Lang, onSwitchLang?: (l: Lang) => void) {
       onSilentMic: () => setError("silentMic"),
     });
     setStrict(vad.current, player.current.playing);
+    if (hold.current) await vad.current.pause(); // hold to talk: wait until she presses
   }
 
   // Silence: listening with no speech for 8 s while the conversation is open (not after the answer, not in the
   // demo, not while typing). The timer restarts every time the status changes (she spoke, the app spoke...).
   useEffect(() => {
-    if (status !== "listening" || result || demo.current || textMode.current) return;
+    if (status !== "listening" || result || demo.current || textMode.current || hold.current) return;
     const id = window.setTimeout(() => {
       if (statusRef.current !== "listening" || ws.current?.readyState !== WebSocket.OPEN) return;
       const t = ++turn.current;
@@ -249,7 +255,7 @@ export function useVoice(lang: Lang, onSwitchLang?: (l: Lang) => void) {
   const resume = useCallback(async () => {
     if (ws.current?.readyState !== WebSocket.OPEN) return start();
     try {
-      await vad.current?.start();
+      if (!hold.current) await vad.current?.start();
     } catch {
       setError("mic");
       return;
@@ -362,10 +368,30 @@ export function useVoice(lang: Lang, onSwitchLang?: (l: Lang) => void) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lang]);
 
+  const setHoldMode = useCallback(async (on: boolean) => {
+    hold.current = on;
+    setHoldModeState(on);
+    clearTimeout(holdTimer.current);
+    const s = statusRef.current;
+    if (!vad.current || demo.current || textMode.current || s === "idle" || s === "paused") return;
+    if (on) await vad.current.pause();
+    else await vad.current.start();
+  }, []);
+  /** Hold to talk: she pressed the avatar. Listen (talking over the app still stops it, as usual). */
+  const holdDown = useCallback(async () => {
+    clearTimeout(holdTimer.current);
+    if (hold.current && vad.current && !demo.current) await vad.current.start();
+  }, []);
+  /** She let go: keep listening a moment so the end of her sentence is caught, then stop. */
+  const holdUp = useCallback(() => {
+    clearTimeout(holdTimer.current);
+    if (hold.current) holdTimer.current = window.setTimeout(() => { if (hold.current) vad.current?.pause(); }, 1500);
+  }, []);
+
   useEffect(() => () => { player.current.stop(); vad.current?.destroy(); ws.current?.close(); }, []);
 
   return {
     status, bubbles, current, facts, result, replySeconds, error, demoRunning, session, questionNo, sttAvg,
-    start, startDemo, stop, repeat, sendText, enableMic, resume,
+    start, startDemo, stop, repeat, sendText, enableMic, resume, holdMode, setHoldMode, holdDown, holdUp,
   };
 }
