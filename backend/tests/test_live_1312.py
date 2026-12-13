@@ -78,3 +78,23 @@ def test_short_real_answers_are_kept(lang, text, asked):
 def test_hi_is_still_a_greeting():
     c, reply = first("hi", "en")
     assert reply.lines and reply.command != "ignore"
+
+
+@pytest.mark.parametrize("lang,text", [
+    ("en", "What do you actually do?"), ("en", "I'm asking about what is your work?"), ("en", "who are you"),
+    ("en", "what can you do"), ("te", "నువ్వు ఏం చేస్తావు"), ("te", "మీ పని ఏంటి"), ("hi", "आप क्या करते हो"),
+    ("hi", "आपका काम क्या है"),
+])
+def test_what_do_you_do_is_answered(lang, text):
+    from app import content
+    want = content.lines()["social"]["who"][lang]
+    c, reply = first(text, lang)
+    assert reply.lines[0]["text"] == want
+
+
+def test_what_do_you_do_mid_question_answers_then_asks_again():
+    from app import content
+    c, _ = first("my pension is not coming", "en")
+    reply = c.hear("What do you actually do?")
+    assert reply.lines[0]["text"] == content.lines()["social"]["who"]["en"]
+    assert c.asking == "pension_type"
