@@ -202,6 +202,25 @@ def correction(field: str, text: str, lang: str) -> dict:
     return out
 
 
+def is_echo(text: str, field: str, lang: str) -> bool:
+    """True when what was 'heard' is the app's own question or read-back, picked up by the microphone (laptop
+    speakers): most of its words are words of those lines. Her real answers share at most a word or two with them."""
+    # Judge only what is left after her lead-in words: "My village name is Nellore" shares "village" and "name"
+    # with the question, but what is left ("Nellore") is hers.
+    words = [_key(w) for w in _tokens(_strip_phrases(text, field, lang))]
+    if len(words) < 3:
+        return False
+    l = content.lines()
+    own = " ".join([l["field_questions"][field][lang], l["fill_retry"][lang], l["fill_intro"][lang],
+                    l["fill_again"][lang], l["field_confirm"][lang], l["field_labels"][field][lang]])
+    mine = {_key(w) for w in _tokens(own)}
+    answers = {_key(str(w)) for w in l["yes_words"][lang] + l["no_words"][lang] + l["strong_yes"][lang]}
+    shared = [w for w in words if w in mine]
+    # "No, it is Kavali" shares "no", "it", "is" with the read-back: short words and yes / no words don't count.
+    telling = [w for w in shared if len(w) > 2 and w not in answers]
+    return len(shared) / len(words) >= 0.6 and len(telling) >= 2
+
+
 def spoken_value(field: str, value: str, lang: str) -> str:
     """How the value is read back: digits one by one, so '9847' is heard as 'nine eight four seven'."""
     if field in DIGIT_FIELDS:
@@ -244,4 +263,4 @@ def confirm_line(field: str, value: str, lang: str) -> dict:
 def fixed_lines(lang: str) -> list[str]:
     """Every fixed line of the letter helper, so it is turned into audio at build time."""
     l = content.lines()
-    return [l["field_questions"][f][lang] for f in FIELDS] + [l[k][lang] for k in ("fill_intro", "fill_done", "fill_retry")]
+    return [l["field_questions"][f][lang] for f in FIELDS] + [l[k][lang] for k in ("fill_intro", "fill_done", "fill_retry", "fill_again", "fill_missing")]

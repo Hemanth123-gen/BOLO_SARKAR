@@ -187,3 +187,26 @@ def test_confirm_line_for_a_box_already_filled():
     assert "Lakshmi" in line["en"] and line["audio"].startswith("/audio/")
     assert client.post("/api/form/confirm", json={"lang": "en", "field": "name", "value": " "}).status_code == 400
     assert client.post("/api/form/confirm", json={"lang": "en", "field": "x", "value": "a"}).status_code == 400
+
+
+@pytest.mark.parametrize("lang,field,text,echo", [
+    ("en", "village", "Your village: Nellore. Is this right? Say yes or no.", True),   # the read-back, heard back
+    ("en", "village", "Is this right? Say yes or no", True),
+    ("te", "village", "ఇది సరైనదేనా? అవును లేదా లేదు అని చెప్పండి", True),
+    ("hi", "village", "क्या यह सही है? हाँ या नहीं बोलिए", True),
+    ("en", "village", "My village is Nellore", False),                                  # her real answers
+    ("en", "village", "My village name is Nellore.", False),          # real: was taken for an echo in the page test
+    ("en", "village", "Say the name of your village or ward.", True), # the question itself, heard back
+    ("en", "name", "Please say your name.", True),
+    ("en", "village", "No, it is Kavali", False), ("en", "village", "Yes", False),
+    ("te", "village", "మా ఊరు నెల్లూరు", False), ("hi", "name", "मेरा नाम सुनीता है", False),
+])
+def test_the_apps_own_voice_is_not_her_answer(lang, field, text, echo):
+    assert form.is_echo(text, field, lang) is echo
+
+
+def test_letter_never_says_ready_with_empty_boxes_line_exists():
+    for lang in ("te", "hi", "en"):
+        l = content.lines()
+        assert l["fill_missing"][lang] and l["fill_again"][lang]
+        assert l["fill_missing"][lang] in form.fixed_lines(lang)

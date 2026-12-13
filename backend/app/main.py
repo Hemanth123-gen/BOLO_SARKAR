@@ -79,7 +79,7 @@ def form_lines(lang: str) -> dict:
     l = content.lines()
     return {
         "questions": {f: _clip(q, lang) for f, q in form.prompts(lang).items()},
-        **{k: _clip({"text": l[k][lang], "en": l[k]["en"]}, lang) for k in ("fill_intro", "fill_retry", "fill_done")},
+        **{k: _clip({"text": l[k][lang], "en": l[k]["en"]}, lang) for k in ("fill_intro", "fill_retry", "fill_done", "fill_again", "fill_missing")},
     }
 
 
@@ -112,18 +112,26 @@ async def form_hear(req: FieldSpeech) -> dict:
     audio = speech_to_text.pcm16_to_float(base64.b64decode(req.pcm))
     heard = await asyncio.to_thread(speech_to_text.transcribe, audio, req.lang)
     answer = None
+    if form.is_echo(heard, req.field, req.lang):
+        # The microphone picked up the app's own question / read-back: not her answer. The page listens again.
+        log.info("form %s: echo of the app's own voice ignored", req.field)
+        return {"heard": heard, "answer": None, "value": "", "ok": False, "skip": False, "confirm": None, "echo": True}
     if req.confirm:
         answer = form.confirm_answer(heard, req.lang)
         # "No, it's Kavali" / just "Kavali": take the new value and read it back, instead of asking all over again.
         # Checked after a "yes" too: "It is Kavali" counts as yes by its first words, but it carries a new value.
         out = form.correction(req.field, heard, req.lang)
         if not out["value"]:
+            log.info("form %s (yes/no): heard %d chars -> %s", req.field, len(heard), answer or "unclear")
             return {"heard": heard, "answer": answer, "value": ""}
     else:
         out = form.read_field(req.field, heard, req.lang)
     confirm = None
     if out["value"]:
         confirm = await asyncio.to_thread(_clip, form.confirm_line(req.field, out["value"], req.lang), req.lang)
+    # Only what kind of answer it was, never what she said: names and numbers are not logged.
+    log.info("form %s%s: heard %d chars -> %s", req.field, " (yes/no)" if req.confirm else "", len(heard),
+             "skip" if out.get("skip") else "value" if out["value"] else (answer or "nothing usable"))
     return {"heard": heard, **out, "confirm": confirm, "answer": answer}
 
 
