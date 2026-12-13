@@ -90,6 +90,20 @@ class FieldSpeech(BaseModel):
     confirm: bool = False         # True: this is her yes / no to "Is this right?"
 
 
+class FieldValue(BaseModel):
+    lang: str
+    field: str
+    value: str
+
+
+@app.post("/api/form/confirm")
+def form_confirm(req: FieldValue) -> dict:
+    """'Your name: Lakshmi. Is this right?' for a box that is already filled (her name from the conversation)."""
+    if req.lang not in LANGUAGES or req.field not in form.FIELDS or not req.value.strip() or len(req.value) > 80:
+        raise HTTPException(400)
+    return _clip(form.confirm_line(req.field, req.value.strip(), req.lang), req.lang)
+
+
 @app.post("/api/form/hear")
 async def form_hear(req: FieldSpeech) -> dict:
     """One short answer for the letter. Nothing is stored or logged: the value only goes back to her screen."""
@@ -184,6 +198,7 @@ async def voice(ws: WebSocket) -> None:
         await ws.send_json({
             "type": "reply", "turn": turn, "session": session, "heard": heard, "lines": lines,
             "asking": reply.asking, "result": reply.result, "command": reply.command, "facts": convo.facts,
+            "name": convo.name,  # her name if she said it: the letter page fills it in (only her own screen sees it)
             "timing": {"stt_ms": stt_ms, "reply_ms": reply_ms},
         })
 

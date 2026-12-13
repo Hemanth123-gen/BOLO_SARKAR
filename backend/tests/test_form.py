@@ -165,3 +165,25 @@ def test_dont_know_skips_the_field(lang, text):
 ])
 def test_correction_in_the_yes_no_answer(lang, field, text, expected):
     assert form.correction(field, text, lang)["value"] == expected
+
+
+@pytest.mark.parametrize("text,value,ok", [
+    ("plus nine one nine eight four eight zero one two three four five", "9848012345", True),   # +91
+    ("zero nine eight four eight zero one two three four five", "9848012345", True),            # 0 in front
+    ("five eight four eight zero one two three four five", "5848012345", False),                # not a mobile
+    ("nine eight four eight zero", "98480", False),                                              # too short
+])
+def test_phone_number_checks(text, value, ok):
+    out = form.read_field("phone", text, "en")
+    assert (out["value"], out["ok"]) == (value, ok)
+
+
+def test_confirm_line_for_a_box_already_filled():
+    pytest.importorskip("httpx")
+    from fastapi.testclient import TestClient
+    from app import main
+    client = TestClient(main.app)
+    line = client.post("/api/form/confirm", json={"lang": "en", "field": "name", "value": "Lakshmi"}).json()
+    assert "Lakshmi" in line["en"] and line["audio"].startswith("/audio/")
+    assert client.post("/api/form/confirm", json={"lang": "en", "field": "name", "value": " "}).status_code == 400
+    assert client.post("/api/form/confirm", json={"lang": "en", "field": "x", "value": "a"}).status_code == 400

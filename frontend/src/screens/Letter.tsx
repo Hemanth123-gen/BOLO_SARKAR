@@ -20,8 +20,15 @@ type Heard = { heard: string; value: string; ok: boolean; skip: boolean; confirm
 type Outcome = "done" | "skip" | "failed" | "stopped" | "noMic";
 
 const EMPTY: Values = { name: "", village: "", aadhaar4: "", phone: "" };
-function loadValues(): Values {
-  try { return { ...EMPTY, ...JSON.parse(sessionStorage.getItem("letterFields") || "{}") }; } catch { return EMPTY; }
+// The details belong to ONE case: a new conversation or a new case starts with empty boxes (her name filled in if
+// she said it while talking), never with the last person's details.
+const owner = (r: Result | null) => (r ? r.case?.id ?? `${r.reason_id}:${JSON.stringify(r.facts)}` : "");
+function loadValues(r: Result | null): Values {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem("letterFields") || "null");
+    if (saved && saved.owner === owner(r)) return { ...EMPTY, ...saved.values };
+  } catch { /* fine */ }
+  return { ...EMPTY, name: r?.her_name ?? "" };
 }
 
 const MicIcon = () => (
@@ -33,7 +40,8 @@ const MicIcon = () => (
 
 export default function Letter({ lang, result, kind }: { lang: Lang; result: Result | null; kind: "letter" | "complaint" }) {
   const [english, setEnglish] = useState(false);
-  const [values, setValues] = useState<Values>(loadValues);
+  const [values, setValues] = useState<Values>(() => loadValues(result));
+  const caseKey = owner(result);
   const [active, setActive] = useState<Field | null>(null);
   const [phase, setPhase] = useState<Phase | null>(null);
   const [question, setQuestion] = useState<Line | null>(null);
@@ -45,7 +53,14 @@ export default function Letter({ lang, result, kind }: { lang: Lang; result: Res
   const cancelRec = useRef<(() => void) | null>(null);
   const linesCache = useRef<{ lang: Lang; lines: FormLines } | null>(null);
 
-  useEffect(() => { try { sessionStorage.setItem("letterFields", JSON.stringify(values)); } catch { /* fine */ } }, [values]);
+  useEffect(() => { // a different case while this page is open: its own details, not these
+    stopAll();
+    setValues(loadValues(result));
+    setNotes({});
+  }, [caseKey]);
+  useEffect(() => {
+    try { sessionStorage.setItem("letterFields", JSON.stringify({ owner: caseKey, values })); } catch { /* fine */ }
+  }, [values, caseKey]);
   useEffect(() => () => stopAll(), []); // leaving the page: stop talking and close the microphone
 
   const setValue = (f: Field, v: string) => setValues((x) => ({ ...x, [f]: v }));
@@ -113,7 +128,14 @@ export default function Letter({ lang, result, kind }: { lang: Lang; result: Res
    * over the read-back, or correct it in one go ("No, it's Kavali"): the new value is read back again.
    * Two misses (nothing heard, or "no" without a new value), then it is left for typing.
    */
-  async function fillOne(field: Field, id: number, lines: FormLines): Promise<Outcome> {
+  async function confirmLine(field: Field, value: string): Promise<Line | null> {
+    const res = await fetch("/api/form/confirm", {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lang, field, value }),
+    });
+    return res.ok ? res.json() : null;
+  }
+
+  async function fillOne(field: Field, id: number, lines: FormLines, existing = ""): Promise<Outcome> {
     const live = () => id === run.current;
     const joinMs = DIGITS[field] ? 1500 : 0;
     setActive(field);
@@ -121,6 +143,11 @@ export default function Letter({ lang, result, kind }: { lang: Lang; result: Res
     let misses = 0;
     let prompt = lines.questions[field];
     let pending: Heard | null = null; // a value waiting for her yes / no
+    if (existing) { // already filled (typed, or her name from the conversation): only read it back and confirm
+      const confirm = await confirmLine(field, existing);
+      if (!live()) return "stopped";
+      if (confirm) pending = { heard: "", value: existing, ok: true, skip: false, confirm };
+    }
     for (let round = 0; round < 6 && misses < 2; round++) {
       if (!pending) {
         const samples = await sayThenListen(prompt, id, { joinMs, timeoutMs: 9000, ask: true, keep: "asking" });
@@ -174,7 +201,7 @@ export default function Letter({ lang, result, kind }: { lang: Lang; result: Res
     setQuestion(lines.fill_intro);
     if (!(await say(lines.fill_intro)) || id !== run.current) return;
     for (const field of FIELDS) {
-      const outcome = await fillOne(field, id, lines);
+      const outcome = await fillOne(field, id, lines, values[field].trim());
       if (outcome === "stopped") return;
       if (outcome === "noMic") { stopAll(); return; } // no microphone: asking the next field would not help
     }
@@ -226,6 +253,11 @@ export default function Letter({ lang, result, kind }: { lang: Lang; result: Res
         <a className="btn" href="#/">← {t("back", lang)} <small>{en("back")}</small></a>
         {lang !== "en" && (
           <button className="btn" onClick={() => setEnglish((v) => !v)}>{english ? t("showNative", lang) : t("showEnglish", lang)}</button>
+        )}
+        {FIELDS.some((f) => values[f]) && (
+          <button className="btn" onClick={() => { stopAll(); setValues(EMPTY); setNotes({}); }}>
+            {t("clearDetails", lang)} <small>{en("clearDetails")}</small>
+          </button>
         )}
         <button className="btn btn-primary" onClick={() => { stopAll(); print(); }}>{t("print", lang)} <small>{en("print")}</small></button>
       </div>

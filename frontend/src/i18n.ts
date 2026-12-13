@@ -96,6 +96,7 @@ const ui = {
   yesSwitch: { te: "అవును, మార్చండి", hi: "हाँ, बदलें", en: "Yes, change" },
   noStay: { te: "వద్దు", hi: "नहीं", en: "No, keep this" },
   fillByVoice: { te: "మాట్లాడి వివరాలు నింపండి", hi: "बोलकर जानकारी भरें", en: "Fill details by voice" },
+  clearDetails: { te: "వివరాలు తీసేయండి", hi: "जानकारी मिटाएँ", en: "Clear details" },
   fillHint: { te: "పేరు, ఊరు, ఆధార్ చివరి 4 అంకెలు, ఫోన్: మాట్లాడి లేదా టైప్ చేసి నింపండి. ఖాళీగా వదిలితే, ప్రింట్ తర్వాత చేతితో రాయవచ్చు.", hi: "नाम, गांव, आधार के आखिरी 4 अंक, फ़ोन: बोलकर या टाइप करके भरें। खाली छोड़ें तो प्रिंट के बाद हाथ से लिख सकते हैं।", en: "Name, village, Aadhaar last 4 digits, phone: fill them by speaking or typing. Leave a box empty to write it by hand after printing." },
   isRight: { te: "ఇది సరైనదేనా?", hi: "क्या यह सही है?", en: "Is this right?" },
   correct: { te: "సరైనదే", hi: "सही है", en: "Correct" },

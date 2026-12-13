@@ -155,7 +155,13 @@ def read_field(field: str, text: str, lang: str) -> dict:
         digits = spoken_digits(text, lang)
         if field == "aadhaar4":
             digits = digits[-4:]  # only the last 4 digits are ever kept, even if she says the whole number
-        return {"value": digits, "ok": len(digits) == DIGIT_FIELDS[field], "skip": False}
+            return {"value": digits, "ok": len(digits) == 4, "skip": False}
+        if len(digits) == 12 and digits.startswith("91"):
+            digits = digits[2:]  # "+91 98480 12345"
+        elif len(digits) == 11 and digits.startswith("0"):
+            digits = digits[1:]  # "0 98480 12345"
+        # An Indian mobile number has 10 digits and starts with 6-9; anything else is shown with "check the digits".
+        return {"value": digits, "ok": len(digits) == 10 and digits[0] in "6789", "skip": False}
     if understand.is_filler(text, lang):
         return {"value": "", "ok": False, "skip": False}
     value = _strip_phrases(text, field, lang)

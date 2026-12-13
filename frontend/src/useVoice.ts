@@ -12,12 +12,13 @@ export type Result = {
   title: Line; explain: Line[]; say: Line; documents: Line[]; facts: Record<string, string>;
   likely?: boolean; also?: { number: number; title: Line }[];
   case?: { id: string; follow_up: string };
+  her_name?: string; // her name if she said it in the conversation: the letter starts with it filled in
   letter: { to: Line; subject: Line; details?: Line; body: Line };
   complaint: { to: Line; subject: Line; body: Line };
 };
 type Reply = {
   type: "reply"; turn: number; session: string; heard: string; lines: Line[]; asking: string | null;
-  result: Result | null; command: string | null; facts: Record<string, string>;
+  result: Result | null; command: string | null; facts: Record<string, string>; name?: string | null;
   timing: { stt_ms: number | null; reply_ms: number | null };
 };
 type Demo = { opening: { text: string; audio: string }; answers: Record<string, { text: string; audio: string }> };
@@ -36,7 +37,10 @@ export function useVoice(lang: Lang, onSwitchLang?: (l: Lang) => void) {
   });
   const setResult = (r: Result | null) => {
     setResultState(r);
-    try { r ? sessionStorage.setItem("result", JSON.stringify(r)) : sessionStorage.removeItem("result"); } catch { /* fine */ }
+    try {
+      if (r) sessionStorage.setItem("result", JSON.stringify(r));
+      else { sessionStorage.removeItem("result"); sessionStorage.removeItem("letterFields"); } // new conversation: no old letter details
+    } catch { /* fine */ }
   };
   const [replySeconds, setReplySeconds] = useState<number | null>(null);
   const [error, setError] = useState<"mic" | "offline" | "silentMic" | null>(null);
@@ -117,7 +121,7 @@ export function useVoice(lang: Lang, onSwitchLang?: (l: Lang) => void) {
         return i < 0 ? b : b.map((x, j) => (j === i ? { ...x, heard: reply.heard } : x));
       });
     }
-    if (reply.result) setResult(reply.result);
+    if (reply.result) setResult({ ...reply.result, her_name: reply.name ?? undefined });
     if (reply.command === "stop") { player.current.stop(); setS(waiting()); return; }
     if (reply.command === "restart") { setResult(null); setFacts({}); setQuestionNo(0); lastAsking.current = null; }
     if (!reply.lines.length) { afterSpeaking(reply); return; }

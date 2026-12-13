@@ -100,7 +100,9 @@ Browser (React)                              One Docker container (Python, FastA
   "yes / no" (or a tap), and can always be typed or corrected. Only the value goes in the box: "My village name is
   Nellore", "నేను నెల్లూరులో ఉంటాను" and "मैं नेल्लोर से हूँ" all give *Nellore*. She can answer over the question or
   say "yes" over the read-back (it stops talking at once), and correct it in one go: "No, it's Kavali" fills *Kavali*
-  and reads it back. "I don't know" leaves the box for later. Numbers spoken as words (తొమ్మిది ఎనిమిది / नौ आठ)
+  and reads it back. "I don't know" leaves the box for later. The details belong to one case: a new conversation
+  starts with empty boxes (her name filled in if she said it while talking, then read back to confirm). A phone number
+  is checked (10 digits, starts with 6-9; "+91" / "0" in front removed). Numbers spoken as words (తొమ్మిది ఎనిమిది / नौ आठ)
   become digits; only the last 4 Aadhaar digits are ever kept. The values stay in the browser and are never stored
   on the server. Empty boxes print as blank lines to fill by hand.
 - **Interruptions:** speak while it is talking and it stops at once. Voice commands: *మళ్ళీ చెప్పండి / फिर से बोलिए*
@@ -126,7 +128,7 @@ Every fixed reply is turned into audio at build time, so it plays instantly. Eac
 | Choice | Measured | Rejected alternatives (measured) |
 |---|---|---|
 | IndicConformer te/hi ONNX int8 | 6% characters wrong; 0.3-0.5 s per short answer | Whisper small: wrong script, 44 s · Whisper large-v3-turbo: 11 s, 33% wrong · Vosk Telugu: 81% wrong |
-| Keywords + semantic layer for understanding | On 20 fresh held-out sentences: facts found 70% → 87% (keywords alone → with the semantic layer); about 20 ms per sentence. 434 automated tests pass; all 166 cases in `scripts/run_test_cases.py` pass | Local LLMs (Qwen 2.5 1.5B / 3B): 7-14 s, 1-4 of 10 facts right |
+| Keywords + semantic layer for understanding | On 20 fresh held-out sentences: facts found 70% → 87% (keywords alone → with the semantic layer); about 20 ms per sentence. 439 automated tests pass; all 166 cases in `scripts/run_test_cases.py` pass | Local LLMs (Qwen 2.5 1.5B / 3B): 7-14 s, 1-4 of 10 facts right |
 | Piper voices | 0.1-0.3 s per sentence; 97-98% heard back correctly | Indic Parler-TTS / AI4Bharat originals need a Hugging Face login |
 
 ## Tests
