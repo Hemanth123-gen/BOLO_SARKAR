@@ -89,13 +89,6 @@ export default function Talk({ lang, voice }: { lang: Lang; voice: Voice }) {
       )}
 
       <section className={`stage stage-${status} ${result && !active ? "stage-compact" : ""}`} aria-live="polite">
-        {asking && (
-          <div className="progress">
-            {t("question", lang)} {questionNo}
-            <span className="en">{en("question")} {questionNo}</span>
-          </div>
-        )}
-
         <button
           className={`mic mic-${status} ${demoRunning ? "mic-demo" : ""}`}
           onClick={onMic}

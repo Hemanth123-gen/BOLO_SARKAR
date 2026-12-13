@@ -1,0 +1,80 @@
+"""13 Dec live test: badly heard "my pension stopped" and a cut-off "my name is..." (real transcripts)."""
+import pytest
+
+from app.conversation import Conversation
+
+
+def first(text: str, lang: str):
+    c = Conversation(lang)
+    c.greet()
+    return c, c.hear(text)
+
+
+@pytest.mark.parametrize("lang,text", [
+    ("te", "నా పెషను దాదాపు వారం కింద ఆగపోంది ఇందుక"),          # "pension" misheard, "stopped" misheard
+    ("te", "లేదు లేదు నాకుటషన్ రావడం లేదు అతి సమస్య తీయడం లేదు ఏమి"),  # "pension" lost, "not coming" heard
+    ("te", "అదే నేను చెప్తున్నా నా కొంచం ఒక నెల మందు నుంచి రావడం లేద స ఏడ నలా లేదు"),
+    ("hi", "पेंसन तीन महीने से नहीं आ रही"),
+    ("hi", "मेरा तो बंद हो गया जी"),
+    ("en", "it is not coming for three months"),
+])
+def test_misheard_problem_goes_on_to_the_questions(lang, text):
+    c, reply = first(text, lang)
+    assert c.asking == "pension_type", reply.lines
+
+
+@pytest.mark.parametrize("lang,text", [
+    ("te", "బస్సు రావడం లేదు"),     # another topic: still ask for the pension problem
+    ("en", "the bus is not coming"),
+])
+def test_other_topic_not_coming_is_not_a_pension_problem(lang, text):
+    c, reply = first(text, lang)
+    assert c.asking is None
+
+
+@pytest.mark.parametrize("lang,text,want", [
+    ("te", "నా పేరు", "పేరు సరిగ్గా వినపడలేదు"),
+    ("hi", "मेरा नाम", "नाम ठीक से सुनाई नहीं"),
+    ("en", "my name is", "didn't catch your name"),
+])
+def test_cut_off_name_is_asked_again(lang, text, want):
+    c, reply = first(text, lang)
+    assert want in reply.lines[0]["text"]
+    assert c.name is None
+
+
+def test_cut_off_name_keeps_the_question():
+    c, _ = first("నా పింఛను రావడం లేదు", "te")
+    assert c.asking == "pension_type"
+    c.hear("నా పేరు")
+    assert c.asking == "pension_type"
+
+
+def test_full_name_still_greets():
+    c, reply = first("నా పేరు లక్ష్మి", "te")
+    assert c.name == "లక్ష్మి"
+    assert "లక్ష్మి" in reply.lines[0]["text"]
+
+
+@pytest.mark.parametrize("lang,text", [("te", "మే"), ("te", "జో"), ("te", "ఆ ద"), ("hi", "ते"), ("en", "uh k")])
+def test_noise_scraps_are_ignored_silently(lang, text):
+    c, reply = first(text, lang)
+    assert reply.lines == [] and reply.command == "ignore"
+
+
+@pytest.mark.parametrize("lang,text,asked", [
+    ("te", "ఔను", "other_pensioner"), ("te", "లేదు", "other_pensioner"), ("hi", "जी", "other_pensioner"),
+    ("hi", "ना", "other_pensioner"), ("en", "no", "other_pensioner"), ("en", "yes", "other_pensioner"),
+])
+def test_short_real_answers_are_kept(lang, text, asked):
+    c = Conversation(lang)
+    c.greet()
+    c.facts = {"pension_type": "widow", "office_said": "mapping"}
+    c.asking = asked
+    reply = c.hear(text)
+    assert reply.command != "ignore" and asked in c.facts
+
+
+def test_hi_is_still_a_greeting():
+    c, reply = first("hi", "en")
+    assert reply.lines and reply.command != "ignore"

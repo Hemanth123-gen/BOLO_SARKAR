@@ -90,6 +90,10 @@ social:
     te: "నమస్కారం {name} గారు."
     hi: "नमस्ते {name} जी।"
     en: "Hello {name}."
+  name_again:   # she said "my name is..." but the name itself was not heard (cut off or too soft)
+    te: "క్షమించండి, మీ పేరు సరిగ్గా వినపడలేదు. ఇంకొక్కసారి చెప్పండి."
+    hi: "माफ़ कीजिए, आपका नाम ठीक से सुनाई नहीं दिया। एक बार फिर बताइए।"
+    en: "Sorry, I didn't catch your name. Please say it once more."
   hear_check:
     te: "అవునండి, మీ మాట నాకు బాగా వినబడుతోంది."
     hi: "जी हाँ, आपकी आवाज़ मुझे अच्छे से सुनाई दे रही है।"
@@ -348,7 +352,19 @@ other_schemes:
   en: [ration card, rice card, housing scheme, house scheme, house site, amma vodi, thalliki vandanam, rythu bharosa,
        farmer money, pm kisan, kisan, aarogyasri, ayushman, health card, gas cylinder, scholarship, fee reimbursement,
        loan, caste certificate, nrega]
-pension_words: [పెన్షన్, పింఛన్, పింఛను, पेंशन, पेन्शन, pension]
+pension_words: [పెన్షన్, పింఛన్, పింఛను, पेंशन, पेन्शन, pension,
+                # 13 Dec live test: how speech-to-text actually wrote "pension" when she said it
+                పెన్షను, పెషను, పెషన్, పెన్సన్, పెన్సను, పించను, పించన్, పింఛం, పింఛన, पेंसन, पेन्सन, पैंशन, पेंशन्, penshan, pention]
+
+# She says her pension is not coming / stopped, but speech-to-text lost the word "pension" ("నాకుటషన్ రావడం లేదు").
+# At the start of a talk with a pension helper that is a pension problem: go on and ask which pension, instead of
+# "sorry, I didn't catch your problem" again and again. (Not when she talks about another topic: see other_topics.)
+problem_said:
+  te: [రావడం లేదు, రావడం లేద, రావట్లేదు, రావట్లేద, రావటం లేదు, రాలేదు, ఆగిపోయింది, ఆగపోయింది, ఆగపోంది, ఆగిపోంది, ఆగిపోయి,
+       ఆపేశారు, ఆపేసారు, పడటం లేదు, పడట్లేదు, పడలేదు, ఇవ్వడం లేదు, ఇవ్వట్లేదు]
+  hi: [नहीं आ रही, नहीं आ रहा, नहीं आई, नहीं आया, नहीं मिल रही, नहीं मिल रहा, नहीं मिली, बंद हो गई, बंद हो गया, बंद कर दी,
+       रुक गई, रुक गया, रोक दी, नहीं दे रहे]
+  en: [not coming, stopped, not getting, never came, "didn't come", "hasn't come", not received, not credited, cut off]
 
 # Audit 1.9: "when will I get my SALARY", "how much is my electricity BILL", "బస్సు ఎప్పుడు వస్తుంది" got pension
 # answers. An amount / payment-day answer needs a pension word, or a short question with none of these other topics.

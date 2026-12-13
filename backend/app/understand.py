@@ -103,6 +103,35 @@ def _leading_answer(norm: str, lang: str) -> str | None:
     return None
 
 
+ECHO_MIN_WORDS = 3  # fewer could be her own answer repeating the question's words ("వృద్ధాప్య పెన్షన్")
+
+
+def strip_echo(text: str, app_said: str) -> str:
+    """She talked over the app: the recording starts a little before her voice, so the app's own words (heard from
+    the speakers) can come first: "వితంతు పెన్షనా వృద్ధాప్య అవును వితంతు". Remove a run of at least ECHO_MIN_WORDS words
+    at the start that follows the app's sentence word by word (speech-to-text may drop one or two of its words). Her own
+    words after it stay. Only echo: returns "" (the app then carries on talking)."""
+    heard = text.split()
+    said = normalize(app_said).split()
+    if len(heard) < ECHO_MIN_WORDS or len(said) < ECHO_MIN_WORDS:
+        return text
+    norm = [normalize(w).replace(" ", "") for w in heard]
+
+    def same(a: str, b: str) -> bool:
+        return bool(a) and bool(b) and (a == b or fuzz.ratio(a, b) >= 75)
+
+    best = 0
+    for start in range(len(said)):
+        k, j = 0, start
+        while k < len(norm) and j < len(said):
+            skip = next((d for d in (0, 1, 2) if j + d < len(said) and same(norm[k], said[j + d])), None)
+            if skip is None or (k == 0 and skip):  # the run starts on one of the app's words
+                break
+            k, j = k + 1, j + skip + 1
+        best = max(best, k)
+    return " ".join(heard[best:]) if best >= ECHO_MIN_WORDS else text
+
+
 def is_filler(text: str, lang: str) -> bool:
     """True if she only hummed or made thinking sounds ("హ్మ్", "ఆ", "हम्म"), or nothing readable was heard."""
     norm = normalize(text)
@@ -111,6 +140,20 @@ def is_filler(text: str, lang: str) -> bool:
         return True
     fillers = {normalize(f) for f in content.lines()["fillers"][lang]}
     return all(word in fillers or len(set(word)) == 1 for word in norm.split())  # also "ఆఆఆ", "aaa"
+
+
+def is_fragment(text: str, lang: str) -> bool:
+    """A scrap of one very short word ("మే", "జో", "ఆ ద"): what speech-to-text makes of a noise, not an answer.
+    Short real answers ("ఔను", "हाँ", "no", "60") are kept: yes / no / don't-know words and numbers are never scraps."""
+    norm = normalize(text)
+    if not norm or any(c.isdigit() for c in norm):
+        return False
+    words = content.lines()
+    known = {normalize(w) for k in ("yes_words", "no_words", "unknown_words") for w in words[k][lang]}
+    known |= {normalize(w) for w in words["backchannel"][lang]}
+    if norm in known:
+        return False
+    return all(len(w) <= 2 for w in norm.split()) and len(norm.replace(" ", "")) <= 3
 
 
 def switch_language(text: str, lang: str) -> str | None:
@@ -164,6 +207,12 @@ def has_pension_word(text: str) -> bool:
 def pension_problem(text: str) -> bool:
     """ "...pension is not coming / stopped": a pension word and a not-coming word."""
     return has_pension_word(text) and best_match(normalize(text), content.lines()["no_problem_unless"], fuzzy=False) > 0
+
+
+def problem_said(text: str, lang: str) -> bool:
+    """ "...not coming" / "...stopped", even when the word "pension" itself was misheard, and not about another topic."""
+    return (best_match(normalize(text), content.lines()["problem_said"][lang], fuzzy=False) > 0
+            and not other_topic(text, lang))
 
 
 def pension_fine(text: str) -> bool:
@@ -403,6 +452,18 @@ def find_name(text: str, lang: str) -> str | None:
             return None
         return name.capitalize() if name.isascii() else name
     return None
+
+
+def name_cut_off(text: str, lang: str) -> bool:
+    """ "నా పేరు" / "मेरा नाम" / "my name is" and nothing after it: the name itself was not heard."""
+    norm = normalize(text)
+    trailers = {normalize(t) for t in content.lines()["name_trailers"]}
+    for marker in content.lines()["name_markers"][lang]:
+        m = normalize(marker)
+        pos = f" {norm} ".find(f" {m} ")
+        if pos >= 0 and not [w for w in norm[pos + len(m):].split() if w not in trailers]:
+            return True
+    return False
 
 
 def is_question(text: str, lang: str) -> bool:

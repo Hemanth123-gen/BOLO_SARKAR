@@ -87,8 +87,13 @@ class Conversation:
             return self._say([line(content.lines()["didnt_hear"], self.lang)], keep_asking=True)
 
         pre = self._name_line(text)
+        if not pre and understand.name_cut_off(text, self.lang) and not understand.has_pension_word(text):
+            # "నా పేరు..." and the name was lost: ask for it again, keep the question we were asking
+            return self._say([line(content.lines()["social"]["name_again"], self.lang)], keep_asking=True)
         found = understand.extract(text, self.lang, self.asking)
         small = understand.small_talk(text, self.lang)
+        if not found and not small and understand.is_fragment(text, self.lang) and not understand.social_intent(text):
+            return Reply([], self.asking, self.result, "ignore")  # "మే", "జో": a scrap of noise, not an answer: stay quiet
         if small == "rude":
             found = {}  # "तुम बेकार हो" is about the app, not "the office said ineligible"
         if understand.off_topic_question(text, self.lang):
@@ -219,7 +224,8 @@ class Conversation:
         else:
             pre += self._acks(new)
 
-        if not found and not talk and not self.asking and not self.facts and not understand.has_pension_word(text):
+        if (not found and not talk and not self.asking and not self.facts and not understand.has_pension_word(text)
+                and not understand.problem_said(text, self.lang)):
             # "okay" / "yes" / "aaa" before she said any problem: ask for the problem, not "which pension?" out of nowhere
             return self._say(pre + [line(content.lines()["invite"], self.lang)])
 

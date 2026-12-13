@@ -16,7 +16,7 @@ from fastapi import Depends, FastAPI, Header, HTTPException, Response, WebSocket
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import content, form, semantic, speech_to_text, storage, text_to_speech
+from . import content, form, semantic, speech_to_text, storage, text_to_speech, understand
 from .conversation import Conversation, Reply
 from .settings import APP_VOICE, AUDIO_CACHE_DIR, DEMO_VOICE, LANGUAGES, MODEL_THREADS, OFFICER_PIN, STATIC_DIR
 
@@ -254,6 +254,11 @@ async def voice(ws: WebSocket) -> None:
                     text = str(msg.get("text", ""))[:500]
                 if turn in cancelled:
                     continue
+                if kind == "audio" and msg.get("app_said"):  # she talked over the app: drop its own words (echo)
+                    without = understand.strip_echo(text, str(msg["app_said"])[:1000])
+                    if without != text:
+                        log.info("echo removed: %d of %d words", len(text.split()) - len(without.split()), len(text.split()))
+                    text = without
                 # interrupted: she spoke over the app before its last line (the app may carry on: see hear)
                 reply = await asyncio.to_thread(convo.hear, text, bool(msg.get("interrupted")))
                 storage.add_turn(session, "user", text, "", convo.facts, stt_ms,

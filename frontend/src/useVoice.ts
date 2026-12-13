@@ -187,7 +187,10 @@ export function useVoice(lang: Lang, onSwitchLang?: (l: Lang) => void) {
     // Cut in before the last line (the question)? Then "okay" / "hmm" only means she is listening along.
     const cut = cutIn.current;
     const early = !!cut && cut.index < cut.reply.lines.length - 1;
-    send({ type: "audio", turn: id, pcm: floatToBase64Pcm16(samples), interrupted: early });
+    // What the app was saying when she cut in (that sentence and the one before): the server removes it if the
+    // microphone also picked it up from the speakers, so her words are not mixed with the app's.
+    const appSaid = cut ? cut.reply.lines.slice(Math.max(0, cut.index - 1), cut.index + 1).map((l) => l.text).join(" ") : "";
+    send({ type: "audio", turn: id, pcm: floatToBase64Pcm16(samples), interrupted: early, app_said: appSaid });
   }
 
   /** Always a fresh microphone stream: the device may have changed (headset connected or disconnected). */

@@ -30,6 +30,7 @@ export async function clipTo16k(url: string): Promise<Float32Array> {
 /** Plays a queue of clips. stop() cuts playback at once (used when she interrupts). */
 export class Player {
   private audio: HTMLAudioElement | null = null;
+  private finish: ((done: boolean) => void) | null = null; // ends the clip's wait when it is cut off
   private generation = 0;
   private volume = 1;
   playing = false;
@@ -41,6 +42,7 @@ export class Player {
   }
 
   async playAll(urls: string[], onStart?: (index: number) => void): Promise<boolean> {
+    this.halt(); // never two voices at once: whatever was still playing stops here
     const gen = ++this.generation;
     this.playing = true;
     this.volume = 1; // every new reply starts at full volume
@@ -60,9 +62,11 @@ export class Player {
       const audio = new Audio(url);
       audio.volume = this.volume;
       this.audio = audio;
-      audio.onended = () => resolve(gen === this.generation);
-      audio.onerror = () => resolve(gen === this.generation);
-      audio.play().catch(() => resolve(gen === this.generation));
+      const end = (done: boolean) => { if (this.finish === end) this.finish = null; resolve(done); };
+      this.finish = end;
+      audio.onended = () => end(gen === this.generation);
+      audio.onerror = () => end(gen === this.generation);
+      audio.play().catch(() => end(gen === this.generation));
     });
   }
 
@@ -70,10 +74,17 @@ export class Player {
     this.generation++;
     this.playing = false;
     this.volume = 1;
+    this.halt();
+  }
+
+  private halt() {
     if (this.audio) {
+      this.audio.onended = this.audio.onerror = null;
       this.audio.pause();
-      this.audio.src = "";
+      this.audio.removeAttribute("src");
+      this.audio.load();
       this.audio = null;
     }
+    this.finish?.(false); // the clip that was cut off counts as not finished
   }
 }
